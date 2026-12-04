@@ -629,7 +629,9 @@ for t in $TEST_DIRS; do
                 fi
                 #        rm output${i}.$IMAGES_FILE_EXT > /dev/null
                 #        rm comp${i}.$IMAGES_FILE_EXT > /dev/null
-                if [ "$failframe" = "1" ]; then
+                # regen-2212-outputs (throwaway branch, never merged): keep every BayMax and Spaceship
+                # frame, so that their references can be regenerated from the run (Natron#2212)
+                if [ "$failframe" = "1" ] || [ "$t" = BayMax ] || [ "$t" = Spaceship ]; then
                     cp "reference${i}.$IMAGES_FILE_EXT" "$FAILED_DIR/$t-reference${i}.$IMAGES_FILE_EXT" || failconf=1
                     cp "output${i}.$IMAGES_FILE_EXT" "$FAILED_DIR/$t-output${i}.$IMAGES_FILE_EXT" || failconf=1
                     cp "comp${i}.$IMAGES_FILE_EXT" "$FAILED_DIR/$t-comp${i}.$IMAGES_FILE_EXT" || failconf=1
