@@ -108,6 +108,7 @@ CUSTOM_DIRS="
 TestCMD
 TestPY
 TestRotoParity
+TestRotoPaintParity
 TestWriteFFmpeg
 TestWritePNG
 "
