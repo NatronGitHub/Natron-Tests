@@ -107,6 +107,7 @@ echo "- to execute a custom test, set the env variable TESTCUSTOM to the name of
 CUSTOM_DIRS="
 TestCMD
 TestPY
+TestRotoParity
 TestWriteFFmpeg
 TestWritePNG
 "
