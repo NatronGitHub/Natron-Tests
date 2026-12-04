@@ -12,6 +12,11 @@ for Roto, the "paint" one for RotoPaint, unless the case has its own):
 - the absolute value of the mean signed difference (Natron minus the reference): the antialiasing differences of an
   edge mostly cancel, an edge moved by one pixel doesn't.
 
+A case may also list lines ("extents": a row or a column, a channel and a level) along which the ends of the painted
+region must match within 0.75 px (tolerance key "extent"): a stroke that ends a pixel short, or a brush a pixel wider,
+changes the other measures too little to fail them. Natron's hard edges are not antialiased, so they are placed to
++-0.5 px, hence 0.75.
+
 The alpha of a Roto with an alpha output, and R, G, B and A of the other cases, are compared, clipped to [0, 1].
 
 A case whose scene uses a feature that Natron lacks fails with the reason; the script probes the Python API that the
@@ -23,7 +28,9 @@ Env:
 - ROTO_PARITY_RESULTS (file): a "TestRotoParity/<case> : PASS|FAIL" line is appended to it as each case ends;
 - ROTO_PARITY_FAILED (folder, optional): the renders of the failed cases and their references go there, as PNG;
 - ROTO_PARITY_CASES=name,name: only those cases;
-- ROTO_PARITY_OUT (folder): keep every render and write measures.json.
+- ROTO_PARITY_OUT (folder): keep every render and write measures.json;
+- ROTO_PARITY_NAME: the prefix of the results (default TestRotoParity; ../TestRotoPaintParity runs this script on
+  its cases).
 """
 import json
 import os
@@ -38,7 +45,7 @@ import NatronEngine
 from NatronEngine import natron
 
 HERE = os.environ.get("ROTO_PARITY_DIR") or os.getcwd()  # NatronRenderer -t defines no __file__
-NAME = "TestRotoParity"
+NAME = os.environ.get("ROTO_PARITY_NAME") or "TestRotoParity"  # the prefix of the results
 FORMAT = "RotoParity"
 PLUGINS = ("net.sf.openfx.RotoPlugin", "net.sf.openfx.MergePlugin", "net.sf.openfx.ConstantPlugin",
            "net.sf.openfx.Rectangle", "fr.inria.openfx.WriteOIIO")
@@ -230,6 +237,9 @@ def add_bezier(roto, item, frame):
             raise Unsupported("shapes have no motionBlur parameter (NatronGitHub/Natron#2400)")
         amount.set(item["motionblur"])
         shutter.set(item["shutter"])
+    if "lifetime" in item:
+        set_lifetime(bezier, item["lifetime"])
+    return bezier
 
 
 def add_stroke(roto, item):
@@ -263,8 +273,50 @@ def add_stroke(roto, item):
         stroke.getParam("brushEffect").set(item["effect"])
     if item["brush"] == "reveal":
         set_choice(stroke.getParam("sourceType"), "background 2")
+    if "source" in item:
+        set_choice(stroke.getParam("sourceType"), item["source"])
+    if "spacing" in item:
+        stroke.getParam("brushSpacing").set(item["spacing"])
+    if "pressure_hardness" in item:
+        stroke.getParam("pressureHardness").set(item["pressure_hardness"])
+    if "buildup" in item:
+        stroke.getParam("buildUp").set(item["buildup"])
+    if "operator" in item:
+        set_choice(stroke.getParam("operator"), item["operator"])
+    if "write_on" in item:
+        stroke.getParam("strokeVisiblePortion").set(*item["write_on"])
     if "transform" in item:
         set_transform(stroke, item["transform"])
+    for t, (tx, ty) in sorted(item.get("transform_keys", {}).items(), key=lambda kv: int(kv[0])):
+        stroke.getParam("translate").set(tx, ty, int(t))
+    for t, k in sorted(item.get("keys", {}).items(), key=lambda kv: int(kv[0])):
+        for key, param in (("opacity", "opacity"), ("size", "brushSize"), ("hardness", "brushHardness")):
+            if key in k:
+                stroke.getParam(param).set(k[key], int(t))
+        if "color" in k:
+            stroke.getParam("color").set(k["color"][0], k["color"][1], k["color"][2], 1., int(t))
+    if "lifetime" in item:
+        set_lifetime(stroke, item["lifetime"])
+    return stroke
+
+
+LIFETIMES = {"single": "Single", "from_start": "From start", "to_end": "To end"}
+
+
+def set_lifetime(item, lifetime):
+    """The frames where a stroke or shape is drawn: single, from_start or to_end (frame), range (first, last)."""
+    if lifetime["type"] == "range":
+        # no range mode: Custom, with the Activated parameter keyed (a boolean keeps its value up to the next key)
+        first, last = lifetime["range"]
+        set_choice(item.getParam("lifeTime"), "Custom")
+        activated = item.getParam("activated")
+        activated.set(False, first - 1)
+        activated.set(True, first)
+        activated.set(False, last + 1)
+        return
+    check(lifetime["type"] in LIFETIMES, "unknown lifetime %r" % lifetime["type"])
+    set_choice(item.getParam("lifeTime"), LIFETIMES[lifetime["type"]])
+    item.getParam("lifeTimeFrame").set(lifetime["frame"])
 
 
 def build(app, case):
@@ -276,6 +328,8 @@ def build(app, case):
         node.connectInput(0, make_background(app, case["bg"]))
     if case.get("bg2"):
         node.connectInput(1, make_background(app, case["bg2"]))
+    if case.get("bg3"):
+        node.connectInput(2, make_background(app, case["bg3"]))
     if case.get("mask"):
         mask = make_background(app, {"color": [0., 0., 0., 0.],
                                      "rect": {"box": case["mask"]["box"], "color": [1., 1., 1., 1.]}})
@@ -295,11 +349,16 @@ def build(app, case):
             raise Unsupported("layers have no transform parameters (NatronGitHub/Natron#2412)")
         set_transform(layer, case["layer_transform"])
     frame = case.get("frames", [1])[0]
+    layers = {}
     for item in case["items"]:
-        if item["type"] == "bezier":
-            add_bezier(roto, item, frame)
-        else:
-            add_stroke(roto, item)
+        made = add_bezier(roto, item, frame) if item["type"] == "bezier" else add_stroke(roto, item)
+        if "layer" in item:
+            # its own layer in the base layer, the layers in the order they first appear (the first at the bottom);
+            # the item goes on top of its layer, as items do in the base layer
+            if item["layer"] not in layers:
+                layers[item["layer"]] = roto.createLayer()
+                roto.getBaseLayer().insertItem(0, layers[item["layer"]])
+            layers[item["layer"]].insertItem(0, made)
     return node
 
 
@@ -357,6 +416,42 @@ def compare(case, mine, ref):
     return flat_max, total / count, abs(signed) / count
 
 
+def crossings(image, line, channel, level):
+    """The first and last positions along a row ({"row": y}) or a column ({"col": x}) where a channel (r, g, b or a)
+    crosses level, interpolated linearly between pixel centres (x + 0.5); None if it never goes above level."""
+    w, h, values = image
+    k = "rgba".index(channel)
+    if "row" in line:
+        samples = [values[(line["row"] * w + x) * 4 + k] for x in range(w)]
+    else:
+        samples = [values[(y * w + line["col"]) * 4 + k] for y in range(h)]
+    above = [i for i, v in enumerate(samples) if v > level]
+    if not above:
+        return None
+
+    def edge(inside, outside):
+        if not 0 <= outside < len(samples):
+            return inside + 0.5
+        a, b = samples[outside], samples[inside]
+        return outside + 0.5 + (inside - outside) * (level - a) / (b - a)
+    return edge(above[0], above[0] - 1), edge(above[-1], above[-1] + 1)
+
+
+def extent_difference(case, mine, ref):
+    """The largest difference, in pixels, between the ends of the painted extents of Natron and of the reference along
+    the lines of case["extents"] (each {"row" or "col", "channel", "level"}): a stroke end or a brush width that
+    differs by a pixel, which the other measures can't see along an antialiased edge."""
+    worst = 0.
+    for line in case["extents"]:
+        a = crossings(mine, line, line["channel"], line["level"])
+        b = crossings(ref, line, line["channel"], line["level"])
+        if a is None or b is None:
+            worst = max(worst, 0. if a == b else float(max(mine[0], mine[1])))
+            continue
+        worst = max(worst, abs(a[0] - b[0]), abs(a[1] - b[1]))
+    return worst
+
+
 def run_case(app, name, case, spec, outdir, failed_dir):
     """Renders and compares every frame of a case; returns (passed, measures)."""
     # the case's own tolerance, completed by the default one (e.g. a case that sets no "signed" limit)
@@ -377,9 +472,14 @@ def run_case(app, name, case, spec, outdir, failed_dir):
             measures["unsupported"] = str(e)
             return False, measures
         reference = os.path.join(HERE, "references", stem + ".png")
-        flat_max, mean, signed = compare(case, mine, read_png16(reference))
+        reference_image = read_png16(reference)
+        flat_max, mean, signed = compare(case, mine, reference_image)
         measures[str(frame)] = {"max": flat_max, "mean": mean, "signed": signed}
-        if flat_max > tol["max"] or mean > tol["mean"] or signed > tol["signed"]:
+        failed = flat_max > tol["max"] or mean > tol["mean"] or signed > tol["signed"]
+        if case.get("extents"):  # optional: off unless the case lists its lines
+            measures[str(frame)]["extent"] = extent_difference(case, mine, reference_image)
+            failed = failed or measures[str(frame)]["extent"] > tol.get("extent", 0.75)
+        if failed:
             passed = False
             if failed_dir:
                 write_png16(os.path.join(failed_dir, "%s-%s-output.png" % (NAME, stem)), *mine)
