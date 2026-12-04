@@ -12,6 +12,10 @@ if [ $# != 3 ]; then
 fi
 RENDERER_BIN="$1"
 CWD="$PWD"
+# the folder of this script (roto_parity.py), and the prefix of the results: another folder of cases (e.g.
+# ../TestRotoPaintParity) runs this script from its own folder with ROTO_PARITY_NAME set
+HERE=$(cd "$(dirname "$0")" && pwd)
+NAME="${ROTO_PARITY_NAME:-TestRotoParity}"
 if [ "$(uname)" = "Darwin" ]; then
     TIMEOUT="gtimeout"
 else
@@ -24,11 +28,12 @@ fi
 results="${RESULTS:-$CWD/result.txt}"
 before=$(wc -l < "$results" 2>/dev/null || echo 0)
 status=0
-env ROTO_PARITY_DIR="$CWD" ROTO_PARITY_RESULTS="$results" ROTO_PARITY_FAILED="${FAILED_DIR:-}" \
-    $TIMEOUT -s KILL 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} -t "$CWD/roto_parity.py" < /dev/null || status=1
+env ROTO_PARITY_DIR="$CWD" ROTO_PARITY_NAME="$NAME" ROTO_PARITY_RESULTS="$results" \
+    ROTO_PARITY_FAILED="${FAILED_DIR:-}" \
+    $TIMEOUT -s KILL 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} -t "$HERE/roto_parity.py" < /dev/null || status=1
 after=$(wc -l < "$results" 2>/dev/null || echo 0)
 # the script ran and wrote one line per case
 if [ "$status" != 0 ] || [ "$after" -le "$before" ]; then
-    echo "TestRotoParity: NatronRenderer failed (status $status) or wrote no result"
+    echo "$NAME: NatronRenderer failed (status $status) or wrote no result"
     exit 1
 fi
