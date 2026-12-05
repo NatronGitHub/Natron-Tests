@@ -18,7 +18,6 @@ TestRotoParity/feather_points_mixed # feather points inward at one end of a segm
 TestRotoParity/feather_points_mixed_falloff0p5 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
 TestRotoParity/feather_points_mixed_falloff2 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
 TestRotoParity/feather_points_mixed_distance # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
-TestRotoParity/paint_smear # a Smear stroke has no effect (made with Python or drawn in the viewer), NatronGitHub/Natron#2396
 TestRotoParity/paint_soft # soft brushes are wider, NatronGitHub/Natron#2398
 TestRotoParity/paint_nobg # soft brushes are wider, NatronGitHub/Natron#2398
 TestRotoParity/roto_inverted # no inverted shapes, NatronGitHub/Natron#2399
@@ -27,7 +26,6 @@ TestRotoParity/paint_sharpen # no Sharpen strokes, NatronGitHub/Natron#1909
 TestRotoParity/layer_transform # layers have no transform, NatronGitHub/Natron#2412
 TestRotoParity/proxy_shape # no render scale for a Write, NatronGitHub/Natron#2413
 TestRotoParity/cusp_broken_tangents # Python can't break a point's tangents, NatronGitHub/Natron#2414
-TestRotoParity/clone_time_offset # a Clone's time offset has no effect, NatronGitHub/Natron#2416
 TestRotoParity/clone_transform # the rotated and scaled clone source is black at the ends of the stroke (the centre matches), NatronGitHub/Natron#2417
 TestRotoParity/roto_premult # Premultiply uses the output alpha, NatronGitHub/Natron#2418
 
