@@ -6,8 +6,8 @@ at full resolution and compares every pixel with references/<case>_<frame>.png, 
 reference compositing host (see README.md). Three measures, each within the tolerance of the case (the default one
 for Roto, the "paint" one for RotoPaint, unless the case has its own):
 
-- the largest difference over the flat regions of the reference (pixels whose 8 neighbours have the same value:
-  Natron does not antialias shape edges, NatronGitHub/Natron#2395, so edge pixels may differ by up to 0.5);
+- the largest difference over the flat regions of the reference (pixels whose 8 neighbours have the same value: the
+  antialiasing of an edge may differ by a few percent between the two hosts);
 - the mean absolute difference over the image (a moved edge, a different ramp or a different colour);
 - the absolute value of the mean signed difference (Natron minus the reference): the antialiasing differences of an
   edge mostly cancel, an edge moved by one pixel doesn't.
