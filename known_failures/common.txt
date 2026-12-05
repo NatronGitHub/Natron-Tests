@@ -14,34 +14,11 @@ TestCMD/1 # PNG with alpha to JPEG: 2.6 writes premultiplied (by design, NatronG
 TestCMD/2 # same as TestCMD/1, NatronGitHub/Natron#1630
 
 # TestRotoParity (Roto and RotoPaint against the reference host, NatronGitHub/Natron#2330): one line per case.
-TestRotoParity/roto_bg_color-burn # blending modes not masked by the shape, NatronGitHub/Natron#2393
-TestRotoParity/roto_bg_color-dodge # blending modes not masked by the shape, NatronGitHub/Natron#2393
-TestRotoParity/roto_bg_difference # blending modes not masked by the shape, NatronGitHub/Natron#2393
-TestRotoParity/roto_bg_from # blending modes not masked by the shape, NatronGitHub/Natron#2393
-TestRotoParity/roto_bg_hard-light # blending modes not masked by the shape, NatronGitHub/Natron#2393
-TestRotoParity/roto_bg_max # blending modes not masked by the shape, NatronGitHub/Natron#2393
-TestRotoParity/roto_bg_min # blending modes not masked by the shape, NatronGitHub/Natron#2393
-TestRotoParity/roto_bg_minus # blending modes not masked by the shape, NatronGitHub/Natron#2393
-TestRotoParity/roto_bg_multiply # blending modes not masked by the shape, NatronGitHub/Natron#2393
-TestRotoParity/roto_bg_overlay # blending modes not masked by the shape, NatronGitHub/Natron#2393
-TestRotoParity/roto_bg_soft-light # blending modes not masked by the shape, NatronGitHub/Natron#2393
-TestRotoParity/roto_feather_3 # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
-TestRotoParity/roto_feather_10 # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
-TestRotoParity/roto_feather_20 # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
-TestRotoParity/roto_falloff_0p5 # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
-TestRotoParity/roto_falloff_2p0 # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
-TestRotoParity/roto_feather_blob_cw # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
-TestRotoParity/feather_points_out # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
-TestRotoParity/feather_points_in # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
-TestRotoParity/feather_points_mixed # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
-TestRotoParity/feather_points_mixed_falloff0p5 # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
-TestRotoParity/feather_points_mixed_falloff2 # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
-TestRotoParity/feather_points_mixed_distance # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
-TestRotoParity/feather_blob_mixed # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
-TestRotoParity/anim_feather # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
-TestRotoParity/anim_feather_points # feather ramp about t^2 in 8 bits, rounded corners, NatronGitHub/Natron#2394
+TestRotoParity/feather_points_mixed # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
+TestRotoParity/feather_points_mixed_falloff0p5 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
+TestRotoParity/feather_points_mixed_falloff2 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
+TestRotoParity/feather_points_mixed_distance # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
 TestRotoParity/paint_smear # a Smear stroke has no effect (made with Python or drawn in the viewer), NatronGitHub/Natron#2396
-TestRotoParity/roto_feather_neg # no inward feather from the Feather parameter, NatronGitHub/Natron#2397
 TestRotoParity/paint_soft # soft brushes are wider, NatronGitHub/Natron#2398
 TestRotoParity/paint_nobg # soft brushes are wider, NatronGitHub/Natron#2398
 TestRotoParity/roto_inverted # no inverted shapes, NatronGitHub/Natron#2399
@@ -50,7 +27,6 @@ TestRotoParity/paint_sharpen # no Sharpen strokes, NatronGitHub/Natron#1909
 TestRotoParity/layer_transform # layers have no transform, NatronGitHub/Natron#2412
 TestRotoParity/proxy_shape # no render scale for a Write, NatronGitHub/Natron#2413
 TestRotoParity/cusp_broken_tangents # Python can't break a point's tangents, NatronGitHub/Natron#2414
-TestRotoParity/tool_ellipse # the ellipse tool is not a circle, NatronGitHub/Natron#2415
 TestRotoParity/clone_time_offset # a Clone's time offset has no effect, NatronGitHub/Natron#2416
 TestRotoParity/clone_transform # the rotated and scaled clone source is black at the ends of the stroke (the centre matches), NatronGitHub/Natron#2417
 TestRotoParity/roto_premult # Premultiply uses the output alpha, NatronGitHub/Natron#2418
@@ -58,7 +34,6 @@ TestRotoParity/roto_premult # Premultiply uses the output alpha, NatronGitHub/Na
 # TestRotoPaintParity (RotoPaint strokes against the reference host, NatronGitHub/Natron#2330): one line per case.
 TestRotoPaintParity/rp_stroke_end_multiple # the last dab of the stroke is dropped by rounding (size 24), NatronGitHub/Natron#2419
 TestRotoPaintParity/rp_anim_hardness # soft brushes are wider, NatronGitHub/Natron#2398
-TestRotoPaintParity/rp_blend_multiply # blending modes not masked by the stroke, NatronGitHub/Natron#2393
 TestRotoPaintParity/rp_blur_strong # a strong Blur stroke makes the stroke ends transparent and darker, NatronGitHub/Natron#2420
 TestRotoPaintParity/rp_pressure_hardness # soft brushes are wider, NatronGitHub/Natron#2398
 TestRotoPaintParity/rp_pressure_all # build-up at low pressure (NatronGitHub/Natron#2421) and soft brushes wider (NatronGitHub/Natron#2398)
