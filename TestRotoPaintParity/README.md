@@ -29,4 +29,6 @@ ROTO_PARITY_OUT=/tmp/out NatronRenderer -t ../TestRotoParity/roto_parity.py` (wi
 
 `rp_eraser_over_shape` is a regression test, not a parity check: the reference host's eraser can't be set from its
 Python API, so its reference is a stroke that paints the background, which is what Natron's eraser does. What the
-reference host's own eraser does over a shape is not compared.
+reference host's own eraser does over a shape is not compared. `rp_eraser_premult` is the same scene over a
+background of alpha 0.5 with Premultiply on; its stroke is built with the settings of the reference host's Eraser tool
+(a paint brush whose source is the background), not drawn in its viewer.

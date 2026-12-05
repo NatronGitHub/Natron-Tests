@@ -2,7 +2,7 @@
 
 Roto and RotoPaint against the reference compositing host, scene by scene (NatronGitHub/Natron#2330).
 
-- `cases.json`: 74 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the
+- `cases.json`: 75 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the
   bottom up), the background, mask and frames. Bezier points are `x, y, left tangent x, y, right tangent x, y` in
   absolute coordinates (feather points the same); stroke points are `x, y, pressure`.
 - `references/<case>_<frame>.png`: the render of the case by the reference host, 16-bit RGBA, linear values (no
