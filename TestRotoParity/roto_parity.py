@@ -164,6 +164,9 @@ def make_background(app, bg):
             rect.getParam("bottomLeft").set(x1, y1)
             rect.getParam("size").set(x2 - x1, y2 - y1)
     rect.getParam("softness").set(0.)
+    # the RoD of the Constant: the reference host's Rectangle doesn't add a transparent border to it, which a blur that
+    # extends the image beyond its edges would spread
+    rect.getParam("expandRoD").set(False)
     rect.getParam("color1").set(*bg["rect"]["color"])
     return rect
 
