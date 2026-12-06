@@ -9,6 +9,8 @@ To successfully run the tests you should have a fully-featured version of Natron
 
 Known failures are listed in `known_failures/` (see its README.md): `runTests.sh` reports them as `KNOWN FAIL`, a listed test that passes as `UNEXPECTED PASS`, writes the counts and `RESULT: PASS` or `RESULT: FAIL` to `summary.txt`, and exits with status 1 when a test that isn't listed fails or a listed test passes.
 
+`bash runTests_test.sh` checks this counting without Natron, on the results of a fake custom test written with CRLF line endings (as Python writes them on Windows).
+
 To run the tests, simply run:
 
     ./runTests.sh <NATRON_RENDERER_BINARY_ABSOLUTE_FILE_PATH>

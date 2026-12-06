@@ -686,6 +686,9 @@ npass=0; nfail=0; nknown=0; nunexpected=0
 failed_tests=""; unexpected_tests=""; seen=" "
 : > "$RESULTS.tmp"
 while IFS= read -r line; do
+    # a custom test's script may write CRLF (Python's text mode on Windows): strip the CR, or the
+    # line would match neither PASS nor FAIL
+    line=${line%$'\r'}
     case "$line" in
         *" : PASS") t=${line% : PASS}; st=PASS ;;
         *" : FAIL") t=${line% : FAIL}; st=FAIL ;;

@@ -525,7 +525,8 @@ def main(app):
             print("%s %s" % (line, json.dumps(measures[name])))
             sys.stdout.flush()
             if results_file:  # as each case ends: a crash in a later case keeps the earlier results
-                with open(results_file, "a") as f:
+                # LF, as the lines that runTests.sh writes (text mode would write CRLF on Windows)
+                with open(results_file, "a", newline="\n") as f:
                     f.write(line + "\n")
     if keep:
         with open(os.path.join(keep, "measures.json"), "w") as f:
