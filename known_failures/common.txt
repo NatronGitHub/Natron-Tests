@@ -25,7 +25,6 @@ TestRotoParity/layer_transform # layers have no transform, NatronGitHub/Natron#2
 TestRotoParity/proxy_shape # no render scale for a Write, NatronGitHub/Natron#2413
 TestRotoParity/cusp_broken_tangents # Python can't break a point's tangents, NatronGitHub/Natron#2414
 TestRotoParity/clone_transform # the rotated and scaled clone source is black at the ends of the stroke (the centre matches), NatronGitHub/Natron#2417
-TestRotoParity/roto_premult # Premultiply uses the output alpha, NatronGitHub/Natron#2418
 
 # TestRotoPaintParity (RotoPaint strokes against the reference host, NatronGitHub/Natron#2330): one line per case.
 TestRotoPaintParity/rp_proxy # NatronRenderer can't render at a render scale (proxy), NatronGitHub/Natron#2413

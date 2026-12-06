@@ -7127,6 +7127,114 @@
    "output": "rgba",
    "premultiply": true
   },
+  "roto_premult_two": {
+   "bg": {
+    "color": [
+     0.6,
+     0.4,
+     0.2,
+     0.5
+    ]
+   },
+   "doc": "two RGBA shapes, the top one minus, over a background of alpha 0.5, with premultiply on: the colour is multiplied by the alpha of both shapes",
+   "items": [
+    {
+     "color": [
+      0.2,
+      0.6,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.5,
+     "operator": "over",
+     "points": [
+      [
+       10,
+       10,
+       10,
+       10,
+       10,
+       10
+      ],
+      [
+       60,
+       10,
+       60,
+       10,
+       60,
+       10
+      ],
+      [
+       60,
+       60,
+       60,
+       60,
+       60,
+       60
+      ],
+      [
+       10,
+       60,
+       10,
+       60,
+       10,
+       60
+      ]
+     ],
+     "type": "bezier"
+    },
+    {
+     "color": [
+      1.0,
+      0.2,
+      0.4
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "minus",
+     "points": [
+      [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ],
+      [
+       90,
+       40,
+       90,
+       40,
+       90,
+       40
+      ],
+      [
+       90,
+       90,
+       90,
+       90,
+       90,
+       90
+      ],
+      [
+       40,
+       90,
+       40,
+       90,
+       40,
+       90
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba",
+   "premultiply": true
+  },
   "roto_rgba": {
    "doc": "RGBA output, shape colour, no background",
    "items": [
