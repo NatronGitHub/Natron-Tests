@@ -1,0 +1,18 @@
+[
+ {
+  "node": "Sky",
+  "file": "Sources/Sky.png",
+  "tiles": [
+   {
+    "name": "Sky_tile0.png",
+    "cut": "1920x619+0+0",
+    "ty": 619
+   },
+   {
+    "name": "Sky_tile1.png",
+    "cut": "1920x619+0+619",
+    "ty": 0
+   }
+  ]
+ }
+]
