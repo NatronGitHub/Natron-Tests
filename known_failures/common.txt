@@ -18,8 +18,6 @@ TestRotoParity/feather_points_mixed # feather points inward at one end of a segm
 TestRotoParity/feather_points_mixed_falloff0p5 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
 TestRotoParity/feather_points_mixed_falloff2 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
 TestRotoParity/feather_points_mixed_distance # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
-TestRotoParity/paint_soft # soft brushes are wider, NatronGitHub/Natron#2398
-TestRotoParity/paint_nobg # soft brushes are wider, NatronGitHub/Natron#2398
 TestRotoParity/roto_inverted # no inverted shapes, NatronGitHub/Natron#2399
 TestRotoParity/roto_motionblur # no shape motion blur, NatronGitHub/Natron#2400
 TestRotoParity/paint_sharpen # no Sharpen strokes, NatronGitHub/Natron#1909
@@ -30,11 +28,4 @@ TestRotoParity/clone_transform # the rotated and scaled clone source is black at
 TestRotoParity/roto_premult # Premultiply uses the output alpha, NatronGitHub/Natron#2418
 
 # TestRotoPaintParity (RotoPaint strokes against the reference host, NatronGitHub/Natron#2330): one line per case.
-TestRotoPaintParity/rp_stroke_end_multiple # the last dab of the stroke is dropped by rounding (size 24), NatronGitHub/Natron#2419
-TestRotoPaintParity/rp_anim_hardness # soft brushes are wider, NatronGitHub/Natron#2398
-TestRotoPaintParity/rp_blur_strong # a strong Blur stroke makes the stroke ends transparent and darker, NatronGitHub/Natron#2420
-TestRotoPaintParity/rp_pressure_hardness # soft brushes are wider, NatronGitHub/Natron#2398
-TestRotoPaintParity/rp_pressure_all # build-up at low pressure (NatronGitHub/Natron#2421) and soft brushes wider (NatronGitHub/Natron#2398)
-TestRotoPaintParity/rp_pressure_size_opacity # with pressure on size, more build-up at low pressure, NatronGitHub/Natron#2421
-TestRotoPaintParity/rp_write_on # the write-on starts at an evaluated point, 1 px late, NatronGitHub/Natron#2422
 TestRotoPaintParity/rp_proxy # NatronRenderer can't render at a render scale (proxy), NatronGitHub/Natron#2413
