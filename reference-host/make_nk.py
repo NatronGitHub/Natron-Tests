@@ -121,10 +121,20 @@ def natron_inputs(ctx, node):
 
 
 def mask_knobs(ctx, node, knobs):
+    """Sets the mask channel of a masked node (the Natron mask channel of the mask input)."""
     if ctx.v(node, 'enableMask_Mask'):
-        knobs['maskChannelInput'] = 'rgba.alpha'
+        knobs['maskChannelInput'] = mask_channel(ctx, node)
         if ctx.v(node, 'maskInvert'):
             knobs['invert_mask'] = 'true'
+
+
+def mask_channel(ctx, node):
+    """The reference channel of Natron's mask channel choice ('...Colour.R' -> 'rgba.red')."""
+    choice = ctx.opt(node, 'maskChannel_Mask') or 'A'
+    plane, _, chan = choice.rpartition('.')
+    if chan not in NK_CHANNEL or not (is_colour(plane) or plane == 'RGBA'):
+        raise ValueError('mask channel %s: %s' % (choice, node))
+    return 'rgba.' + NK_CHANNEL[chan]
 
 
 def mix_knob(ctx, node, knobs, name='mix'):
@@ -1277,8 +1287,9 @@ def masked_group_text(name, cls, knobs, n_in):
     txt += ''.join(' ' + line + '\n' for line in body.splitlines())
     txt += ' set N%s_op [stack 0]\n' % name
     txt += ' push $N%s_in%d\n push $N%s_op\n push $N%s_in0\n' % (name, n_in, name, name)
-    txt += ' Keymix {\n  inputs 3\n%s  name %s_mask\n }\n' % (
-        '  invertMask true\n' if knobs.get('invert_mask') == 'true' else '', name)
+    txt += ' Keymix {\n  inputs 3\n  maskChannel %s\n%s  name %s_mask\n }\n' % (
+        knobs.get('maskChannelInput', 'rgba.alpha'), '  invertMask true\n' if knobs.get('invert_mask') == 'true'
+        else '', name)
     return txt + ' Output {\n  name Output1\n }\nend_group\n'
 
 
@@ -1396,12 +1407,14 @@ def emit(ctx, nodes, prefix=''):
             why = ('the non-commercial reference host ignores the mask input of a node in '
                    'terminal mode' if ctx.non_commercial else 'a group has no mask input')
             rows.insert(-1, 'masked: %s, so the node is a group of the same node without its '
-                        'mask and a Keymix (B = input %s, A = the node, mask = the mask alpha), '
-                        'which is what Natron does (B + (result - B) * mix * mask)' % (
-                            why, 'B' if cls == 'Merge2' else 'Source'))
+                        'mask and a Keymix (B = input %s, A = the node, mask = channel %s of the '
+                        'mask input), which is what Natron does (B + (result - B) * mix * mask)' % (
+                            why, 'B' if cls == 'Merge2' else 'Source',
+                            knobs.get('maskChannelInput', 'rgba.alpha')))
         elif mask:
             out.append(node_text(n, cls, knobs, n_in, mask=True))
-            rows.insert(-1, 'masked: the mask input is connected, mask channel alpha')
+            rows.insert(-1, 'masked: the mask input is connected, mask channel %s' %
+                        knobs.get('maskChannelInput', 'rgba.alpha'))
         else:
             out.append(node_text(n, cls, knobs, n_in))
         out.append('set N%s%s [stack 0]\n' % (prefix, n))
