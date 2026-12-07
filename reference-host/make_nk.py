@@ -317,18 +317,40 @@ def read_layers(ctx, fn, first):
 SOFT_LIGHT = ('2*A{c}<=1 ? B{c}-(1-2*A{c})*B{c}*(1-B{c}) : 4*B{c}<=1 ? '
               'B{c}+(2*A{c}-1)*(((16*B{c}-12)*B{c}+4)*B{c}-B{c}) : B{c}+(2*A{c}-1)*(sqrt(B{c})-B{c})')
 
+SCREEN = '(A{c}<=1 || B{c}<=1) ? A{c}+B{c}-A{c}*B{c} : max(A{c}, B{c})'
+
+
+# Natron's formula of the merges whose reference counterpart differs, and why.
+MERGE_EXPRESSIONS = {
+    'soft-light': (SOFT_LIGHT, 'the reference\'s soft-light uses the SVG 1.2 (2004) formula and '
+                   'gives alpha a+b; Natron uses the SVG Compositing (2009/2015) formula'),
+    'screen': (SCREEN, 'Natron computes A+B-AB when A or B is at most 1 and max(A, B) otherwise; '
+               'the reference takes max(A, B) as soon as A or B is outside [0, 1]'),
+}
+
+
+def merge_expression(ctx, node, op):
+    """A Merge as a MergeExpression with Natron's formula, alpha masking included."""
+    formula, why = MERGE_EXPRESSIONS[op]
+    knobs = {'expr%d' % i: '"%s"' % formula.format(c=c) for i, c in enumerate('rgba')}
+    # alpha masking (SupportExt mergePixel): alpha is a+b-ab for the maskable operations
+    masking = bool(ctx.v(node, 'screenAlpha')) and op != 'screen'
+    if masking:
+        knobs['expr3'] = '"Aa+Ba-Aa*Ba"'
+    mix_knob(ctx, node, knobs)
+    mask_knobs(ctx, node, knobs)
+    rows = ['%s: %s; so the node is a MergeExpression with Natron\'s formula on %s; mix %s '
+            '(blends with B, as Natron)' % (
+                op, why, 'R, G and B, and alpha a+b-ab (alpha masking)' if masking else
+                'every channel, alpha included', knobs.get('mix', 1)), 'exact']
+    return conv_merge_planes(ctx, node, ('MergeExpression', knobs,
+                                         {0: 'B', 1: 'A', 'mask': 'Mask'}, rows))
+
 
 def conv_merge(ctx, node):
     op = ctx.opt(node, 'operation')
-    if op == 'soft-light' and not ctx.v(node, 'screenAlpha'):
-        knobs = {'expr%d' % i: '"%s"' % SOFT_LIGHT.format(c=c) for i, c in enumerate('rgba')}
-        mix_knob(ctx, node, knobs)
-        mask_knobs(ctx, node, knobs)
-        rows = ['soft-light: the reference\'s soft-light uses the SVG 1.2 (2004) formula and '
-                'gives alpha a+b; Natron uses the SVG Compositing (2009/2015) formula on every '
-                'channel, alpha included, so the node is a MergeExpression with that formula; '
-                'mix %s (blends with B, as Natron)' % knobs.get('mix', 1), 'exact']
-        return conv_merge_planes(ctx, node, ('MergeExpression', knobs, {0: 'B', 1: 'A', 'mask': 'Mask'}, rows))
+    if op in MERGE_EXPRESSIONS:
+        return merge_expression(ctx, node, op)
     knobs = {'operation': op}
     if ctx.v(node, 'screenAlpha'):
         knobs['screen_alpha'] = 'true'
@@ -357,6 +379,56 @@ def rgba4(ctx, node, name, default):
     return '{%s}' % ' '.join(fmt(v) for v in vals)
 
 
+# Natron's (un)premult (SupportExt's ofxsUnPremult and ofxsPremult): the colour is divided by the
+# alpha where it is above FLT_EPSILON, and multiplied by the alpha of the result, 0 where it is
+# negative. The reference's own (un)premult leaves the pixels whose alpha is above 1 unchanged (an
+# Unpremult of alpha 4.6, a Premult of alpha 1.04: measured), and its colour nodes never process the
+# channel they (un)premultiply by. So both are Expressions.
+UNPREMULT = 'a > 1.1920929e-07 ? {c}/a : {c}'
+PREMULT = '{c}*max(a, 0)'
+ALPHA_CLAMP = 'max(a, 0)'
+
+
+def premult_group(ctx, node, res):
+    """Rebuilds a colour node with Natron's (un)premult on as a group.
+
+    The group has an Expression dividing the colour by the alpha, the node on its channels
+    without unpremult (the alpha included when Natron processes it), an Expression multiplying
+    the colour by the new alpha, and the mix with the source (Merge copy).
+
+    Args:
+        ctx: the conversion context.
+        node: the Natron node name.
+        res: the converter's (class, knobs, inputs, rows) for the node.
+
+    Returns:
+        res unchanged when the node does not unpremultiply, else the group's conversion.
+    """
+    cls, knobs, inmap, rows = res
+    if knobs.get('unpremult') != 'rgba.alpha':
+        return res
+    inner = {k: v for k, v in knobs.items()
+             if k not in ('unpremult', 'maskChannelInput', 'invert_mask', 'mix')}
+    g = G(1)
+    g.add('unpremult', 'Expression',
+          {'expr%d' % i: '"%s"' % UNPREMULT.format(c=c) for i, c in enumerate('rgb')}, ['in0'])
+    g.add('op', cls, inner, ['unpremult'])
+    premult = {'expr%d' % i: '"%s"' % PREMULT.format(c=c) for i, c in enumerate('rgb')}
+    premult['expr3'] = '"%s"' % ALPHA_CLAMP  # Natron's premult writes max(alpha, 0)
+    g.add('premult', 'Expression', premult, ['op'])
+    if 'mix' in knobs:
+        g.add('mix', 'Merge2', {'operation': 'copy', 'mix': knobs['mix']}, ['in0', 'premult'])
+    mask = {k: v for k, v in knobs.items() if k in ('maskChannelInput', 'invert_mask')}
+    last = rows[-1:]
+    rows = rows[:-1] + ['(un)premult as Natron: an Expression dividing the colour by the alpha '
+                        '(above FLT_EPSILON), the node on %s without unpremult, an Expression '
+                        'multiplying the colour by the new alpha and clamping the alpha at 0, as '
+                        'Natron\'s premult does (the reference\'s own unpremult '
+                        'skips alphas above 1 and never processes the alpha)' % knobs['channels']]
+    rows += last
+    return ('G', dict({'_g': g}, **mask), inmap, rows)
+
+
 def conv_grade(ctx, node):
     knobs = {'channels': ctx.process_channels(node, 'rgb')}
     for nat, nk, dflt in (('blackPoint', 'blackpoint', 0.), ('whitePoint', 'whitepoint', 1.),
@@ -376,7 +448,8 @@ def conv_grade(ctx, node):
     mask_knobs(ctx, node, knobs)
     rows = ['same parameters (offset = add); clamp black %s; unpremult %s; channels %s' % (
         knobs['black_clamp'], bool(ctx.v(node, 'premult')), knobs['channels'])]
-    return ('Grade', knobs, {0: 'Source', 'mask': 'Mask'}, rows + ['exact'])
+    return premult_group(ctx, node, ('Grade', knobs, {0: 'Source', 'mask': 'Mask'},
+                                     rows + ['exact']))
 
 
 def conv_colorcorrect(ctx, node):
@@ -395,7 +468,8 @@ def conv_colorcorrect(ctx, node):
     mask_knobs(ctx, node, knobs)
     rows = ['same parameters (%s); default tone ranges; clamp black on in Natron, none in the '
             'reference' % ', '.join('%s %s' % kv for kv in knobs.items() if kv[0] != 'channels')]
-    return ('ColorCorrect', knobs, {0: 'Source', 'mask': 'Mask'}, rows + ['exact'])
+    return premult_group(ctx, node, ('ColorCorrect', knobs, {0: 'Source', 'mask': 'Mask'},
+                                     rows + ['exact']))
 
 
 NUKE_SIZE_PER_NATRON = 2.0 * math.sqrt(2.0 * math.log(2.0)) / 2.4  # FWHM / Natron size
@@ -539,7 +613,11 @@ def conv_ramp(ctx, node):
     p0 = [ctx.v(node, 'point0', d) for d in range(2)]
     p1 = [ctx.v(node, 'point1', d) for d in range(2)]
     c0, c1 = color4(ctx, node, 'color0'), color4(ctx, node, 'color1')
-    knobs = {'p0': '{%s %s}' % tuple(map(fmt, p0)), 'p1': '{%s %s}' % tuple(map(fmt, p1)),
+    # Natron evaluates the ramp at the pixel centres (x + 0.5, y + 0.5), the reference at the
+    # pixel coordinates (x, y): the reference points are half a pixel lower and to the left (in
+    # canonical x, 0.5 times the pixel aspect ratio: both projects have square pixels)
+    knobs = {'p0': '{%s %s}' % tuple(fmt(v - 0.5) for v in p0),
+             'p1': '{%s %s}' % tuple(fmt(v - 0.5) for v in p1),
              'type': ctx.opt(node, 'type')}
     if all(c == 0 for c in c0):
         knobs['color'] = '{%s}' % ' '.join(map(fmt, c1))
@@ -551,7 +629,9 @@ def conv_ramp(ctx, node):
             c0, c0)
     else:
         raise ValueError('Ramp with two non-zero colours: %s' % node)
-    rows = ['p0 %s, p1 %s, type %s; %s' % (p0, p1, knobs['type'], note), 'exact']
+    rows = ['p0 %s, p1 %s, type %s; %s; the points shifted by -0.5 pixel (Natron samples the ramp '
+            'at the pixel centres, the reference at the pixel corners)' % (
+                p0, p1, knobs['type'], note), 'exact']
     colour = c1 if all(c == 0 for c in c0) else c0
     if 'Source' in natron_inputs(ctx, node) and colour[3] != 1:
         # Natron puts the ramp over its source; the reference's Ramp mixes the source and the
@@ -850,7 +930,7 @@ def conv_clamp(ctx, node):
             'unpremult %s; channels %s' % (knobs['minimum'], knobs['maximum'],
                                             bool(ctx.v(node, 'premult')), knobs['channels']),
             'exact']
-    return ('Clamp', knobs, {0: 'Source', 'mask': 'Mask'}, rows)
+    return premult_group(ctx, node, ('Clamp', knobs, {0: 'Source', 'mask': 'Mask'}, rows))
 
 
 def conv_multiply(ctx, node):
@@ -859,9 +939,10 @@ def conv_multiply(ctx, node):
         knobs['unpremult'] = 'rgba.alpha'
     mix_knob(ctx, node, knobs)
     mask_knobs(ctx, node, knobs)
-    return ('Multiply', knobs, {0: 'Source', 'mask': 'Mask'},
-            ['value %s, channels %s, unpremult %s' % (knobs['value'], knobs['channels'],
-                                                     bool(ctx.v(node, 'premult'))), 'exact'])
+    return premult_group(ctx, node, (
+        'Multiply', knobs, {0: 'Source', 'mask': 'Mask'},
+        ['value %s, channels %s, unpremult %s' % (knobs['value'], knobs['channels'],
+                                                 bool(ctx.v(node, 'premult'))), 'exact']))
 
 
 def conv_godrays(ctx, node):
