@@ -12,7 +12,8 @@ The comparison renders every node of the graph in both hosts, frame by frame, an
 the first difference appears in the graph:
 
 ```sh
-export OFX_PLUGIN_PATH=/path/to/Plugins OCIO=/path/to/OpenColorIO-Configs/blender/config.ocio
+export OFX_PLUGIN_PATH=/path/to/Plugins
+export OCIO=/path/to/OpenColorIO-Configs/blender/config.ocio  # not needed with an installed Natron
 export NATRON_PLUGIN_PATH=/path/to/Natron/Gui/Resources/PyPlugs   # the LightWrap PyPlug
 python3 diff_baymax.py --natron-renderer /path/to/NatronRenderer \
     --work /tmp/ff9/baymax-ref --frames 1-9
@@ -21,8 +22,9 @@ python3 diff_baymax.py --natron-renderer /path/to/NatronRenderer \
 It writes the per-node, per-frame differences (`compare.json`, `summary.txt`), the mapping table
 with the measured differences (`MAPPING.md`) and idiff results for the last nodes (`idiff.txt`)
 in the work directory. The input images (`Robot/`) are not in this repository: `runTests.sh`
-downloads them. The comparison cuts the tiles of the attic picture (below) into its work
-directory and points `Read3` at them.
+downloads them. The comparison cuts the tiles of the attic picture (below) and writes the
+reference host's copy of the OCIO configuration (below) into its work directory, and points
+`Read3` and the root at them.
 
 ## Opening the script
 
@@ -31,10 +33,13 @@ same script saved by the non-commercial edition, which only opens its own format
 `.nknc` there, the `.nk` in the other editions. Both use the `TiledRead` gizmo
 (`../../reference-host/TiledRead.gizmo`): add the `reference-host/` directory of this repository
 to the reference host's plug-in path before opening them (the directory of the script is not
-searched), and cut the tiles of the attic picture (below) into `tiles/` next to the script:
+searched). Before opening them, cut the tiles of the attic picture into `tiles/` next to the
+script, and write the copy of Natron's OCIO configuration into `ocio/` next to it (from `$OCIO`,
+or from the Natron of `--natron-renderer`):
 
 ```sh
 python3 ../../reference-host/make_tiles.py ../Attic_By_JtMiller.jpg --name Read3 --out tiles
+python3 ../../reference-host/ref_ocio.py --natron-renderer /path/to/NatronRenderer
 ```
 
 `make_tiles.py` (see `../../Spaceship/reference-host/README.md`) uses `oiiotool`, else Pillow.
@@ -42,8 +47,10 @@ python3 ../../reference-host/make_tiles.py ../Attic_By_JtMiller.jpg --name Read3
 Both hold the whole comp:
 
 - the root: the 960x540 project format, frames 1 to 50, and the OCIO configuration
-  `ocio/config.ocio` (a subset of the blender configuration of OpenColorIO-Configs, the one
-  Natron renders the project with: the same colour spaces and the same LUTs);
+  `ocio/config.ocio`: the blender configuration of OpenColorIO-Configs, the one Natron renders
+  the project with, as `ref_ocio.py` copies it for the reference host (without its
+  `active_displays` and `active_views` lines, which the reference host's OCIO 2 rejects; the
+  same colour spaces and LUTs);
 - the Reads, with paths relative to the script
   (`[file dirname [value root.name]]/../Robot/Robot__%04d.exr`);
 - `Attic_By_JtMiller.jpg` (5180x3452), larger than the edition accepts, read as 12 PNG tiles

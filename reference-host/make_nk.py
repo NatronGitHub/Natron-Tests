@@ -1366,9 +1366,9 @@ def main():
     root = {'format': '"%d %d 0 0 %d %d 1 %s"' % (args.width, args.height, args.width,
                                                    args.height, FORMAT_NAME),
             'first_frame': str(first), 'last_frame': str(last)}
-    if os.path.exists(os.path.join(nk_dir, 'ocio', 'config.ocio')):
-        root.update({'colorManagement': 'OCIO', 'OCIO_config': 'custom',
-                     'customOCIOConfigPath': '"@NK_DIR@/ocio/config.ocio"'})
+    # the copy of Natron's OCIO configuration that ref_ocio.py writes next to the script
+    root.update({'colorManagement': 'OCIO', 'OCIO_config': 'custom',
+                 'customOCIOConfigPath': '"@NK_DIR@/ocio/config.ocio"'})
     out.append('Root {\n inputs 0\n%s}\n' % knob_lines(root))
     # the layers must exist before the nodes that name them (Copy, Shuffle) are pasted
     for layer, chans in sorted(ctx.layers.items()):

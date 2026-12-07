@@ -10,7 +10,8 @@ The comparison renders every node of the graph in both hosts, frame by frame, an
 the first difference appears in the graph:
 
 ```sh
-export OFX_PLUGIN_PATH=/path/to/Plugins OCIO=/path/to/OpenColorIO-Configs/blender/config.ocio
+export OFX_PLUGIN_PATH=/path/to/Plugins
+export OCIO=/path/to/OpenColorIO-Configs/blender/config.ocio  # not needed with an installed Natron
 python3 diff_spaceship.py --natron-renderer /path/to/NatronRenderer \
     --work /tmp/ff9/spaceship-ref --frames 1-9
 ```
@@ -36,9 +37,12 @@ to 10 nodes per session, refuses third-party OpenFX plug-ins and every image lar
   back together exactly;
 - every image written is cropped to the project format (960x540).
 
-The OCIO config is the `blender` config that Natron uses; the comparison script gives the
-reference host a copy without its `active_displays` and `active_views` lines, which OCIO 2
-rejects (they name a display that does not exist). No colour space or look changes.
+The OCIO config is the `blender` config that Natron uses: `$OCIO`, else the one installed with
+the Natron of `--natron-renderer`. The comparison script gives the reference host a copy without
+its `active_displays` and `active_views` lines, which OCIO 2 rejects (they name a display that
+does not exist), written into the work directory by `../../reference-host/ref_ocio.py`, which
+also writes it by hand (`--out FILE`, default `ocio/config.ocio`). No colour space or look
+changes.
 
 ## Images larger than 1920x1080
 

@@ -25,6 +25,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_tiles  # pylint: disable=wrong-import-position
+import ref_ocio  # pylint: disable=wrong-import-position
 
 # The reference host runs through a wrapper that takes a Python script (headless, with a timeout);
 # Natron through a crash-catching wrapper when there is one. Both can be overridden.
@@ -145,7 +146,7 @@ def run_natron(args, nodes, frames):
     outdir = os.path.join(args.work, 'out')
     os.makedirs(outdir, exist_ok=True)
     env = dict(os.environ)
-    env['NATRON_LLDB_ENV'] = 'OFX_PLUGIN_PATH=%s OCIO=%s' % (env['OFX_PLUGIN_PATH'], env['OCIO'])
+    env['NATRON_LLDB_ENV'] = 'OFX_PLUGIN_PATH=%s OCIO=%s' % (env['OFX_PLUGIN_PATH'], args.ocio)
     if env.get('NATRON_PLUGIN_PATH'):
         # PyPlugs (LightWrap...) when the renderer is not an installed Natron
         env['NATRON_LLDB_ENV'] += ' NATRON_PLUGIN_PATH=%s' % env['NATRON_PLUGIN_PATH']
@@ -228,9 +229,13 @@ def load_nk(path):
             add_roto(name, items)
 
 
-def use_run_tiles():
-    """Points the TiledRead nodes at the tiles cut in the work directory; returns their patterns."""
-    saved = {}
+def use_run_inputs():
+    """Points the root and the TiledRead nodes at the OCIO copy and the tiles of the work directory.
+
+    Returns the texts of the knobs it changes, for restore_inputs().
+    """
+    saved = {'': nuke.root()['customOCIOConfigPath'].toScript()}
+    nuke.root()['customOCIOConfigPath'].setValue(OCIO_CONFIG)
     for name in TILED:
         knob = nuke.toNode(name)['file']
         saved[name] = knob.toScript()  # the text, not its Tcl value
@@ -238,10 +243,11 @@ def use_run_tiles():
     return saved
 
 
-def restore_tiles(saved):
-    """Gives the TiledRead nodes back their own tile patterns."""
-    for name, pattern in saved.items():
-        nuke.toNode(name)['file'].fromScript(pattern)
+def restore_inputs(saved):
+    """Gives the root and the TiledRead nodes back their own paths (next to the script)."""
+    for name, text in saved.items():
+        (nuke.toNode(name)['file'] if name else nuke.root()['customOCIOConfigPath']).fromScript(
+            text)
 
 
 def probe_text(name):
@@ -373,12 +379,12 @@ def main():
             s = nuke.toNode(name)['curves'].toScript()
             curves[name] = s[s.index('{'):]
         json.dump(curves, open(OUTDIR + '/curves.json', 'w'))
-    saved = use_run_tiles()
+    saved = use_run_inputs()
     if MODE in ('save', 'open'):
         check()
     if MODE == 'save':
-        # the script keeps its own tile paths (tiles/ next to it)
-        restore_tiles(saved)
+        # the script keeps its own paths (ocio/ and tiles/ next to it)
+        restore_inputs(saved)
         nuke.scriptSaveAs(NKNC, overwrite=1)
         print('SAVED ' + nuke.root().name())
     if MODE in ('probe', 'open') and PROBES:
@@ -399,29 +405,13 @@ main()
 '''
 
 
-def ref_ocio_config(work):
-    """A copy of $OCIO that the reference host's OCIO v2 accepts.
+def ref_ocio_config(args):
+    """Writes the reference host's copy of the OCIO configuration into the work directory.
 
-    The blender config of Natron's OpenColorIO-Configs lists an unknown display (DCIP3) in
-    active_displays, which OCIO v2 rejects: the copy drops the active_displays and active_views
-    lines (all displays stay available) and makes the search path absolute. No colour space or
-    look changes.
+    The copy is made by ref_ocio.py; returns its path.
     """
-    src = os.environ['OCIO']
-    base = os.path.dirname(os.path.abspath(src))
-    out = []
-    for line in open(src):
-        if line.startswith(('active_displays:', 'active_views:')):
-            continue
-        if line.startswith('search_path:'):
-            paths = line.split(':', 1)[1].strip().strip('"').split(':')
-            line = 'search_path: "%s"\n' % ':'.join(os.path.join(base, p) for p in paths)
-        out.append(line)
-    dst = os.path.join(work, 'ocio', 'config.ocio')
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    with open(dst, 'w') as f:
-        f.writelines(out)
-    return dst
+    return ref_ocio.write_reference_config(args.ocio,
+                                           os.path.join(args.work, 'ocio', 'config.ocio'))
 
 
 def cut_tiles(args):
@@ -493,7 +483,7 @@ def run_loader(args, mode, nodes, frames, log):
            'NKNC': os.path.realpath(args.nknc) if args.nknc else None, 'ROTO': args.roto,
            'TILES_DIR': cut_tiles(args),
            'TILED': [n for n, c in node_classes(text).items() if c == 'TiledRead'],
-           'OCIO_CONFIG': ref_ocio_config(args.work), 'WIDTH': args.width, 'HEIGHT': args.height,
+           'OCIO_CONFIG': ref_ocio_config(args), 'WIDTH': args.width, 'HEIGHT': args.height,
            'FIRST': frames[0], 'LAST': frames[-1], 'FRAMES': frames, 'PROBES': nodes,
            'OUTDIR': outdir, 'POSITIONS': node_positions(text), 'BAKED': baked_rotos(text),
            'MODE': mode, 'CHECK_NODES': read_nodes(text),
@@ -715,9 +705,13 @@ def main():
     args = ap.parse_args()
     if not os.path.isabs(args.work):
         sys.exit('--work must be an absolute path')
-    for var in ('OFX_PLUGIN_PATH', 'OCIO'):
-        if var not in os.environ:
-            sys.exit('set %s' % var)
+    if 'OFX_PLUGIN_PATH' not in os.environ:
+        sys.exit('set OFX_PLUGIN_PATH')
+    try:
+        # $OCIO, else the configuration of the Natron of --natron-renderer
+        args.ocio = ref_ocio.natron_config(None, args.natron_renderer)
+    except ValueError as e:
+        sys.exit(str(e))
     os.makedirs(args.work, exist_ok=True)
     frames = parse_frames(args.frames)
     nodes = probe_names(open(args.nk).read())
