@@ -23,6 +23,7 @@ def main():
         '--project-dir', PROJECT_DIR,
         '--ntp', os.path.join(PROJECT_DIR, 'Natron2_BayMaxProject_20_fixed.ntp'),
         '--nk', os.path.join(HERE, 'BayMax_reference.nk'),
+        '--nknc', os.path.join(HERE, 'BayMax_reference.nknc'),
         '--roto', os.path.join(HERE, 'BayMax_reference_roto.json'),
         '--tiles', os.path.join(HERE, 'BayMax_reference_tiles.json'),
         '--mapping', os.path.join(HERE, 'MAPPING.md'),

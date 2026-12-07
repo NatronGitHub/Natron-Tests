@@ -97,10 +97,40 @@ def node(n):
     return out
 
 
+def node_gui(items, out):
+    """{'Group.Child': {x, y, w, h, color}} from the project's NodesGui items (y points down)."""
+    for it in items:
+        name = it.findtext('Name')
+        if name is None or it.findtext('X_position') is None:
+            continue
+        out[name] = {'x': float(it.findtext('X_position')), 'y': float(it.findtext('Y_position')),
+                     'w': float(it.findtext('Width')), 'h': float(it.findtext('Height')),
+                     'color': [float(it.findtext(c)) for c in 'rgb']}
+        node_gui(it.findall('item'), out)
+
+
+def attach_gui(nodes, gui, prefix=''):
+    for name, n in nodes.items():
+        if prefix + name in gui:
+            n['gui'] = gui[prefix + name]
+        if 'children' in n:
+            attach_gui(n['children'], gui, prefix + name + '.')
+
+
 def main(path):
     root = ET.parse(path).getroot()
     nc = root.find('Project/NodesCollection')
     nodes = {n.findtext('Plugin_script_name'): node(n) for n in nc.findall('item')}
+    gui = {}
+    ng = root.find('ProjectGui/NodesGui')
+    if ng is not None:
+        node_gui(ng.findall('item'), gui)
+    attach_gui(nodes, gui)
+    # PyPlug children are not in the project's node list: keep their positions under the group
+    for name, g in gui.items():
+        if '.' in name and name.split('.', 1)[0] in nodes:
+            top = nodes[name.split('.', 1)[0]]
+            top.setdefault('child_gui', {})[name.split('.', 1)[1]] = g
     json.dump(nodes, sys.stdout, indent=1)
 
 

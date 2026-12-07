@@ -11,7 +11,9 @@ same name, the same inputs in the same order and the parameters that give the sa
 import argparse
 import json
 import math
+import os
 import re
+import subprocess
 
 FORMAT_NAME = 'ProjectFormat'
 
@@ -87,7 +89,7 @@ class Ctx:
         return '{%s}' % ' '.join(vals)
 
     def process_channels(self, node, default='rgba'):
-        """Nuke channel set from Natron's R/G/B/A checkboxes."""
+        """The reference channel set from Natron's R/G/B/A checkboxes."""
         flags = [self.v(node, 'NatronOfxParamProcess' + c) for c in 'RGBA']
         if all(f is None for f in flags):
             return default
@@ -241,6 +243,9 @@ def conv_read(ctx, node):
         w, h = size
         nx, ny = -(-w // MAX_W), -(-h // MAX_H)
         tw, th = -(-w // nx), -(-h // ny)
+        # the format of the group: the non-commercial edition refuses one larger than
+        # 1920x1080, so it is the size of the last tile; a LensDistortion downstream depends on it
+        read['_format'] = (w - (nx - 1) * tw, h - (ny - 1) * th)
         for j in range(ny):
             y0 = j * th  # rows from the top of the file
             hh = min(th, h - y0)
@@ -253,10 +258,12 @@ def conv_read(ctx, node):
         read['_tiles'] = tiles
         read['_premult'] = prem == 'unpremult'
         rows.append('the file is %dx%d, larger than the 1920x1080 the non-commercial reference '
-                    'host accepts: the loader cuts it into %d tiles (exact copies) that the group '
-                    'reads and puts back in place (Transform by whole pixels, impulse filter, '
-                    'Merge plus of disjoint tiles); the group format is the tile size' % (
-                        size[0], size[1], len(tiles)))
+                    'host accepts: make_nk.py cuts it into %d tiles (exact copies, in tiles/ next '
+                    'to the script) that the group reads and puts back in place (Transform by '
+                    'whole pixels, impulse filter, Merge plus of disjoint tiles); a black '
+                    'transparent Constant gives the group a %dx%d format, since the non-commercial '
+                    'edition refuses the format of the file'
+                    % ((size[0], size[1], len(tiles)) + read['_format']))
         return ('TiledRead', read, {}, rows + ['exact'])
     if layer and not is_colour(layer.rsplit('.', 1)[0]):
         # a multi-layer file: the colour plane is one of its layers, the others pass through
@@ -278,6 +285,17 @@ def conv_read(ctx, node):
 
 
 MAX_W, MAX_H = 1920, 1080
+
+
+def cut_tiles(project_dir, tiles_dir, entries):
+    """Writes the tiles of the inputs that are too large for the reference host."""
+    os.makedirs(tiles_dir, exist_ok=True)
+    for entry in entries:
+        src = os.path.join(project_dir, entry['file'])
+        for t in entry['tiles']:
+            dst = os.path.join(tiles_dir, t['name'])
+            # PNG: the 8-bit pixels decoded by OpenImageIO, as Natron decodes the file
+            subprocess.check_call(['oiiotool', src, '--cut', t['cut'], '-o', dst])
 
 
 def read_layers(ctx, fn, first):
@@ -715,8 +733,9 @@ def conv_colorlookup(ctx, node):
 def conv_roto(ctx, node):
     out = 'rgba' if ctx.v(node, 'NatronOfxParamProcessR') else 'alpha'
     knobs = {'output': out, 'format': '"%s"' % FORMAT_NAME, 'cliptype': 'none'}
-    rows = ['output %s; shapes added by the loader through the Python roto API (control and '
-            'feather points, feather distance -> shape feather, falloff, colour, opacity); Bg2 '
+    rows = ['output %s; shapes made through the Python roto API from the Natron shapes (control '
+            'and feather points, feather distance -> shape feather, falloff, colour, opacity) and '
+            'saved in the script by node_diff.py --steps bake; Bg2 '
             '(a clone source in Natron, unused by Bezier shapes) has no reference input' % out,
             'approximate (feather falloff)']
     return ('Roto', knobs, {0: 'Bg'}, rows)
@@ -733,7 +752,12 @@ def conv_dot(ctx, node):
 
 
 def conv_viewer(ctx, node):
-    return ('Viewer', {}, {}, ['-', 'not rendered'])
+    """The same inputs as Natron's viewer; the active input is the first connected one."""
+    ins = sorted(int(k.split(':', 1)[0]) for k, v in ctx.eff[node]['inputs'].items() if v)
+    knobs = {'input_number': str(ins[0])} if ins else {}
+    return ('Viewer', knobs, {i: str(i) for i in ins},
+            ['inputs %s connected as in Natron, active input %s' % (
+                ins, ins[0] if ins else '-'), 'not rendered'])
 
 
 def conv_write(ctx, node):
@@ -895,8 +919,8 @@ def conv_lensdistortion(ctx, node):
              'asymmetricDistortion': '{%s %s}' % tuple(map(fmt, asym)),
              'invertDistortion': fmt(ctx.opt(node, 'direction') != 'Distort'),
              'filter': ctx.opt(node, 'filter')}
-    rows = ['Natron\'s "Nuke" model: k1 -> distortion1, k2 -> distortion2, center -> distortion '
-            'center, squeeze, asymmetric distortion %s (the reference applies it to anamorphic '
+    rows = ['Natron\'s model named after the reference host: k1 -> distortion1, k2 -> '
+            'distortion2, center -> distortion center, squeeze, asymmetric distortion %s (the reference applies it to anamorphic '
             'lenses only: lens type %s); direction %s; filter %s' % (
                 asym, knobs['lensType'], ctx.opt(node, 'direction'), knobs['filter']),
             'approximate (distortion model)']
@@ -1094,15 +1118,22 @@ def node_text(name, cls, knobs, n_inputs):
     if cls == 'TiledRead':
         tiles = knobs.pop('_tiles')
         premult = knobs.pop('_premult')
+        w, h = knobs.pop('_format')
         base = {k: v for k, v in knobs.items() if k != 'file'}
         txt = 'Group {\n inputs 0\n name %s\n}\n' % name
         for i, t in enumerate(tiles):
-            rk = dict(base, file='"@TILES_DIR@/%s"' % t['name'])
+            rk = dict(base, file='"@NK_DIR@/tiles/%s"' % t['name'])
             txt += ' Read {\n  inputs 0\n%s  name %s_read%d\n }\n' % (knob_lines(rk, '  '), name, i)
             txt += (' Transform {\n  translate {%d %d}\n  filter impulse\n'
                     '  name %s_place%d\n }\n' % (t.get('tx', 0), t['ty'], name, i))
             if i > 0:
                 txt += ' Merge2 {\n  inputs 2\n  operation plus\n  name %s_join%d\n }\n' % (name, i)
+        # a Merge takes the format of its B input, the last one pushed: a black transparent
+        # Constant gives the group its format
+        txt += (' Constant {\n  inputs 0\n  channels rgba\n  color 0\n'
+                '  format "%d %d 0 0 %d %d 1 %s_format"\n  name %s_format\n }\n'
+                ' Merge2 {\n  inputs 2\n  operation plus\n  name %s_toformat\n }\n'
+                % (w, h, w, h, name, name, name))
         if premult:
             txt += ' Premult {\n  name %s_premult\n }\n' % name
         return txt + ' Output {\n  name Output1\n }\nend_group\n'
@@ -1252,6 +1283,76 @@ def emit(ctx, nodes, prefix=''):
     return ''.join(out), conv, order
 
 
+# Node graph layout. Both graphs have y pointing down; Natron's positions are the top-left corners
+# of its nodes (default 104x30), the reference's of its tiles (default 80x18, a Dot 12x12): every
+# node keeps its centre, scaled by the ratio of the default widths, so the graph has the same shape.
+LAYOUT_SCALE = 80. / 104.
+TILE_SIZE = {'Dot': (12, 12)}
+DEFAULT_TILE_SIZE = (80, 18)
+COLUMN_STEP = 60  # vertical spacing of the nodes the converter adds inside its groups
+
+
+def tile_pos(gui, cls):
+    """The reference position of a node of class cls at Natron position gui."""
+    tw, th = TILE_SIZE.get(cls, DEFAULT_TILE_SIZE)
+    return (int(round(LAYOUT_SCALE * (gui['x'] + gui['w'] / 2.) - tw / 2.)),
+            int(round(LAYOUT_SCALE * (gui['y'] + gui['h'] / 2.) - th / 2.)))
+
+
+def backdrop_text(name, gui):
+    """A reference backdrop with the same name, colour, place and size as Natron's."""
+    rgb = [max(0, min(255, int(round(c * 255)))) for c in gui['color']]
+    return ('BackdropNode {\n inputs 0\n name %s\n label %s\n tile_color 0x%02x%02x%02xff\n'
+            ' xpos %d\n ypos %d\n bdwidth %d\n bdheight %d\n}\n') % (
+                name, name, rgb[0], rgb[1], rgb[2], int(round(LAYOUT_SCALE * gui['x'])),
+                int(round(LAYOUT_SCALE * gui['y'])), int(round(LAYOUT_SCALE * gui['w'])),
+                int(round(LAYOUT_SCALE * gui['h'])))
+
+
+def layout(text, graph):
+    """Gives every node block of the .nk text an xpos and a ypos.
+
+    A node with a Natron counterpart (at the top level, or inside a Natron group, from the
+    group's own positions) gets its place; the nodes a converter group adds (planes, masks,
+    tiles, crops) are stacked in a column inside that group, which is itself placed where the
+    Natron node is.
+    """
+    top = {n: v['gui'] for n, v in graph.items() if 'gui' in v}
+    stack = [{'pos': top, 'k': 0}]
+    out, block, cls = [], None, None
+    for line in text.splitlines(True):
+        if block is None:
+            m = re.match(r'^(\s*)([A-Za-z0-9_]+) \{$', line.rstrip('\n'))
+            if m:
+                block, cls = [line], m.group(2)
+                continue
+            if line.strip() == 'end_group':
+                stack.pop()
+            out.append(line)
+            continue
+        block.append(line)
+        if line.strip() != '}':
+            continue
+        names = [b.split(None, 1)[1].strip() for b in block if b.strip().startswith('name ')]
+        name = names[0] if names else ''
+        ctx = stack[-1]
+        if cls != 'Root' and not any(b.strip().startswith('xpos ') for b in block):
+            gui = ctx['pos'].get(name) if ctx['pos'] else None
+            if gui:
+                x, y = tile_pos(gui, cls)
+            else:
+                x, y = 0, COLUMN_STEP * ctx['k']
+                ctx['k'] += 1
+            indent = re.match(r'^(\s*)', block[0]).group(1) + ' '
+            block.insert(len(block) - 1, '%sxpos %d\n%sypos %d\n' % (indent, x, indent, y))
+        out.extend(block)
+        if cls == 'Group':
+            child = graph.get(name, {}).get('child_gui') if ctx['pos'] is top else None
+            stack.append({'pos': child, 'k': 0})
+        block = None
+    return ''.join(out)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('graph')
@@ -1263,7 +1364,9 @@ def main():
     ap.add_argument('--tiles', required=True, help='JSON list of the inputs to cut in tiles')
     ap.add_argument('--width', type=int, default=960)
     ap.add_argument('--height', type=int, default=540)
+    ap.add_argument('--frame-range', help='first-last (default: the range of the Read nodes)')
     args = ap.parse_args()
+    nk_dir = os.path.dirname(os.path.realpath(args.nk))
     graph = json.load(open(args.graph))
     eff = json.load(open(args.effective))
     ctx = Ctx(graph, eff, args.project_dir)
@@ -1271,6 +1374,8 @@ def main():
     for n in nodes:
         if n not in eff:
             eff[n] = {'plugin': graph[n]['plugin'], 'inputs': {}, 'params': {}}
+        if graph[n]['plugin'] == 'fr.inria.built-in.Viewer':
+            eff[n]['inputs'] = {'%s:%s' % (i, i): src for i, src in graph[n]['inputs'].items()}
     # the layers of the inputs are needed before any node that reads them
     for n in nodes:
         if graph[n]['plugin'] in ('fr.inria.built-in.Read', 'fr.inria.openfx.ReadOIIO'):
@@ -1280,13 +1385,35 @@ def main():
                         ctx.v(n, 'firstFrame'))
     text, conv, order = emit(ctx, nodes)
     out = ['# Reference-host version of a Natron-Tests project, generated by make_nk.py.\n',
-           '# Load it with the loader script (nuke.nodePaste), not as a script file.\n']
+           '# Paths are relative to this file. The non-commercial edition opens the .nknc made\n',
+           '# from it by node_diff.py --steps bake.\n']
+    if args.frame_range:
+        first, last = map(int, args.frame_range.split('-'))
+    else:
+        reads = [n for n in nodes if graph[n]['plugin'] in ('fr.inria.built-in.Read',
+                                                            'fr.inria.openfx.ReadOIIO')]
+        first = min(int(ctx.v(n, 'firstFrame')) for n in reads)
+        last = max(int(ctx.v(n, 'lastFrame')) for n in reads)
+    root = {'format': '"%d %d 0 0 %d %d 1 %s"' % (args.width, args.height, args.width,
+                                                   args.height, FORMAT_NAME),
+            'first_frame': str(first), 'last_frame': str(last)}
+    if os.path.exists(os.path.join(nk_dir, 'ocio', 'config.ocio')):
+        root.update({'colorManagement': 'OCIO', 'OCIO_config': 'custom',
+                     'customOCIOConfigPath': '"@NK_DIR@/ocio/config.ocio"'})
+    out.append('Root {\n inputs 0\n%s}\n' % knob_lines(root))
     # the layers must exist before the nodes that name them (Copy, Shuffle) are pasted
     for layer, chans in sorted(ctx.layers.items()):
         if layer != 'rgba':
             out.append('add_layer {%s %s}\n' % (layer, ' '.join('%s.%s' % (layer, c) for c in chans)))
-    out.append(text)
-    open(args.nk, 'w').write(''.join(out))
+    for n, v in graph.items():
+        if v['plugin'] == 'fr.inria.built-in.BackDrop' and 'gui' in v:
+            out.append(backdrop_text(n, v['gui']))
+    out.append(layout(text, graph))
+    rel = os.path.relpath(os.path.realpath(args.project_dir), nk_dir)
+    text = ''.join(out).replace('@PROJECT_DIR@', '@NK_DIR@/' + rel).replace(
+        '@NK_DIR@', '[file dirname [value root.name]]')
+    open(args.nk, 'w').write(text)
+    cut_tiles(args.project_dir, os.path.join(nk_dir, 'tiles'), ctx.tiles)
     roto = {n: graph[n]['roto'] for n in nodes if 'roto' in graph[n]}
     json.dump(roto, open(args.roto, 'w'), indent=1)
     json.dump(ctx.tiles, open(args.tiles, 'w'), indent=1)

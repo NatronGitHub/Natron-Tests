@@ -27,7 +27,7 @@ import sys
 # Natron through a crash-catching wrapper when there is one. Both can be overridden.
 REFERENCE_RUN = os.environ.get('REFERENCE_HOST_RUN', os.path.expanduser('~/ff9/nuke-run.sh'))
 NATRON_WRAPPER = os.environ.get('NATRON_WRAPPER', '/tmp/ff9/natron-lldb.sh')
-NOT_RENDERED = ('Viewer', 'Write', 'Tracker', 'BackDrop')
+NOT_RENDERED = ('Viewer', 'Write', 'Tracker', 'BackDrop', 'Backdrop')
 
 
 def parse_frames(spec):
@@ -62,6 +62,31 @@ def node_classes(nk_text):
         if m and cls:
             if depth == 0:
                 out[m.group(1)] = cls
+            if cls == 'Group':
+                depth += 1
+            cls = None
+    return out
+
+
+def node_positions(nk_text):
+    """{name: (xpos, ypos)} for the top-level nodes that have a position."""
+    out, depth, cls, pos = {}, 0, None, {}
+    for line in nk_text.splitlines():
+        s = line.strip()
+        if s == 'end_group':
+            depth -= 1
+            continue
+        m = re.match(r'^\s*([A-Za-z0-9_]+) \{$', line)
+        if m:
+            cls, pos, name = m.group(1), {}, None
+            continue
+        m = re.match(r'^\s*(name|xpos|ypos) (\S+)$', line)
+        if m and cls:
+            pos[m.group(1)] = m.group(2)
+            continue
+        if s == '}' and cls:
+            if depth == 0 and 'xpos' in pos and 'name' in pos:
+                out[pos['name']] = (int(pos['xpos']), int(pos['ypos']))
             if cls == 'Group':
                 depth += 1
             cls = None
@@ -144,24 +169,19 @@ def run_natron(args, nodes, frames):
     return rc
 
 
+# The reference-side script: its settings are one JSON line, then the code (no str.format).
+LOADER_HEAD = 'CONFIG = %s\n'
 LOADER = r'''
 import json
+import re
 import nuke
 
-PROJECT_DIR = {project_dir!r}
-NK = {nk!r}
-ROTO = {roto!r}
-TILES_DIR = {tiles_dir!r}
-OCIO_CONFIG = {ocio!r}
-WIDTH, HEIGHT = {width}, {height}
-FIRST, LAST = {first}, {last}
-FRAMES = {frames!r}
-PROBES = {probes!r}
-OUTDIR = {outdir!r}
+globals().update(CONFIG)
 FORMAT_NAME = 'ProjectFormat'
 
 
 def setup_root():
+    """The defaults of a script without a Root block."""
     root = nuke.root()
     root['colorManagement'].setValue('OCIO')
     root['OCIO_config'].setValue('custom')
@@ -172,11 +192,76 @@ def setup_root():
     root['last_frame'].setValue(LAST)
 
 
+def apply_root(text):
+    """Applies the script's Root block to the session, since a paste ignores it, and removes it."""
+    m = re.search(r'^Root \{\n(.*?)^\}\n', text, re.M | re.S)
+    if not m:
+        setup_root()
+        return text
+    for line in m.group(1).splitlines():
+        knob, _, value = line.strip().partition(' ')
+        if len(value) > 1 and value[0] == value[-1] == '"':
+            value = value[1:-1]  # one level of quoting, as when the script is read
+        if knob and knob != 'inputs':
+            nuke.root()[knob].fromScript(value)
+    return text[:m.start()] + text[m.end():]
+
+
+def load_nk(path):
+    """Loads the .nk as if it were opened: the paths relative to it resolve, the root is set."""
+    nuke.root()['name'].setValue(path)
+    text = open(path).read().replace('@PROJECT_DIR@', PROJECT_DIR).replace('@TILES_DIR@', TILES_DIR)
+    text = apply_root(text)
+    tmp = OUTDIR + '/loaded.nk'
+    with open(tmp, 'w') as f:
+        f.write(text)
+    nuke.nodePaste(tmp)
+    # the Roto shapes that the script does not contain yet
+    for name, items in json.load(open(ROTO)).items():
+        if name not in BAKED:
+            add_roto(name, items)
+
+
 def probe_text(name):
-    return ('push $N%s\nCrop {{\n box {{0 0 %d %d}}\n crop false\n name probecrop_%s\n}}\n'
-            'Write {{\n file "%s/ref_%s.####.exr"\n file_type exr\n datatype "32 bit float"\n'
-            ' raw true\n channels rgba\n name probe_%s\n}}\n') % (
-                name, WIDTH, HEIGHT, name, OUTDIR, name, name)
+    # the probe Crop and Write go to the right of their node
+    x, y = POSITIONS.get(name, (0, 0))
+    return ('push %s\nCrop {\n box {0 0 %d %d}\n crop false\n name probecrop_%s\n'
+            ' xpos %d\n ypos %d\n}\n'
+            'Write {\n file "%s/ref_%s.####.exr"\n file_type exr\n datatype "32 bit float"\n'
+            ' raw true\n channels rgba\n name probe_%s\n xpos %d\n ypos %d\n}\n') % (
+                name, WIDTH, HEIGHT, name, x + 100, y, OUTDIR, name, name, x + 100, y + 30)
+
+
+def check():
+    """The checks of a loaded script: the Reads, the viewer, a few values on the first frame."""
+    out = {'root': [nuke.root().name(), nuke.root()['format'].value().width(),
+                    nuke.root()['format'].value().height(), nuke.root().firstFrame(),
+                    nuke.root().lastFrame(), nuke.root()['customOCIOConfigPath'].evaluate()]}
+    for name in CHECK_NODES:
+        n = nuke.toNode(name)
+        if n is None:
+            out[name] = 'missing'
+            continue
+        ent = {'error': n.hasError()}
+        nuke.frame(FIRST_CHECK)
+        for attempt in range(2):
+            try:
+                ent['rgba'] = [nuke.sample(n, 'rgba.' + c, WIDTH / 2., HEIGHT / 2.)
+                               for c in ('red', 'green', 'blue', 'alpha')]
+                break
+            except ValueError as e:
+                ent['rgba'] = repr(e)
+                # after scriptOpen in terminal mode, sampling a Read group can fail until its
+                # Read is reloaded (rendering it works)
+                for r in [n] if n.Class() == 'Read' else nuke.allNodes('Read', group=n):
+                    r['reload'].execute()
+                ent['reloaded'] = True
+        out[name] = ent
+    for name in VIEWERS:
+        v = nuke.toNode(name)
+        out[name] = [[i, v.input(i).name() if v.input(i) else None] for i in range(v.inputs())] + [
+            int(v['input_number'].value())]
+    print('CHECK ' + json.dumps(out))
 
 
 def add_roto(name, items):
@@ -253,21 +338,35 @@ def value_at(v, t):
 
 
 def main():
-    setup_root()
-    text = open(NK).read().replace('@PROJECT_DIR@', PROJECT_DIR).replace('@TILES_DIR@', TILES_DIR)
-    text += ''.join(probe_text(n) for n in PROBES)
-    tmp = OUTDIR + '/loaded.nk'
-    with open(tmp, 'w') as f:
-        f.write(text)
-    nuke.nodePaste(tmp)
-    for name, items in json.load(open(ROTO)).items():
-        add_roto(name, items)
-    for name in PROBES:
-        for frame in FRAMES:
-            try:
-                nuke.execute('probe_' + name, frame, frame)
-            except Exception as e:
-                print('PROBE_ERROR %s %d %r' % (name, frame, e))
+    if MODE == 'open':
+        nuke.scriptOpen(NKNC)
+    else:
+        load_nk(NK)
+        # the script opens on its first frame
+        nuke.frame(nuke.root().firstFrame())
+    if MODE == 'bake':
+        # the curves of every Roto, to write them into the .nk
+        curves = {}
+        for name in json.load(open(ROTO)):
+            s = nuke.toNode(name)['curves'].toScript()
+            curves[name] = s[s.index('{'):]
+        json.dump(curves, open(OUTDIR + '/curves.json', 'w'))
+    if MODE in ('save', 'open'):
+        check()
+    if MODE == 'save':
+        nuke.scriptSaveAs(NKNC, overwrite=1)
+        print('SAVED ' + nuke.root().name())
+    if MODE in ('probe', 'open') and PROBES:
+        tmp = OUTDIR + '/probes.nk'
+        with open(tmp, 'w') as f:
+            f.write(''.join(probe_text(n) for n in PROBES))
+        nuke.nodePaste(tmp)
+        for name in PROBES:
+            for frame in FRAMES:
+                try:
+                    nuke.execute('probe_' + name, frame, frame)
+                except Exception as e:
+                    print('PROBE_ERROR %s %d %r' % (name, frame, e))
     print('LOADER DONE')
 
 
@@ -301,7 +400,11 @@ def ref_ocio_config(work):
 
 
 def make_tiles(args):
-    """Cuts the inputs larger than the reference host's limit into strips (exact copies)."""
+    """Cuts the inputs larger than the reference host's limit into strips (exact copies).
+
+    Only for a script that names its tiles @TILES_DIR@; make_nk.py now writes them next to the
+    script.
+    """
     tiles_dir = os.path.join(args.work, 'tiles')
     os.makedirs(tiles_dir, exist_ok=True)
     for entry in json.load(open(args.tiles)):
@@ -312,23 +415,121 @@ def make_tiles(args):
     return tiles_dir
 
 
-def run_ref(args, nodes, frames):
+def read_nodes(nk_text):
+    """The top-level nodes that are, or contain, a Read."""
+    out, depth, top, cls = [], 0, None, None
+    for line in nk_text.splitlines():
+        s = line.strip()
+        if s == 'end_group':
+            depth -= 1
+            continue
+        m = re.match(r'^\s*([A-Za-z0-9_]+) \{$', line)
+        if m:
+            cls = m.group(1)
+            continue
+        m = re.match(r'^\s*name (\S+)$', line)
+        if m and cls:
+            if depth == 0:
+                top = m.group(1)
+            if cls == 'Read' and top not in out:
+                out.append(top)
+            if cls == 'Group':
+                depth += 1
+            cls = None
+    return out
+
+
+def roto_blocks(nk_text):
+    """[(name, start, end)] of the Roto blocks: the lines from 'Roto {' to their closing '}'."""
+    out, lines, start = [], nk_text.splitlines(True), None
+    pos = 0
+    for line in lines:
+        if start is None and re.match(r'^\s*Roto \{$', line.rstrip('\n')):
+            start, indent = pos, len(line) - len(line.lstrip())
+        elif start is not None and line.rstrip('\n') == ' ' * indent + '}':
+            block = nk_text[start:pos + len(line)]
+            out.append((re.search(r'^\s*name (\S+)$', block, re.M).group(1), start,
+                        pos + len(line)))
+            start = None
+        pos += len(line)
+    return out
+
+
+def baked_rotos(nk_text):
+    """The Roto nodes whose shapes are in the script (a curves knob)."""
+    return [n for n, a, b in roto_blocks(nk_text) if re.search(r'^\s*curves \{', nk_text[a:b], re.M)]
+
+
+def run_loader(args, mode, nodes, frames, log):
+    """Writes the reference-side script for one mode and runs it."""
     outdir = os.path.join(args.work, 'out')
     os.makedirs(outdir, exist_ok=True)
-    tiles_dir = make_tiles(args)
-    loader = os.path.join(args.work, 'ref_loader.py')
+    text = open(args.nk).read()
+    cfg = {'PROJECT_DIR': args.project_dir, 'NK': os.path.realpath(args.nk),
+           'NKNC': os.path.realpath(args.nknc) if args.nknc else None, 'ROTO': args.roto,
+           'TILES_DIR': make_tiles(args) if '@TILES_DIR@' in text else '',
+           'OCIO_CONFIG': ref_ocio_config(args.work), 'WIDTH': args.width, 'HEIGHT': args.height,
+           'FIRST': frames[0], 'LAST': frames[-1], 'FRAMES': frames, 'PROBES': nodes,
+           'OUTDIR': outdir, 'POSITIONS': node_positions(text), 'BAKED': baked_rotos(text),
+           'MODE': mode, 'CHECK_NODES': read_nodes(text),
+           'VIEWERS': [n for n, c in node_classes(text).items() if c == 'Viewer'],
+           'FIRST_CHECK': frames[0]}
+    loader = os.path.join(args.work, 'ref_%s.py' % mode)
     with open(loader, 'w') as f:
-        f.write(LOADER.format(project_dir=args.project_dir, nk=args.nk, roto=args.roto,
-                              tiles_dir=tiles_dir,
-                              ocio=ref_ocio_config(args.work), width=args.width, height=args.height,
-                              first=frames[0], last=frames[-1], frames=frames, probes=nodes,
-                              outdir=outdir))
+        f.write(LOADER_HEAD % repr(cfg) + LOADER)
     env = dict(os.environ)
     env['NUKE_TIMEOUT'] = str(args.timeout)
-    env['OCIO'] = ref_ocio_config(args.work)
-    rc = subprocess.call([REFERENCE_RUN, loader, os.path.join(args.work, 'ref.log')], env=env)
-    print('reference exit', rc)
+    env['OCIO'] = cfg['OCIO_CONFIG']
+    rc = subprocess.call([REFERENCE_RUN, loader, os.path.join(args.work, log)], env=env)
+    print('reference %s exit %d' % (mode, rc))
     return rc
+
+
+def run_ref(args, nodes, frames):
+    """Renders the probes: from the .nknc when there is one (the file a user opens), else from
+    the .nk."""
+    mode = 'open' if args.nknc and os.path.exists(args.nknc) else 'probe'
+    return run_loader(args, mode, nodes, frames, 'ref.log')
+
+
+def checks(log):
+    for line in open(log, errors='replace'):
+        if line.startswith('CHECK '):
+            return json.loads(line[6:])
+    return None
+
+
+def bake(args, frames):
+    """Writes the Roto shapes into the .nk, then saves the .nknc from it and checks both.
+
+    The shapes are made through the reference's Python roto API from the Natron shapes
+    (--roto), and their curves are written into the Roto nodes of the .nk, so the .nk holds
+    the whole comp. The .nknc is the same script saved by the non-commercial edition, which
+    only opens its own format; it is then opened as a user would, and checked.
+    """
+    run_loader(args, 'bake', [], frames, 'bake.log')
+    curves = json.load(open(os.path.join(args.work, 'out', 'curves.json')))
+    text = open(args.nk).read()
+    for name, body in curves.items():
+        blocks = {n: (a, b) for n, a, b in roto_blocks(text)}
+        if name not in blocks:
+            sys.exit('no Roto %s in %s' % (name, args.nk))
+        a, b = blocks[name]
+        block = text[a:b]
+        if re.search(r'^\s*curves \{', block, re.M):
+            continue  # already in the script
+        m = re.search(r'^(\s*)name %s$' % re.escape(name), block, re.M)
+        block = block[:m.start()] + '%scurves {%s}\n' % (m.group(1), body) + block[m.start():]
+        text = text[:a] + block + text[b:]
+    with open(args.nk, 'w') as f:
+        f.write(text)
+    run_loader(args, 'save', [], frames, 'save.log')
+    run_loader(args, 'open', [], frames, 'open.log')
+    saved, opened = checks(os.path.join(args.work, 'save.log')), checks(
+        os.path.join(args.work, 'open.log'))
+    print('loaded .nk: %s' % json.dumps(saved))
+    print('opened .nknc: %s' % json.dumps(opened))
+    return saved, opened
 
 
 def load(path, width, height):
@@ -471,6 +672,7 @@ def main():
     ap.add_argument('--project-dir', required=True)
     ap.add_argument('--ntp', required=True)
     ap.add_argument('--nk', required=True)
+    ap.add_argument('--nknc', help='the .nknc saved from the .nk (--steps bake), rendered when present')
     ap.add_argument('--roto', required=True)
     ap.add_argument('--tiles', required=True)
     ap.add_argument('--mapping', help='mapping table with {diff:Node} placeholders to fill')
@@ -498,6 +700,8 @@ def main():
         keep = args.nodes.split(',')
         nodes = [n for n in nodes if n in keep]
     steps = args.steps.split(',')
+    if 'bake' in steps:
+        bake(args, frames)
     if 'natron' in steps:
         run_natron(args, nodes, frames)
     if 'ref' in steps:
