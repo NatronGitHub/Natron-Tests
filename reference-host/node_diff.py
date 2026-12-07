@@ -43,16 +43,27 @@ def parse_frames(spec):
 
 
 def node_classes(nk_text):
-    """{name: class} for the top-level nodes, in file (topological) order."""
+    """{name: class} for the top-level nodes, in file (topological) order.
+
+    The nodes inside a Group (between its block and end_group) are not top-level.
+    """
     out = {}
     cls = None
+    depth = 0
     for line in nk_text.splitlines():
-        m = re.match(r'^([A-Za-z0-9_]+) \{$', line)
+        if line.strip() == 'end_group':
+            depth -= 1
+            continue
+        m = re.match(r'^\s*([A-Za-z0-9_]+) \{$', line)
         if m:
             cls = m.group(1)
-        m = re.match(r'^ name (\S+)$', line)
+            continue
+        m = re.match(r'^\s*name (\S+)$', line)
         if m and cls:
-            out[m.group(1)] = cls
+            if depth == 0:
+                out[m.group(1)] = cls
+            if cls == 'Group':
+                depth += 1
             cls = None
     return out
 
@@ -98,24 +109,38 @@ def natron_script(nodes, outdir, first, last):
 
 
 def run_natron(args, nodes, frames):
-    script = os.path.join(args.work, 'natron_probes.py')
+    """Renders the probes in batches of --natron-batch writers, one NatronRenderer per batch.
+
+    NatronRenderer renders all the writers of a run at the same time; with many writers that
+    share their inputs it can hang (see README.md), so the probes are split.
+    """
     outdir = os.path.join(args.work, 'out')
     os.makedirs(outdir, exist_ok=True)
-    with open(script, 'w') as f:
-        f.write(natron_script(nodes, outdir, frames[0], frames[-1]))
-    cmd = ['timeout', '-s', 'TERM', str(args.timeout)]
-    if os.path.exists(NATRON_WRAPPER):
-        cmd.append(NATRON_WRAPPER)
-    cmd.append(args.natron_renderer)
-    for n in nodes:
-        cmd += ['-w', 'probe_' + n]
-    cmd += ['-l', script, args.ntp]
     env = dict(os.environ)
     env['NATRON_LLDB_ENV'] = 'OFX_PLUGIN_PATH=%s OCIO=%s' % (env['OFX_PLUGIN_PATH'], env['OCIO'])
+    if env.get('NATRON_PLUGIN_PATH'):
+        # PyPlugs (LightWrap...) when the renderer is not an installed Natron
+        env['NATRON_LLDB_ENV'] += ' NATRON_PLUGIN_PATH=%s' % env['NATRON_PLUGIN_PATH']
+    rc = 0
+    size = args.natron_batch or len(nodes)
     with open(os.path.join(args.work, 'natron.log'), 'w') as log:
-        rc = subprocess.call(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                             env=env, cwd=args.work)
-    print('natron exit', rc)
+        for b in range(0, len(nodes), size):
+            batch = nodes[b:b + size]
+            script = os.path.join(args.work, 'natron_probes%d.py' % (b // size))
+            with open(script, 'w') as f:
+                f.write(natron_script(batch, outdir, frames[0], frames[-1]))
+            cmd = ['timeout', '-s', 'TERM', str(args.timeout)]
+            if os.path.exists(NATRON_WRAPPER):
+                cmd.append(NATRON_WRAPPER)
+            cmd.append(args.natron_renderer)
+            for n in batch:
+                cmd += ['-w', 'probe_' + n]
+            cmd += ['-l', script, args.ntp]
+            log.flush()
+            r = subprocess.call(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                env=env, cwd=args.work)
+            print('natron batch %d (%d nodes) exit %d' % (b // size, len(batch), r))
+            rc = rc or r
     return rc
 
 
@@ -458,6 +483,8 @@ def main():
     ap.add_argument('--width', type=int, default=960)
     ap.add_argument('--height', type=int, default=540)
     ap.add_argument('--timeout', type=int, default=1800)
+    ap.add_argument('--natron-batch', type=int, default=8,
+                    help='probes per NatronRenderer run (0: all in one run)')
     args = ap.parse_args()
     if not os.path.isabs(args.work):
         sys.exit('--work must be an absolute path')
