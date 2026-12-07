@@ -7,16 +7,18 @@ images are then compared per node and per frame (mean and max absolute differenc
 with idiff for the final node), and the first node of the graph where a difference appears is
 reported.
 
-The reference host runs through a wrapper (REFERENCE_HOST_RUN) that takes a Python script:
-this script writes that loader. Each probe Write is preceded by a Crop to the project format.
-With --non-commercial (the free edition, which limits every output to 1920x1080, opens only
-its own .nknc format and gives Python 10 nodes per session), the loader pastes the .nk and the
-probes as text, and --steps bake also saves the .nknc; otherwise it opens the .nk and makes the
-probes in Python.
+The reference host runs through a program named by $REFHOST_RUN (required for the reference steps),
+called as `$REFHOST_RUN SCRIPT.py LOG`: it runs SCRIPT.py headless in the reference host's Python,
+writes its output to LOG, stops it after $REFHOST_TIMEOUT seconds and exits with the host's status.
+This script writes that loader script. Each probe Write is preceded by a Crop to the project format.
+With --non-commercial (the free edition, which limits every output to 1920x1080, opens only its own
+.nknc format and gives Python 10 nodes per session), the loader pastes the .nk and the probes as
+text, and --steps bake also saves the .nknc; otherwise it opens the .nk and makes the probes in
+Python.
 
 Usage:
   node_diff.py --project-dir DIR --ntp PROJECT.ntp --nk REFERENCE.nk --roto ROTO.json
-             --natron-renderer PATH --work /tmp/ff9/... [--frames 1-9] [--steps natron,ref,cmp]
+             --natron-renderer PATH --work /tmp/DIR [--frames 1-9] [--steps natron,ref,cmp]
 """
 
 import argparse
@@ -31,10 +33,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_tiles  # pylint: disable=wrong-import-position
 import ref_ocio  # pylint: disable=wrong-import-position
 
-# The reference host runs through a wrapper that takes a Python script (headless, with a timeout);
-# Natron through a crash-catching wrapper when there is one. Both can be overridden.
-REFERENCE_RUN = os.environ.get('REFERENCE_HOST_RUN', os.path.expanduser('~/ff9/nuke-run.sh'))
-NATRON_WRAPPER = os.environ.get('NATRON_WRAPPER', '/tmp/ff9/natron-lldb.sh')
+# The reference host runs through $REFHOST_RUN (see above); NatronRenderer through the program
+# named by $NATRON_WRAPPER when it is set (for example a crash-catching wrapper), else directly.
+REFERENCE_RUN = os.environ.get('REFHOST_RUN')
+NATRON_WRAPPER = os.environ.get('NATRON_WRAPPER')
 NOT_RENDERED = ('Viewer', 'Write', 'Tracker', 'BackDrop', 'Backdrop')
 
 
@@ -192,7 +194,7 @@ def run_natron(args, nodes, frames):
             with open(script, 'w') as f:
                 f.write(natron_script(batch, outdir, frames[0], frames[-1]))
             cmd = ['timeout', '-s', 'TERM', str(args.timeout)]
-            if os.path.exists(NATRON_WRAPPER):
+            if NATRON_WRAPPER:
                 cmd.append(NATRON_WRAPPER)
             cmd.append(args.natron_renderer)
             for n in batch:
@@ -546,8 +548,11 @@ def run_loader(args, mode, nodes, frames, log):
     loader = os.path.join(args.work, 'ref_%s.py' % mode)
     with open(loader, 'w') as f:
         f.write(LOADER_HEAD % repr(cfg) + LOADER)
+    if not REFERENCE_RUN:
+        sys.exit('node_diff.py: set REFHOST_RUN to the program that runs a Python script in the '
+                 'reference host (see the module docstring)')
     env = dict(os.environ)
-    env['NUKE_TIMEOUT'] = str(args.timeout)
+    env['REFHOST_TIMEOUT'] = str(args.timeout)
     env['OCIO'] = cfg['OCIO_CONFIG']
     rc = subprocess.call([REFERENCE_RUN, loader, os.path.join(args.work, log)], env=env)
     print('reference %s exit %d' % (mode, rc))

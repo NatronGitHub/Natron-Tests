@@ -15,6 +15,8 @@ the first difference appears in the graph:
 export OFX_PLUGIN_PATH=/path/to/Plugins
 export OCIO=/path/to/OpenColorIO-Configs/blender/config.ocio  # not needed with an installed Natron
 export NATRON_PLUGIN_PATH=/path/to/Natron/Gui/Resources/PyPlugs   # the LightWrap PyPlug
+export REFHOST_RUN=/path/to/run-reference-host  # runs SCRIPT.py LOG headless in the reference host
+export NATRON_WRAPPER=/path/to/wrapper   # optional: runs NatronRenderer under it (a debugger, ...)
 python3 diff_baymax.py --natron-renderer /path/to/NatronRenderer \
     --work /tmp/baymax-ref --frames 1-9
 ```

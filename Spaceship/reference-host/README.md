@@ -12,13 +12,16 @@ the first difference appears in the graph:
 ```sh
 export OFX_PLUGIN_PATH=/path/to/Plugins
 export OCIO=/path/to/OpenColorIO-Configs/blender/config.ocio  # not needed with an installed Natron
+export REFHOST_RUN=/path/to/run-reference-host  # runs SCRIPT.py LOG headless in the reference host
+export NATRON_WRAPPER=/path/to/wrapper   # optional: runs NatronRenderer under it (a debugger, ...)
 python3 diff_spaceship.py --natron-renderer /path/to/NatronRenderer \
     --work /tmp/spaceship-ref --frames 1-9
 ```
 
 It writes the per-node, per-frame differences (`compare.json`, `summary.txt`), the mapping table
 with the measured differences (`MAPPING.md`) and idiff results for the last nodes (`idiff.txt`)
-in the work directory.
+in the work directory. `REFHOST_RUN` is called as `$REFHOST_RUN SCRIPT.py LOG`, with the timeout
+in seconds in `$REFHOST_TIMEOUT` (see `../../reference-host/node_diff.py`).
 
 ## How the reference script is loaded
 

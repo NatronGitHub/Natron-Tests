@@ -225,7 +225,7 @@ def expr_knobs(exprs):
     return {'expr%d' % i: '"%s"' % e for i, e in enumerate(exprs)}
 
 
-# Each converter returns (class, knobs, {nuke_input_index: natron_label}, rows) where rows are
+# Each converter returns (class, knobs, {reference_input_index: natron_label}, rows) where rows are
 # (parameter mapping, exactness) notes for the mapping table.
 
 def conv_read(ctx, node):
@@ -490,12 +490,12 @@ def conv_colorcorrect(ctx, node):
                                      rows + ['exact']))
 
 
-NUKE_SIZE_PER_NATRON = 2.0 * math.sqrt(2.0 * math.log(2.0)) / 2.4  # FWHM / Natron size
+REF_SIZE_PER_NATRON = 2.0 * math.sqrt(2.0 * math.log(2.0)) / 2.4  # FWHM / Natron size
 
 
 def conv_blur(ctx, node):
     sx, sy = ctx.v(node, 'size', 0), ctx.v(node, 'size', 1)
-    nx, ny = sx * NUKE_SIZE_PER_NATRON, sy * NUKE_SIZE_PER_NATRON
+    nx, ny = sx * REF_SIZE_PER_NATRON, sy * REF_SIZE_PER_NATRON
     knobs = {'channels': ctx.process_channels(node, 'rgba'),
              'size': fmt(nx) if nx == ny else '{%s %s}' % (fmt(nx), fmt(ny)),
              'filter': 'gaussian', 'quality': '1000'}
