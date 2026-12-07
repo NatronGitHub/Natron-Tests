@@ -35,19 +35,23 @@ def fmt(x):
 class Ctx:
     """Holds the dumps and helpers to read effective values."""
 
-    def __init__(self, graph, eff, project_dir, parent=None):
+    def __init__(self, graph, eff, project_dir, non_commercial=False, parent=None):
         self.graph = graph
         self.eff = eff
         self.project_dir = project_dir
-        # the inputs cut in strips, and the layers of the multi-layer inputs: {layer: [channels]}
+        # the free non-commercial edition: tiled large inputs, Keymix groups for the masks
+        self.non_commercial = parent.non_commercial if parent else non_commercial
+        # the inputs cut in tiles, the layers of the multi-layer inputs ({layer: [channels]}) and
+        # the placeholders of the nodes without a conversion
         self.tiles = parent.tiles if parent else []
         self.layers = parent.layers if parent else {}
+        self.placeholders = parent.placeholders if parent else []
         self.input_numbers = {}
 
     def sub(self, node):
         """The context of the nodes inside the Group node."""
         return Ctx(self.graph.get(node, {}).get('children', {}), self.eff[node].get('children', {}),
-                   self.project_dir, self)
+                   self.project_dir, parent=self)
 
     def p(self, node, name):
         return self.eff[node]['params'].get(name)
@@ -240,7 +244,8 @@ def conv_read(ctx, node):
                     'opaque')
     layer = ctx.opt(node, 'outputLayer') or ''
     read_layers(ctx, fn, first)
-    tiling = input_tiling(ctx, node, fn, (int(first), int(last)) if seq else None)
+    tiling = (input_tiling(ctx, node, fn, (int(first), int(last)) if seq else None)
+              if ctx.non_commercial else None)
     if tiling and (tiling.columns > 1 or tiling.rows > 1):
         if start != first:
             raise SystemExit('%s: TiledRead reads frame t from file t (no starting time)' % node)
@@ -1174,7 +1179,8 @@ def knob_lines(knobs, indent=' '):
     return ''.join('%s%s %s\n' % (indent, k, v) for k, v in knobs.items())
 
 
-def node_text(name, cls, knobs, n_inputs):
+def node_text(name, cls, knobs, n_inputs, mask=False):
+    """The .nk block of a node; with mask, its mask input follows the n_inputs others."""
     if cls == 'TiledRead':
         # the gizmo: one Read per tile, put in place and added to a black transparent Constant of
         # the output format, then converted from the file's colourspace
@@ -1198,7 +1204,9 @@ def node_text(name, cls, knobs, n_inputs):
                 ' Output {\n  name Output1\n }\n'
                 'end_group\n' % (name, knob_lines(read, '  '), name, name))
     head = '%s {\n' % cls
-    if n_inputs == 0:
+    if mask:
+        head += ' inputs %d+1\n' % n_inputs
+    elif n_inputs == 0:
         head += ' inputs 0\n'
     elif n_inputs != 1:
         head += ' inputs %s\n' % n_inputs
@@ -1244,7 +1252,21 @@ def convert(ctx, n):
     plugin = ctx.eff[n]['plugin']
     if plugin not in CONVERTERS:
         plugin = ctx.graph[n]['plugin']
+    if plugin not in CONVERTERS:
+        return placeholder(ctx, n, plugin)
     return plane_wrap(ctx, n, CONVERTERS[plugin](ctx, n))
+
+
+def placeholder(ctx, node, plugin):
+    """Converts a node without a conversion: a labelled NoOp on its first connected input."""
+    ctx.placeholders.append((node, plugin))
+    inputs = sorted((int(k.split(':', 1)[0]), k.split(':', 1)[1])
+                    for k, src in ctx.eff[node]['inputs'].items() if src)
+    knobs = {'tile_color': '0xff0000ff',
+             'label': '"PLACEHOLDER: no conversion of %s"' % plugin}
+    return ('NoOp', knobs, {0: inputs[0][1]} if inputs else {},
+            ['PLACEHOLDER: the converter has no mapping for %s; a NoOp passes its first input '
+             'through' % plugin, 'not converted'])
 
 
 def plane_wrap(ctx, node, res):
@@ -1319,13 +1341,17 @@ def emit(ctx, nodes, prefix=''):
             out.append('push $N%s%s\n' % (prefix, mask))
         for i in reversed(range(n_in)):
             out.append('push $N%s%s\n' % (prefix, w[i]) if i in w else 'push 0\n')
-        if mask:
+        if mask and (ctx.non_commercial or cls in ('G', 'RawGroup', 'Group', 'TiledRead')):
             out.append(masked_group_text(n, cls, knobs, n_in))
-            rows.insert(-1, 'masked: the reference ignores the mask input of this node in '
-                        'terminal mode, so the node is a group of the same node without its mask '
-                        'and a Keymix (B = input %s, A = the node, mask = the mask alpha), which '
-                        'is what Natron does (B + (result - B) * mix * mask)' % (
-                            'B' if cls == 'Merge2' else 'Source'))
+            why = ('the non-commercial reference host ignores the mask input of a node in '
+                   'terminal mode' if ctx.non_commercial else 'a group has no mask input')
+            rows.insert(-1, 'masked: %s, so the node is a group of the same node without its '
+                        'mask and a Keymix (B = input %s, A = the node, mask = the mask alpha), '
+                        'which is what Natron does (B + (result - B) * mix * mask)' % (
+                            why, 'B' if cls == 'Merge2' else 'Source'))
+        elif mask:
+            out.append(node_text(n, cls, knobs, n_in, mask=True))
+            rows.insert(-1, 'masked: the mask input is connected, mask channel alpha')
         else:
             out.append(node_text(n, cls, knobs, n_in))
         out.append('set N%s%s [stack 0]\n' % (prefix, n))
@@ -1415,11 +1441,14 @@ def main():
     ap.add_argument('--width', type=int, default=960)
     ap.add_argument('--height', type=int, default=540)
     ap.add_argument('--frame-range', help='first-last (default: the range of the Read nodes)')
+    ap.add_argument('--non-commercial', action='store_true',
+                    help='for the free non-commercial edition: inputs larger than 1920x1080 read '
+                    'through the TiledRead gizmo, and a Keymix group for every masked node')
     args = ap.parse_args()
     nk_dir = os.path.dirname(os.path.realpath(args.nk))
     graph = json.load(open(args.graph))
     eff = json.load(open(args.effective))
-    ctx = Ctx(graph, eff, args.project_dir)
+    ctx = Ctx(graph, eff, args.project_dir, args.non_commercial)
     nodes = [n for n, v in graph.items() if v['plugin'] != 'fr.inria.built-in.BackDrop']
     for n in nodes:
         if n not in eff:
@@ -1434,9 +1463,13 @@ def main():
             read_layers(ctx, fn.replace('#' * nh, '%%0%dd' % nh) if nh else fn,
                         ctx.v(n, 'firstFrame'))
     text, conv, order = emit(ctx, nodes)
-    out = ['# Reference-host version of a Natron-Tests project, generated by make_nk.py.\n',
-           '# Paths are relative to this file. The non-commercial edition opens the .nknc made\n',
-           '# from it by node_diff.py --steps bake.\n']
+    out = ['# Reference-host version of a Natron-Tests project, generated by make_nk.py%s.\n' % (
+        ' --non-commercial' if args.non_commercial else '')]
+    if args.non_commercial:
+        out.append('# Paths are relative to this file. The non-commercial edition opens the .nknc '
+                   'made\n# from it by node_diff.py --steps bake.\n')
+    else:
+        out.append('# Paths are relative to this file.\n')
     if args.frame_range:
         first, last = map(int, args.frame_range.split('-'))
     else:
@@ -1477,6 +1510,8 @@ def main():
         lines.append('| %s | %s | %s | %s | %s | {diff:%s} |\n' % (
             n, eff[n]['plugin'], ref, mapping, rows[-1], n))
     open(args.mapping, 'w').write(''.join(lines))
+    for node, plugin in ctx.placeholders:
+        print('PLACEHOLDER %s: no conversion of %s (a NoOp)' % (node, plugin))
 
 
 if __name__ == '__main__':

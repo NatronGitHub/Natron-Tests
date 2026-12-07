@@ -8,8 +8,11 @@ with idiff for the final node), and the first node of the graph where a differen
 reported.
 
 The reference host runs through a wrapper (REFERENCE_HOST_RUN) that takes a Python script:
-this script writes that loader. Its non-commercial mode limits every output to
-1920x1080, which is why each probe Write is preceded by a Crop to the project format.
+this script writes that loader. Each probe Write is preceded by a Crop to the project format.
+With --non-commercial (the free edition, which limits every output to 1920x1080, opens only
+its own .nknc format and gives Python 10 nodes per session), the loader pastes the .nk and the
+probes as text, and --steps bake also saves the .nknc; otherwise it opens the .nk and makes the
+probes in Python.
 
 Usage:
   node_diff.py --project-dir DIR --ntp PROJECT.ntp --nk REFERENCE.nk --roto ROTO.json
@@ -20,6 +23,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -137,6 +141,35 @@ def natron_script(nodes, outdir, first, last):
     return '\n'.join(lines) + '\n'
 
 
+def natron_project(args, batch):
+    """Copies the project for one NatronRenderer run, next to links to its inputs.
+
+    NatronRenderer saves the project it renders, with the probes the -l script adds: each run
+    gets a fresh copy, and the project in the repository is never written. The links are those
+    of the entries of the project's directory (a path that leaves it, ../x, is not linked).
+
+    Args:
+        args: the command-line arguments (ntp, work).
+        batch: the batch number, in the copy's name.
+
+    Returns:
+        The path of the copy.
+    """
+    src_dir = os.path.dirname(os.path.realpath(args.ntp))
+    proj = os.path.join(args.work, 'natron-project')
+    os.makedirs(proj, exist_ok=True)
+    for entry in os.listdir(src_dir):
+        link = os.path.join(proj, entry)
+        if entry.endswith('.ntp'):
+            continue
+        if os.path.lexists(link):
+            os.remove(link)  # a link of an earlier run, maybe to another project
+        os.symlink(os.path.join(src_dir, entry), link)
+    ntp = os.path.join(proj, 'probes%d.ntp' % batch)
+    shutil.copyfile(args.ntp, ntp)
+    return ntp
+
+
 def run_natron(args, nodes, frames):
     """Renders the probes in batches of --natron-batch writers, one NatronRenderer per batch.
 
@@ -164,7 +197,7 @@ def run_natron(args, nodes, frames):
             cmd.append(args.natron_renderer)
             for n in batch:
                 cmd += ['-w', 'probe_' + n]
-            cmd += ['-l', script, args.ntp]
+            cmd += ['-l', script, natron_project(args, b // size)]
             log.flush()
             r = subprocess.call(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                                 env=env, cwd=args.work)
@@ -215,7 +248,10 @@ def apply_root(text):
 
 
 def load_nk(path):
-    """Loads the .nk as if it were opened: the paths relative to it resolve, the root is set."""
+    """Pastes the .nk as if it were opened: the paths relative to it resolve, the root is set.
+
+    The non-commercial edition opens only its own .nknc format.
+    """
     nuke.root()['name'].setValue(path)
     text = open(path).read().replace('@PROJECT_DIR@', PROJECT_DIR).replace('@TILES_DIR@', TILES_DIR)
     text = apply_root(text)
@@ -248,6 +284,26 @@ def restore_inputs(saved):
     for name, text in saved.items():
         (nuke.toNode(name)['file'] if name else nuke.root()['customOCIOConfigPath']).fromScript(
             text)
+
+
+def add_probes():
+    """Adds one Crop to the project format and one float EXR Write per probed node.
+
+    In the non-commercial edition, Python reaches 10 nodes per session: the probes are pasted.
+    """
+    if NON_COMMERCIAL:
+        tmp = OUTDIR + '/probes.nk'
+        with open(tmp, 'w') as f:
+            f.write(''.join(probe_text(n) for n in PROBES))
+        nuke.nodePaste(tmp)
+        return
+    for name in PROBES:
+        x, y = POSITIONS.get(name, (0, 0))
+        crop = nuke.nodes.Crop(inputs=[nuke.toNode(name)], box='0 0 %d %d' % (WIDTH, HEIGHT),
+                               crop=False, name='probecrop_' + name, xpos=x + 100, ypos=y)
+        nuke.nodes.Write(inputs=[crop], file='%s/ref_%s.####.exr' % (OUTDIR, name),
+                         file_type='exr', datatype='32 bit float', raw=True, channels='rgba',
+                         name='probe_' + name, xpos=x + 100, ypos=y + 30)
 
 
 def probe_text(name):
@@ -367,7 +423,7 @@ def value_at(v, t):
 
 def main():
     if MODE == 'open':
-        nuke.scriptOpen(NKNC)
+        nuke.scriptOpen(NKNC if NON_COMMERCIAL else NK)
     else:
         load_nk(NK)
         # the script opens on its first frame
@@ -388,10 +444,7 @@ def main():
         nuke.scriptSaveAs(NKNC, overwrite=1)
         print('SAVED ' + nuke.root().name())
     if MODE in ('probe', 'open') and PROBES:
-        tmp = OUTDIR + '/probes.nk'
-        with open(tmp, 'w') as f:
-            f.write(''.join(probe_text(n) for n in PROBES))
-        nuke.nodePaste(tmp)
+        add_probes()
         for name in PROBES:
             for frame in FRAMES:
                 try:
@@ -488,7 +541,7 @@ def run_loader(args, mode, nodes, frames, log):
            'OUTDIR': outdir, 'POSITIONS': node_positions(text), 'BAKED': baked_rotos(text),
            'MODE': mode, 'CHECK_NODES': read_nodes(text),
            'VIEWERS': [n for n, c in node_classes(text).items() if c == 'Viewer'],
-           'FIRST_CHECK': frames[0]}
+           'FIRST_CHECK': frames[0], 'NON_COMMERCIAL': args.non_commercial}
     loader = os.path.join(args.work, 'ref_%s.py' % mode)
     with open(loader, 'w') as f:
         f.write(LOADER_HEAD % repr(cfg) + LOADER)
@@ -501,9 +554,18 @@ def run_loader(args, mode, nodes, frames, log):
 
 
 def run_ref(args, nodes, frames):
-    """Renders the probes: from the .nknc when there is one (the file a user opens), else from
-    the .nk."""
-    mode = 'open' if args.nknc and os.path.exists(args.nknc) else 'probe'
+    """Renders the probes from the script a user opens.
+
+    That is the .nk, or in the non-commercial edition the .nknc. Before --steps bake (no .nknc,
+    or Roto shapes missing from the .nk), the .nk is pasted and the shapes added from --roto.
+    """
+    text = open(args.nk).read()
+    baked = set(baked_rotos(text)) >= set(json.load(open(args.roto)))
+    if args.non_commercial:
+        ready = bool(args.nknc and os.path.exists(args.nknc))
+    else:
+        ready = baked
+    mode = 'open' if ready else 'probe'
     return run_loader(args, mode, nodes, frames, 'ref.log')
 
 
@@ -515,12 +577,13 @@ def checks(log):
 
 
 def bake(args, frames):
-    """Writes the Roto shapes into the .nk, then saves the .nknc from it and checks both.
+    """Writes the Roto shapes into the .nk, then opens it and checks it.
 
     The shapes are made through the reference's Python roto API from the Natron shapes
     (--roto), and their curves are written into the Roto nodes of the .nk, so the .nk holds
-    the whole comp. The .nknc is the same script saved by the non-commercial edition, which
-    only opens its own format; it is then opened as a user would, and checked.
+    the whole comp. With --non-commercial, the .nknc is the same script saved by the
+    non-commercial edition, which only opens its own format: it is saved from the pasted .nk,
+    then opened as a user would, and both are checked.
     """
     run_loader(args, 'bake', [], frames, 'bake.log')
     curves = json.load(open(os.path.join(args.work, 'out', 'curves.json')))
@@ -538,12 +601,16 @@ def bake(args, frames):
         text = text[:a] + block + text[b:]
     with open(args.nk, 'w') as f:
         f.write(text)
-    run_loader(args, 'save', [], frames, 'save.log')
+    saved = None
+    if args.non_commercial:
+        if not args.nknc:
+            sys.exit('--non-commercial --steps bake needs --nknc')
+        run_loader(args, 'save', [], frames, 'save.log')
+        saved = checks(os.path.join(args.work, 'save.log'))
+        print('loaded .nk: %s' % json.dumps(saved))
     run_loader(args, 'open', [], frames, 'open.log')
-    saved, opened = checks(os.path.join(args.work, 'save.log')), checks(
-        os.path.join(args.work, 'open.log'))
-    print('loaded .nk: %s' % json.dumps(saved))
-    print('opened .nknc: %s' % json.dumps(opened))
+    opened = checks(os.path.join(args.work, 'open.log'))
+    print('opened %s: %s' % ('.nknc' if args.non_commercial else '.nk', json.dumps(opened)))
     return saved, opened
 
 
@@ -687,7 +754,10 @@ def main():
     ap.add_argument('--project-dir', required=True)
     ap.add_argument('--ntp', required=True)
     ap.add_argument('--nk', required=True)
-    ap.add_argument('--nknc', help='the .nknc saved from the .nk (--steps bake), rendered when present')
+    ap.add_argument('--nknc', help='with --non-commercial: the .nknc saved from the .nk '
+                    '(--steps bake), rendered when present')
+    ap.add_argument('--non-commercial', action='store_true',
+                    help='the reference host is the free non-commercial edition')
     ap.add_argument('--roto', required=True)
     ap.add_argument('--tiles', required=True)
     ap.add_argument('--mapping', help='mapping table with {diff:Node} placeholders to fill')

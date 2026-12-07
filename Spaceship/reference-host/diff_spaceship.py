@@ -19,7 +19,9 @@ import node_diff  # pylint: disable=wrong-import-position
 
 
 def main():
+    # the free non-commercial edition of the reference host
     sys.argv[1:1] = [
+        '--non-commercial',
         '--project-dir', PROJECT_DIR,
         '--ntp', os.path.join(PROJECT_DIR, 'Spaceship_Natron_20_fixed.ntp'),
         '--nk', os.path.join(HERE, 'Spaceship_reference.nk'),

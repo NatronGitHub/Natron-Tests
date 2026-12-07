@@ -13,7 +13,7 @@ the first difference appears in the graph:
 export OFX_PLUGIN_PATH=/path/to/Plugins
 export OCIO=/path/to/OpenColorIO-Configs/blender/config.ocio  # not needed with an installed Natron
 python3 diff_spaceship.py --natron-renderer /path/to/NatronRenderer \
-    --work /tmp/ff9/spaceship-ref --frames 1-9
+    --work /tmp/spaceship-ref --frames 1-9
 ```
 
 It writes the per-node, per-frame differences (`compare.json`, `summary.txt`), the mapping table
@@ -24,7 +24,9 @@ in the work directory.
 
 The non-commercial edition runs scripts only from its own encrypted format, gives Python access
 to 10 nodes per session, refuses third-party OpenFX plug-ins and every image larger than
-1920x1080. So:
+1920x1080. The script is made for it (`make_nk.py --non-commercial`, see
+`../../BayMax/reference-host/README.md`), and `diff_spaceship.py` passes the same option to the
+comparison. So:
 
 - the `.nk` file is plain text, pasted into an empty session by a loader script that the
   comparison script writes (it sets the root format, frame range and OCIO config, then adds one
