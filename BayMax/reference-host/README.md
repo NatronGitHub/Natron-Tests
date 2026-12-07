@@ -27,7 +27,10 @@ downloads them.
 
 `BayMax_reference.nk` opens directly in the reference host, and `BayMax_reference.nknc` is the
 same script saved by the non-commercial edition, which only opens its own format: open the
-`.nknc` there, the `.nk` in the other editions. Both hold the whole comp:
+`.nknc` there, the `.nk` in the other editions. Both use the `TiledRead` gizmo
+(`../../reference-host/TiledRead.gizmo`): add the `reference-host/` directory of this repository
+to the reference host's plug-in path before opening them (the directory of the script is not
+searched). Both hold the whole comp:
 
 - the root: the 960x540 project format, frames 1 to 50, and the OCIO configuration
   `ocio/config.ocio` (a subset of the blender configuration of OpenColorIO-Configs, the one
@@ -36,8 +39,9 @@ same script saved by the non-commercial edition, which only opens its own format
   (`[file dirname [value root.name]]/../Robot/Robot__%04d.exr`);
 - `Attic_By_JtMiller.jpg` (5180x3452), larger than the edition accepts, cut into 12 PNG tiles
   of at most 1727x863 (`tiles/`, `BayMax_reference_tiles.json`: the pixels as Natron decodes the
-  file), which the `Read3` group puts back together; its format is that of the last tile
-  (1726x863), since the edition refuses a larger one, and `LensDistortion` depends on it;
+  file), which `Read3`, a `TiledRead` gizmo, puts back together exactly; its format is that of
+  the last tile (1726x863), since the edition refuses a larger one, and `LensDistortion` depends
+  on it;
 - the Roto shapes;
 - the graph as Natron lays it out: each node where it is in the Natron project (the tile
   centres at the node centres, scaled by the ratio of the default node widths), the groups'

@@ -12,7 +12,7 @@ whether the mapping is exact or approximate; the difference measured on that nod
 The project format is 960x540; each probe Write is cropped to it in both hosts, so no node renders
 a partial crop. Sky.png (1920x1238) is larger than the
 reference host accepts for a Read: it is read as two 1920x619 strips (`Spaceship_reference_tiles.json`)
-joined by a Group (two Reads, Transform, Merge plus); the result is exact.
+joined by the `TiledRead` gizmo (one Read per strip, Transform, Merge plus); the result is exact.
 
 ## Where differences first appear
 
@@ -50,7 +50,7 @@ A node is listed when its own difference is more than twice that of its inputs.
 | Merge4 | net.sf.openfx.MergePlugin | Merge2 | operation plus, alpha masking True, bbox union, mix 1 | exact | RGB 3.6e-10 / 1.8e-07, A 0.0e+00 / 0.0e+00 |
 | Viewer2 | fr.inria.built-in.Viewer | Viewer | - | not rendered | not rendered |
 | Emit | fr.inria.built-in.Read | Group (Read + Premult) | file, frame range 0-99 (frame t reads file t: starting time 0 = first frame), hold before/after, missing frame: nearest; colourspace sRGB to Linear (the same OCIO config, set at the root); file premult "UnPremultiplied": the reference Read converts the unpremultiplied values, then a Premult inside the group premultiplies, as Natron does | exact | RGB 2.2e-11 / 1.8e-07, A 0.0e+00 / 0.0e+00 |
-| Sky | fr.inria.built-in.Read | Group (Read strips + Transform + Merge) | file, frame range 1-1 (frame t reads file t: starting time 1 = first frame), hold before/after, missing frame: nearest; colourspace sRGB to Linear (the same OCIO config, set at the root); output RGB, opaque: auto alpha (alpha 1), as Natron treats an RGB image as opaque; the file is 1920x1238, larger than the 1920x1080 the non-commercial reference host accepts: the loader cuts it into 2 strips (exact copies) that the group reads and puts back in place (Transform by whole pixels, impulse filter, Merge plus of disjoint strips); the group format is the strip size | exact | RGB 6.6e-09 / 1.2e-07, A 0.0e+00 / 0.0e+00 |
+| Sky | fr.inria.built-in.Read | TiledRead gizmo (Read strips + Transform + Merge) | file, frame range 1-1 (frame t reads file t: starting time 1 = first frame), hold before/after, missing frame: nearest; colourspace sRGB to Linear (the same OCIO config, set at the root); output RGB, opaque: auto alpha (alpha 1), as Natron treats an RGB image as opaque; the file is 1920x1238, larger than the 1920x1080 the non-commercial reference host accepts: the loader cuts it into 2 strips (exact copies) that the TiledRead gizmo (reference-host/TiledRead.gizmo) reads and puts back in place (Transform by whole pixels, impulse filter, Merge plus of disjoint strips, then the colourspace conversion); its output format is the strip size | exact | RGB 6.6e-09 / 1.2e-07, A 0.0e+00 / 0.0e+00 |
 | T_Simul_Persp | net.sf.openfx.TransformPlugin | Transform | same parameters (translate, rotate, scale, skew, center, filter cubic, black outside) | exact | RGB 5.5e-05 / 2.3e-02, A 2.9e-01 / 1.0e+00 |
 | Transform21 | net.sf.openfx.TransformPlugin | Transform | same parameters (translate, rotate, scale, skew, center, filter cubic, black outside) | exact | RGB 8.8e-05 / 5.0e-03, A 0.0e+00 / 0.0e+00 |
 | Grade11 | net.sf.openfx.GradePlugin | Grade | same parameters (offset = add); clamp black true; unpremult True; channels rgb | exact | RGB 9.6e-05 / 4.4e-03, A 0.0e+00 / 0.0e+00 |

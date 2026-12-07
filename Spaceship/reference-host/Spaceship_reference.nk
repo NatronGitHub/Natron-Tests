@@ -223,57 +223,19 @@ Group {
  }
 end_group
 set NEmit [stack 0]
-Group {
+TiledRead {
  inputs 0
+ file "@TILES_DIR@/Sky_tile%r_%c.png"
+ columns 1
+ rows 2
+ tile_width 1920
+ tile_height 619
+ image_height 1238
+ in_colorspace sRGB
+ auto_alpha true
+ format "1920 619 0 0 1920 619 1 Sky_format"
  name Sky
 }
- Read {
-  inputs 0
-  colorspace sRGB
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
-  before hold
-  after hold
-  on_error "nearest frame"
-  auto_alpha true
-  file "@TILES_DIR@/Sky_tile0.png"
-  name Sky_read0
- }
- Transform {
-  translate {0 619}
-  filter impulse
-  name Sky_place0
- }
- Read {
-  inputs 0
-  colorspace sRGB
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
-  before hold
-  after hold
-  on_error "nearest frame"
-  auto_alpha true
-  file "@TILES_DIR@/Sky_tile1.png"
-  name Sky_read1
- }
- Transform {
-  translate {0 0}
-  filter impulse
-  name Sky_place1
- }
- Merge2 {
-  inputs 2
-  operation plus
-  name Sky_join1
- }
- Output {
-  name Output1
- }
-end_group
 set NSky [stack 0]
 push $NSky
 Transform {

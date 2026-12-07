@@ -29,9 +29,10 @@ to 10 nodes per session, refuses third-party OpenFX plug-ins and every image lar
   comparison script writes (it sets the root format, frame range and OCIO config, then adds one
   Crop and one Write per node, and the Roto shapes from `Spaceship_reference_roto.json` through
   the Python roto API);
-- only built-in nodes are used;
+- only built-in nodes are used (the `TiledRead` gizmo is a group of built-in nodes);
 - `Sources/Sky.png` (1920x1238) is cut into two strips (`Spaceship_reference_tiles.json`) that
-  the `Sky` group puts back together;
+  `Sky`, a `TiledRead` gizmo (`../../reference-host/TiledRead.gizmo`, which the loader puts on the
+  plug-in path), puts back together exactly;
 - every image written is cropped to the project format (960x540).
 
 The OCIO config is the `blender` config that Natron uses; the comparison script gives the

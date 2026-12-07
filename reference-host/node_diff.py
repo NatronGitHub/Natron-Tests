@@ -178,6 +178,9 @@ import nuke
 
 globals().update(CONFIG)
 FORMAT_NAME = 'ProjectFormat'
+# the gizmos the scripts use (TiledRead), next to this script: in safe mode the reference host
+# ignores its plug-in path variable
+nuke.pluginAddPath(GIZMO_DIR)
 
 
 def setup_root():
@@ -431,7 +434,7 @@ def read_nodes(nk_text):
         if m and cls:
             if depth == 0:
                 top = m.group(1)
-            if cls == 'Read' and top not in out:
+            if cls in ('Read', 'TiledRead') and top not in out:
                 out.append(top)
             if cls == 'Group':
                 depth += 1
@@ -466,6 +469,7 @@ def run_loader(args, mode, nodes, frames, log):
     os.makedirs(outdir, exist_ok=True)
     text = open(args.nk).read()
     cfg = {'PROJECT_DIR': args.project_dir, 'NK': os.path.realpath(args.nk),
+           'GIZMO_DIR': os.path.dirname(os.path.abspath(__file__)),
            'NKNC': os.path.realpath(args.nknc) if args.nknc else None, 'ROTO': args.roto,
            'TILES_DIR': make_tiles(args) if '@TILES_DIR@' in text else '',
            'OCIO_CONFIG': ref_ocio_config(args.work), 'WIDTH': args.width, 'HEIGHT': args.height,

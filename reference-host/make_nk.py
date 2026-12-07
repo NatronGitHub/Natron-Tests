@@ -243,9 +243,15 @@ def conv_read(ctx, node):
         w, h = size
         nx, ny = -(-w // MAX_W), -(-h // MAX_H)
         tw, th = -(-w // nx), -(-h // ny)
-        # the format of the group: the non-commercial edition refuses one larger than
-        # 1920x1080, so it is the size of the last tile; a LensDistortion downstream depends on it
+        if seq or first != last:
+            raise SystemExit('%s: TiledRead.gizmo reads one image, not a sequence' % node)
+        if max(nx, ny) > TILED_READ_MAX:
+            raise SystemExit('%s: %dx%d needs %dx%d tiles, TiledRead.gizmo reads at most %dx%d'
+                             % (node, w, h, nx, ny, TILED_READ_MAX, TILED_READ_MAX))
+        # the output format: the non-commercial edition refuses one larger than 1920x1080, so it
+        # is the size of the last tile; a LensDistortion downstream depends on it
         read['_format'] = (w - (nx - 1) * tw, h - (ny - 1) * th)
+        read['_grid'] = (nx, ny, tw, th, h)
         for j in range(ny):
             y0 = j * th  # rows from the top of the file
             hh = min(th, h - y0)
@@ -253,17 +259,16 @@ def conv_read(ctx, node):
                 x0 = i * tw
                 ww = min(tw, w - x0)
                 tiles.append({'name': '%s_tile%d_%d.png' % (node, j, i),
-                              'cut': '%dx%d+%d+%d' % (ww, hh, x0, y0), 'tx': x0, 'ty': h - y0 - hh})
+                              'cut': '%dx%d+%d+%d' % (ww, hh, x0, y0)})
         ctx.tiles.append({'node': node, 'file': fn.replace('@PROJECT_DIR@/', ''), 'tiles': tiles})
-        read['_tiles'] = tiles
         read['_premult'] = prem == 'unpremult'
         rows.append('the file is %dx%d, larger than the 1920x1080 the non-commercial reference '
-                    'host accepts: make_nk.py cuts it into %d tiles (exact copies, in tiles/ next '
-                    'to the script) that the group reads and puts back in place (Transform by '
-                    'whole pixels, impulse filter, Merge plus of disjoint tiles); a black '
-                    'transparent Constant gives the group a %dx%d format, since the non-commercial '
-                    'edition refuses the format of the file'
-                    % ((size[0], size[1], len(tiles)) + read['_format']))
+                    'host accepts: make_nk.py cuts it into %d tiles (%dx%d, exact copies, in tiles/ '
+                    'next to the script) that the TiledRead gizmo (reference-host/TiledRead.gizmo) '
+                    'reads and puts back in place (Transform by whole pixels, impulse filter, '
+                    'Merge plus of disjoint tiles, then the colourspace conversion); its output '
+                    'format is %dx%d, since the non-commercial edition refuses the format of the '
+                    'file' % ((size[0], size[1], len(tiles), nx, ny) + read['_format']))
         return ('TiledRead', read, {}, rows + ['exact'])
     if layer and not is_colour(layer.rsplit('.', 1)[0]):
         # a multi-layer file: the colour plane is one of its layers, the others pass through
@@ -285,6 +290,7 @@ def conv_read(ctx, node):
 
 
 MAX_W, MAX_H = 1920, 1080
+TILED_READ_MAX = 4  # the largest grid of TiledRead.gizmo: 4x4 tiles
 
 
 def cut_tiles(project_dir, tiles_dir, entries):
@@ -1116,27 +1122,19 @@ def knob_lines(knobs, indent=' '):
 
 def node_text(name, cls, knobs, n_inputs):
     if cls == 'TiledRead':
-        tiles = knobs.pop('_tiles')
-        premult = knobs.pop('_premult')
-        w, h = knobs.pop('_format')
-        base = {k: v for k, v in knobs.items() if k != 'file'}
-        txt = 'Group {\n inputs 0\n name %s\n}\n' % name
-        for i, t in enumerate(tiles):
-            rk = dict(base, file='"@NK_DIR@/tiles/%s"' % t['name'])
-            txt += ' Read {\n  inputs 0\n%s  name %s_read%d\n }\n' % (knob_lines(rk, '  '), name, i)
-            txt += (' Transform {\n  translate {%d %d}\n  filter impulse\n'
-                    '  name %s_place%d\n }\n' % (t.get('tx', 0), t['ty'], name, i))
-            if i > 0:
-                txt += ' Merge2 {\n  inputs 2\n  operation plus\n  name %s_join%d\n }\n' % (name, i)
-        # a Merge takes the format of its B input, the last one pushed: a black transparent
-        # Constant gives the group its format
-        txt += (' Constant {\n  inputs 0\n  channels rgba\n  color 0\n'
-                '  format "%d %d 0 0 %d %d 1 %s_format"\n  name %s_format\n }\n'
-                ' Merge2 {\n  inputs 2\n  operation plus\n  name %s_toformat\n }\n'
-                % (w, h, w, h, name, name, name))
-        if premult:
-            txt += ' Premult {\n  name %s_premult\n }\n' % name
-        return txt + ' Output {\n  name Output1\n }\nend_group\n'
+        # the gizmo: one Read per tile, put in place and added to a black transparent Constant of
+        # the output format, then converted from the file's colourspace
+        nx, ny, tw, th, h = knobs['_grid']
+        w, fh = knobs['_format']
+        gk = {'file': '"@NK_DIR@/tiles/%s_tile%%r_%%c.png"' % name, 'columns': str(nx),
+              'rows': str(ny), 'tile_width': str(tw), 'tile_height': str(th),
+              'image_height': str(h), 'in_colorspace': knobs['colorspace']}
+        if knobs.get('auto_alpha') == 'true':
+            gk['auto_alpha'] = 'true'
+        if knobs['_premult']:
+            gk['premultiplied'] = 'true'
+        gk['format'] = '"%d %d 0 0 %d %d 1 %s_format"' % (w, fh, w, fh, name)
+        return 'TiledRead {\n inputs 0\n%s name %s\n}\n' % (knob_lines(gk), name)
     if cls == 'G':
         return knobs['_g'].text(name)
     if cls == 'RawGroup':
@@ -1422,7 +1420,7 @@ def main():
     for n in order:
         cls, knobs, inmap, rows = conv[n]
         mapping = '; '.join(rows[:-1]).replace('|', '\\|')
-        ref = {'Group': 'Group (Read + Premult)', 'TiledRead': 'Group (Read tiles + Transform + Merge)',
+        ref = {'Group': 'Group (Read + Premult)', 'TiledRead': 'TiledRead gizmo (Read tiles + Transform + Merge)',
                'G': 'Group', 'RawGroup': 'Group'}.get(cls, cls)
         lines.append('| %s | %s | %s | %s | %s | {diff:%s} |\n' % (
             n, eff[n]['plugin'], ref, mapping, rows[-1], n))
