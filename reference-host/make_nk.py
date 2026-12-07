@@ -992,37 +992,87 @@ def conv_lensdistortion(ctx, node):
     return ('LensDistortion', knobs, {0: 'Source'}, rows)
 
 
+# The reference's Noise against SeNoise (SeExpr's noise), measured over 150 configurations: its
+# fBm has 1.2099 times the amplitude of SeNoise's around 0.5, for any size, octaves, lacunarity,
+# gain, z and transform (X/Y rotate not 0); its turbulence is 1.2866 SeNoise's minus 0.0180 per
+# octave weight (gain^i). A Grade after the Noise applies the inverse.
+FBM_AMPLITUDE = 1.2099
+TURBULENCE_SCALE, TURBULENCE_OFFSET = 1.2866, 0.0180
+
+
 def conv_senoise(ctx, node):
-    if ctx.opt(node, 'noiseType') != 'fbm' or ctx.v(node, 'noiseColored'):
+    """Converts SeNoise: the reference's Noise, then a Grade to Natron's amplitude.
+
+    Only the fBm and turbulence types are converted, without input, mask, mix, Z slope, ramp,
+    skew or transform amount, and with X/Y Rotate off the lattice axes (the amplitude ratio is
+    measured there): anything else raises ValueError.
+    """
+    noise_type = ctx.opt(node, 'noiseType')
+    if noise_type not in ('fbm', 'turbulence') or ctx.v(node, 'noiseColored'):
         raise ValueError('SeNoise type: %s' % node)
+    refused = [lab for lab in ('Source', 'Mask') if natron_inputs(ctx, node).get(lab)]
+    for name, default in (('mix', 1), ('noiseZSlope', 0), ('transformSkewX', 0),
+                          ('transformSkewY', 0), ('transformAmount', 1), ('replace', False)):
+        if ctx.p(node, name) is not None and (ctx.animated(node, name)
+                                             or ctx.v(node, name) != default):
+            refused.append(name)
+    # the ramp multiplies the noise: none, or a constant color1 of 1, keeps it unchanged
+    if ctx.opt(node, 'rampType') not in (None, 'none') or any(
+            ctx.v(node, 'rampColor1', d) not in (None, 1) for d in range(4)):
+        refused.append('ramp')
+    for name in ('XRotate', 'YRotate'):
+        if ctx.animated(node, name) or (ctx.v(node, name) or 0) % 90 == 0:
+            refused.append(name)
+    if refused:
+        raise ValueError('SeNoise %s not converted: %s' % (', '.join(refused), node))
     knobs = {'output': ctx.process_channels(node, 'rgba'),
-             'type': 'fBm',
+             'type': 'fBm' if noise_type == 'fbm' else 'turbulence',
              'size': ctx.vec(node, 'noiseSize', 2),
              'zoffset': ctx.scalar(node, 'noiseZ'),
              'octaves': ctx.scalar(node, 'fbmOctaves'),
              'lacunarity': ctx.scalar(node, 'fbmLacunarity'),
              'gain': ctx.scalar(node, 'fbmGain'),
-             'gamma': ctx.scalar(node, 'gamma'),
+             'gamma': '1',
+             'nyquist': 'false',
              'xrotate': ctx.scalar(node, 'XRotate'),
              'yrotate': ctx.scalar(node, 'YRotate'),
              'translate': ctx.vec(node, 'transformTranslate', 2),
              'rotate': ctx.scalar(node, 'transformRotate'),
              'scale': ctx.vec(node, 'transformScale', 2),
              'center': ctx.vec(node, 'transformCenter', 2)}
-    if ctx.v(node, 'replace'):
-        knobs['replace'] = 'true'
-    mix_knob(ctx, node, knobs)
-    rows = ['fBm, size %s, z %s, octaves %s, lacunarity %s, gain %s, gamma %s, x/y rotate %s %s, '
-            'transform: same values; Natron\'s SeNoise uses SeExpr\'s fbm() on SeExpr\'s own '
-            'noise lattice, and no built-in of the reference reproduces it: its Noise (fBm or '
-            'turbulence) and its Expression noise(), fBm() and turbulence() on Natron\'s exact '
-            'noise coordinates are all uncorrelated with it (|correlation| at most 0.011); the '
-            'Noise fBm keeps the parameters, so the statistics stay close (mean 0.50 in both, '
-            'standard deviation 0.10 in Natron, 0.12 in the reference)' % (
-                knobs['size'], knobs['zoffset'], knobs['octaves'], knobs['lacunarity'],
-                knobs['gain'], knobs['gamma'], knobs['xrotate'], knobs['yrotate']),
-            'approximate (another noise function)']
-    return ('Noise', knobs, {0: 'Source', 'mask': 'Mask'}, rows)
+    if noise_type == 'fbm':
+        multiply = 1. / FBM_AMPLITUDE
+        add = 0.5 * (1. - multiply)
+        how = ('the reference\'s fBm has %s times the amplitude of SeNoise\'s around 0.5' %
+               FBM_AMPLITUDE)
+    else:
+        if ctx.animated(node, 'fbmOctaves') or ctx.animated(node, 'fbmGain'):
+            raise ValueError('SeNoise turbulence with animated octaves or gain: %s' % node)
+        octaves, gain = int(ctx.v(node, 'fbmOctaves')), ctx.v(node, 'fbmGain')
+        weights = sum(gain ** i for i in range(octaves))
+        multiply = 1. / TURBULENCE_SCALE
+        add = TURBULENCE_OFFSET * weights / TURBULENCE_SCALE
+        how = ('the reference\'s turbulence is %s times SeNoise\'s minus %s sum(gain^i) = %s: '
+               'the Grade applies the inverse' % (TURBULENCE_SCALE, TURBULENCE_OFFSET,
+                                                  fmt(round(TURBULENCE_OFFSET * weights, 4))))
+    grade = {'channels': knobs['output'], 'multiply': fmt(round(multiply, 4)),
+             'add': fmt(round(add, 4)), 'black_clamp': 'false'}
+    g = G(0)
+    g.add('noise', 'Noise', knobs, [])
+    g.add('scale', 'Grade', grade, ['noise'])
+    rows = ['%s, size %s, z %s, octaves %s, lacunarity %s, gain %s, x/y rotate %s %s, transform: '
+            'the same values; gamma 1 (Natron\'s SeNoise has no gamma); Nyquist clipping off '
+            '(SeNoise keeps every octave); then a Grade on %s, '
+            'multiply %s, add %s, no clamp: %s (measured over 150 configurations), so the '
+            'standard deviation and the mean are Natron\'s; the pattern is another noise '
+            'function (SeExpr\'s noise lattice), with the same size, octaves and motion, and '
+            'the histogram tails differ (kurtosis 2.92 in the reference\'s basis noise, 2.53 in '
+            'SeExpr\'s)' % (
+                knobs['type'], knobs['size'], knobs['zoffset'], knobs['octaves'],
+                knobs['lacunarity'], knobs['gain'], knobs['xrotate'], knobs['yrotate'],
+                grade['channels'], grade['multiply'], grade['add'], how),
+            'approximate (another noise function, the same statistics)']
+    return ('G', {'_g': g}, {}, rows)
 
 
 def conv_solid(ctx, node):
