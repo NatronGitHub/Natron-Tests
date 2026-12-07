@@ -168,7 +168,8 @@ class G:
                 txt += 'push %s\n' % ('$N%s_%s' % (name, src) if src else '0')
             txt += node_text(full, cls, dict(knobs), len(inputs))
             txt += 'set N%s [stack 0]\n' % full
-        return txt + 'push $N%s_%s\nOutput {\n name Output1\n}\nend_group\n' % (name, self.nodes[-1][0])
+        return txt + 'push $N%s_%s\nOutput {\n name Output1\n}\nend_group\n' % (
+            name, self.nodes[-1][0])
 
 
 COLOUR = 'uk.co.thefoundry.OfxImagePlaneColour'
@@ -188,13 +189,13 @@ def nk_layer(plane):
 # into R, G, B and A, which the BayMax project relies on (its depth fog); since commit 65ebb1bb2b
 # ("an alpha-only image converted to RGB or RGBA has black colour channels") R, G and B are 0. The
 # reference keeps the copy, which is what the project means.
-ONE_CHANNEL_NOTE = ('the one-channel plane %s read as RGBA: its channel copied into R, G, B and A, as '
-                    'Natron did until commit 65ebb1bb2b and as the project expects (since that '
-                    'commit Natron gives R = G = B = 0)')
+ONE_CHANNEL_NOTE = ('the one-channel plane %s read as RGBA: its channel copied into R, G, B and '
+                    'A, as Natron did until commit 65ebb1bb2b and as the project expects (since '
+                    'that commit Natron gives R = G = B = 0)')
 
 
 def plane_exprs(ctx, plane, use=(True, True, True, True)):
-    """Expressions giving RGBA from a Natron plane, as Natron converts it; None for the colour plane.
+    """Expressions giving RGBA from a Natron plane, as Natron converts it (None: colour plane).
 
     use: Merge's A/B channel checkboxes (an unchecked channel is 0).
     """
@@ -286,8 +287,9 @@ def conv_read(ctx, node):
                     'other layers pass through, as Natron gives them to the nodes below' % plane)
         return ('G', {'_g': g}, {}, rows + ['exact'])
     if prem == 'unpremult':
-        rows.append('file premult "UnPremultiplied": the reference Read converts the unpremultiplied '
-                    'values, then a Premult inside the group premultiplies, as Natron does')
+        rows.append('file premult "UnPremultiplied": the reference Read converts the '
+                    'unpremultiplied values, then a Premult inside the group premultiplies, as '
+                    'Natron does')
         return ('Group', {'read': read}, {}, rows + ['exact'])
     return ('Read', read, {}, rows + ['exact'])
 
@@ -330,7 +332,8 @@ def read_layers(ctx, fn, first):
 
 
 SOFT_LIGHT = ('2*A{c}<=1 ? B{c}-(1-2*A{c})*B{c}*(1-B{c}) : 4*B{c}<=1 ? '
-              'B{c}+(2*A{c}-1)*(((16*B{c}-12)*B{c}+4)*B{c}-B{c}) : B{c}+(2*A{c}-1)*(sqrt(B{c})-B{c})')
+              'B{c}+(2*A{c}-1)*(((16*B{c}-12)*B{c}+4)*B{c}-B{c}) : '
+              'B{c}+(2*A{c}-1)*(sqrt(B{c})-B{c})')
 
 SCREEN = '(A{c}<=1 || B{c}<=1) ? A{c}+B{c}-A{c}*B{c} : max(A{c}, B{c})'
 
@@ -513,7 +516,8 @@ def conv_blur(ctx, node):
     if ctx.opt(node, 'filter') == 'box':
         knobs['size'] = fmt(sx) if sx == sy else '{%s %s}' % (fmt(sx), fmt(sy))
         knobs['filter'] = 'box'
-        rows[0] = 'size %s %s, filter box (the same size); boundary %s' % (fmt(sx), fmt(sy), boundary)
+        rows[0] = 'size %s %s, filter box (the same size); boundary %s' % (
+            fmt(sx), fmt(sy), boundary)
     rows = ['; '.join(rows), 'approximate']
     crop = bool(ctx.v(node, 'cropToFormat'))
     if boundary != 'black' and not crop:
@@ -527,7 +531,8 @@ def conv_blur(ctx, node):
         last = 'black'
         rows.insert(-1, 'boundary black: a BlackOutside before the Blur (the reference repeats the '
                     'edge pixels outside the bounding box)')
-    g.add('blur', 'Blur', {k: v for k, v in knobs.items() if k not in ('maskChannelInput', 'invert_mask')},
+    g.add('blur', 'Blur',
+          {k: v for k, v in knobs.items() if k not in ('maskChannelInput', 'invert_mask')},
           [last])
     if crop:
         g.add('crop', 'Crop', {'box': '{0 0 {width} {height}}', 'crop': 'true'}, ['blur'])
@@ -653,7 +658,8 @@ def conv_ramp(ctx, node):
         # colour by the ramp, which is the same only for an opaque colour: a Ramp on black,
         # then a Merge over
         g = G(1)
-        g.add('black', 'Constant', {'channels': 'rgba', 'color': '0', 'format': '"%s"' % FORMAT_NAME}, [])
+        g.add('black', 'Constant',
+              {'channels': 'rgba', 'color': '0', 'format': '"%s"' % FORMAT_NAME}, [])
         g.add('ramp', 'Ramp', knobs, ['black'])
         merge = {'operation': 'over'}
         mix_knob(ctx, node, merge)
@@ -677,7 +683,8 @@ def conv_radial(ctx, node):
             'falloff), plinear %s, color1 -> color' % (
                 knobs['area'], knobs['softness'], ctx.opt(node, 'falloff'), knobs['plinear'])]
     if not any(c0):
-        return ('Radial', knobs, {0: 'Source', 'mask': 'Mask'}, rows + ['exact if the falloffs match'])
+        return ('Radial', knobs, {0: 'Source', 'mask': 'Mask'},
+                rows + ['exact if the falloffs match'])
     if 'Source' in natron_inputs(ctx, node):
         raise ValueError('Radial with color0 and an input: %s' % node)
     # Natron's own falloff, in an Expression (pixel indices x y; centre and radius in pixels):
@@ -687,8 +694,9 @@ def conv_radial(ctx, node):
     soft = ctx.v(node, 'softness')
 
     def dist(off):
-        return 'sqrt(pow(max(abs(x - %s) %s 0.5, 0) / %s, 2) + pow(max(abs(y - %s) %s 0.5, 0) / %s, 2))' % (
-            fmt(cx), off, fmt(rx), fmt(cy), off, fmt(ry))
+        return ('sqrt(pow(max(abs(x - %s) %s 0.5, 0) / %s, 2) + '
+                'pow(max(abs(y - %s) %s 0.5, 0) / %s, 2))' % (
+                    fmt(cx), off, fmt(rx), fmt(cy), off, fmt(ry)))
     lin = 'clamp((1 - dc) / %s)' % fmt(soft) if soft > 0 else '1'
     smooth = '(%s < 0.5 ? 2 * pow(%s, 2) : 1 - 2 * pow(1 - %s, 2))' % (lin, lin, lin)
     if bool(ctx.v(node, 'plinear')):
@@ -699,12 +707,13 @@ def conv_radial(ctx, node):
                     'temp_name1': 'df', 'temp_expr1': '"%s"' % dist('+'),
                     'temp_name2': 's', 'temp_expr2': '"%s"' % smooth})
     g = G(0)
-    g.add('black', 'Constant', {'channels': 'rgba', 'color': '0', 'format': '"%s"' % FORMAT_NAME}, [])
+    g.add('black', 'Constant',
+          {'channels': 'rgba', 'color': '0', 'format': '"%s"' % FORMAT_NAME}, [])
     g.add('color', 'Expression', knobs_e, ['black'])
-    rows = ['area = bottom-left + size %s, softness %s, falloff %s, plinear %s; color0 %s and color1 '
-            '%s: an Expression computing Natron\'s falloff (smoothed, antialiased edge) on a '
-            'Constant' % (knobs['area'], knobs['softness'], ctx.opt(node, 'falloff'), knobs['plinear'],
-                          c0, c1)]
+    rows = ['area = bottom-left + size %s, softness %s, falloff %s, plinear %s; color0 %s and '
+            'color1 %s: an Expression computing Natron\'s falloff (smoothed, antialiased edge) on '
+            'a Constant' % (knobs['area'], knobs['softness'], ctx.opt(node, 'falloff'),
+                            knobs['plinear'], c0, c1)]
     return ('G', {'_g': g}, {}, rows + ['exact up to float rounding'])
 
 
@@ -894,7 +903,8 @@ def conv_merge_planes(ctx, node, res):
 
 def conv_hsvtool(ctx, node):
     """HSVTool: the reference's HSVTool has the same hue, saturation and brightness controls."""
-    if ctx.v(node, 'enableRectangle') or any(ctx.v(node, n) for n in ('setSaturation', 'setBrightness')):
+    if ctx.v(node, 'enableRectangle') or any(ctx.v(node, n)
+                                             for n in ('setSaturation', 'setBrightness')):
         raise ValueError('HSVTool options not converted: %s' % node)
     hr = [ctx.v(node, 'hueRange', d) for d in range(2)]
     sr = [ctx.v(node, 'saturationRange', d) for d in range(2)]
@@ -967,7 +977,8 @@ def conv_godrays(ctx, node):
              'rotate': ctx.scalar(node, 'rotate'),
              'scale': ctx.vec(node, 'scale', 2),
              'center': ctx.vec(node, 'center', 2),
-             'from_color': '{%s}' % ' '.join(ctx.value_script(node, 'fromColor', d) for d in range(4)),
+             'from_color': '{%s}' % ' '.join(ctx.value_script(node, 'fromColor', d)
+                                             for d in range(4)),
              'to_color': '{%s}' % ' '.join(ctx.value_script(node, 'toColor', d) for d in range(4)),
              'gamma': '{%s}' % ' '.join(ctx.value_script(node, 'gamma', d) for d in range(4)),
              'steps': ctx.scalar(node, 'steps'),
@@ -995,8 +1006,9 @@ def conv_lensdistortion(ctx, node):
              'invertDistortion': fmt(ctx.opt(node, 'direction') != 'Distort'),
              'filter': ctx.opt(node, 'filter')}
     rows = ['Natron\'s model named after the reference host: k1 -> distortion1, k2 -> '
-            'distortion2, center -> distortion center, squeeze, asymmetric distortion %s (the reference applies it to anamorphic '
-            'lenses only: lens type %s); direction %s; filter %s' % (
+            'distortion2, center -> distortion center, squeeze, asymmetric distortion %s (the '
+            'reference applies it to anamorphic lenses only: lens type %s); direction %s; '
+            'filter %s' % (
                 asym, knobs['lensType'], ctx.opt(node, 'direction'), knobs['filter']),
             'approximate (distortion model)']
     return ('LensDistortion', knobs, {0: 'Source'}, rows)
@@ -1189,9 +1201,9 @@ def conv_lightwrap(ctx, node):
 
 
 GROUP_PLUGINS = {'fr.inria.LightWrap': conv_lightwrap}
-PLANES_HANDLED = ('net.sf.openfx.MergePlugin', 'net.sf.openfx.ShufflePlugin', 'fr.inria.built-in.Read',
-                  'fr.inria.openfx.ReadOIIO', 'fr.inria.built-in.Group', 'fr.inria.built-in.Input',
-                  'fr.inria.built-in.Output', 'fr.inria.built-in.Dot')
+PLANES_HANDLED = ('net.sf.openfx.MergePlugin', 'net.sf.openfx.ShufflePlugin',
+                  'fr.inria.built-in.Read', 'fr.inria.openfx.ReadOIIO', 'fr.inria.built-in.Group',
+                  'fr.inria.built-in.Input', 'fr.inria.built-in.Output', 'fr.inria.built-in.Dot')
 
 
 CONVERTERS = {
@@ -1255,7 +1267,8 @@ def node_text(name, cls, knobs, n_inputs, mask=False):
     if cls == 'G':
         return knobs['_g'].text(name)
     if cls == 'RawGroup':
-        return 'Group {\n inputs %d\n name %s\n}\n%send_group\n' % (knobs['_n'], name, knobs['_text'])
+        return 'Group {\n inputs %d\n name %s\n}\n%send_group\n' % (
+            knobs['_n'], name, knobs['_text'])
     if cls == 'Group':
         read = knobs['read']
         return ('Group {\n inputs 0\n name %s\n}\n'
@@ -1287,9 +1300,9 @@ def masked_group_text(name, cls, knobs, n_in):
     txt += ''.join(' ' + line + '\n' for line in body.splitlines())
     txt += ' set N%s_op [stack 0]\n' % name
     txt += ' push $N%s_in%d\n push $N%s_op\n push $N%s_in0\n' % (name, n_in, name, name)
+    invert = '  invertMask true\n' if knobs.get('invert_mask') == 'true' else ''
     txt += ' Keymix {\n  inputs 3\n  maskChannel %s\n%s  name %s_mask\n }\n' % (
-        knobs.get('maskChannelInput', 'rgba.alpha'), '  invertMask true\n' if knobs.get('invert_mask') == 'true'
-        else '', name)
+        knobs.get('maskChannelInput', 'rgba.alpha'), invert, name)
     return txt + ' Output {\n  name Output1\n }\nend_group\n'
 
 
@@ -1550,7 +1563,8 @@ def main():
     # the layers must exist before the nodes that name them (Copy, Shuffle) are pasted
     for layer, chans in sorted(ctx.layers.items()):
         if layer != 'rgba':
-            out.append('add_layer {%s %s}\n' % (layer, ' '.join('%s.%s' % (layer, c) for c in chans)))
+            out.append('add_layer {%s %s}\n' % (
+                layer, ' '.join('%s.%s' % (layer, c) for c in chans)))
     for n, v in graph.items():
         if v['plugin'] == 'fr.inria.built-in.BackDrop' and 'gui' in v:
             out.append(backdrop_text(n, v['gui']))

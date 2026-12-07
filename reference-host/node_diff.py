@@ -523,7 +523,8 @@ def roto_blocks(nk_text):
 
 def baked_rotos(nk_text):
     """The Roto nodes whose shapes are in the script (a curves knob)."""
-    return [n for n, a, b in roto_blocks(nk_text) if re.search(r'^\s*curves \{', nk_text[a:b], re.M)]
+    return [n for n, a, b in roto_blocks(nk_text)
+            if re.search(r'^\s*curves \{', nk_text[a:b], re.M)]
 
 
 def run_loader(args, mode, nodes, frames, log):

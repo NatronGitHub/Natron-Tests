@@ -47,7 +47,8 @@ def roto_item(it):
     rdi = it.find('RotoDrawableItemSerialization')
     if rdi is not None:
         for k in rdi.findall('Item'):
-            d['params'][k.findtext('Name')] = {'dims': knob_dims(k), 'choice': k.findtext('ChoiceLabel')}
+            d['params'][k.findtext('Name')] = {'dims': knob_dims(k),
+                                               'choice': k.findtext('ChoiceLabel')}
     d['cps'] = [point(p) for p in it.findall('CP')]
     d['fps'] = [point(p) for p in it.findall('FP')]
     d['closed'] = it.findtext('Closed')
