@@ -1,12 +1,12 @@
 # BayMax: reference-host version
 
-`BayMax_reference.nk` is the comp of `Natron2_BayMaxProject_20_fixed.ntp` (frames 1 to 9, output
+`BayMax_reference.nk` is the comp of `Natron2_BayMaxProject_20_fixed.ntp` (frames 1 to 50, output
 node `Reset_Alpha_to_1`), rebuilt node by node for the free non-commercial edition of the
-reference host. It uses the same nodes (one reference node or group per Natron node, with the
-same name; Natron's `LightWrap` PyPlug is the reference's own LightWrap node), the same
-connections in the same order, and the parameter values that give the same result. Every mapping
-and every approximation is listed in `MAPPING.md`, one row per node, with the differences
-measured on frames 1 to 9.
+reference host (`make_nk.py --non-commercial`). It uses the same nodes (one reference node or
+group per Natron node, with the same name; Natron's `LightWrap` PyPlug is the reference's own
+LightWrap node), the same connections in the same order, and the parameter values that give
+the same result. Every mapping and every approximation is listed in `MAPPING.md`, one row per
+node, with the differences measured on frames 1 to 9.
 
 The comparison renders every node of the graph in both hosts, frame by frame, and reports where
 the first difference appears in the graph:
@@ -16,7 +16,7 @@ export OFX_PLUGIN_PATH=/path/to/Plugins
 export OCIO=/path/to/OpenColorIO-Configs/blender/config.ocio  # not needed with an installed Natron
 export NATRON_PLUGIN_PATH=/path/to/Natron/Gui/Resources/PyPlugs   # the LightWrap PyPlug
 python3 diff_baymax.py --natron-renderer /path/to/NatronRenderer \
-    --work /tmp/ff9/baymax-ref --frames 1-9
+    --work /tmp/baymax-ref --frames 1-9
 ```
 
 It writes the per-node, per-frame differences (`compare.json`, `summary.txt`), the mapping table
@@ -74,9 +74,29 @@ project dumps of `ntpdump.py` (the graph, with the node positions) and `natron_d
 parameter values, loaded by NatronRenderer); then:
 
 ```sh
-python3 diff_baymax.py --natron-renderer /path/to/NatronRenderer --work /tmp/ff9/baymax-ref \
+python3 ../../reference-host/ntpdump.py ../Natron2_BayMaxProject_20_fixed.ntp > /tmp/bm.json
+# NatronRenderer saves the project it loads: dump a copy, next to the original; the project has
+# no writer, so NatronRenderer stops (exit status 1) after the dump
+cp ../Natron2_BayMaxProject_20_fixed.ntp ../dump.ntp
+NATRON_DUMP_JSON=/tmp/bm_natron.json NatronRenderer -l ../../reference-host/natron_dump.py \
+    ../dump.ntp </dev/null
+rm ../dump.ntp
+python3 ../../reference-host/make_nk.py /tmp/bm.json /tmp/bm_natron.json --non-commercial \
+    --frame-range 1-50 --nk BayMax_reference.nk --roto BayMax_reference_roto.json \
+    --tiles BayMax_reference_tiles.json --mapping /tmp/MAPPING.md --project-dir ..
+python3 diff_baymax.py --natron-renderer /path/to/NatronRenderer --work /tmp/baymax-ref \
     --frames 1 --steps bake
 ```
+
+`--non-commercial` makes a script for the free non-commercial edition, the one these scripts are
+made with: it reads the inputs larger than 1920x1080 through the `TiledRead` gizmo, makes every
+masked node a group with a Keymix (below), and the `bake` step saves the `.nknc`. The comparison
+scripts pass the same option to `node_diff.py`, whose loader then pastes the script and its probe
+nodes as text, since this edition gives Python only 10 nodes per session. Without the option, the
+converter writes plain Reads and connects the mask inputs, and the comparison opens the baked
+`.nk` (before the bake, it pastes it and adds the Roto shapes).
+A Natron node that the converter does not know becomes a NoOp of the same name, labelled
+`PLACEHOLDER` and listed by `make_nk.py` and in `MAPPING.md`.
 
 The `bake` step makes the Roto shapes through the reference's Python roto API from the Natron
 shapes (`BayMax_reference_roto.json`) and writes their curves into the `.nk`, saves the `.nknc`
@@ -91,42 +111,58 @@ script it writes (see `../../Spaceship/reference-host/README.md`). Also:
 - a Natron node that reads or writes another plane than the colour plane is a group: an
   Expression copies the plane into `rgba`, the node works on `rgba`, and a Copy puts the result
   back into the layer, the other channels passing through, as Natron does;
-- a node with a mask input is a group with a Keymix, since the reference ignores mask inputs in
-  this edition.
+- a node with a mask input is a group with a Keymix, since the non-commercial edition ignores
+  mask inputs in terminal mode (`--non-commercial`; without it, only the nodes that the converter
+  already makes a group get a Keymix).
 
 ## Known differences
 
-Measured with a Natron build from before 2026-12-04 (see the first item); the per-node values are
-in `MAPPING.md`. The first nodes match to float rounding (the passes, `HSVTool1`, `Radial`,
-`ZRemap_Normalize_Z`); the final image differs by 0.068 on average (RGB), mostly from the dust
-noise and the lens distortion.
+Measured with Natron RB-2.6 of 2026-12-07 over the whole range, frames 1 to 50; the per-node
+values of `MAPPING.md` are the worst over frames 1 to 9. The first nodes match to float rounding
+(the passes, `HSVTool1`, `Radial`, the background with its dust layer `Add_BKG_Dust` apart from
+the dust itself). The final image differs by 0.156 on average (RGB, 0.152 to 0.161 over the
+frames), mostly from the depth (first item); with the reference reading the depth as current
+Natron does, by 0.039 on average (0.033 to 0.044), mostly from the lens distortion.
 
 - A one-channel plane (the depth `Z`) used as an RGBA image is copied into the four channels in
-  the reference script, as Natron did before 2026-12-04. Since then Natron gives black colour
-  channels and the depth in alpha only, so the depth fog (`ZRemap_Normalize_Z` and everything
-  after it) differs completely with a current Natron build.
-- `SeNoise1` (the dust) is a different noise function in each host, with the same parameters
-  (0.125 on average): the dust nodes below it differ by as much. Natron's SeNoise computes
-  SeExpr's `fbm()` on SeExpr's own noise lattice. None of the reference's built-ins gives the same
-  pattern: its Noise node (fBm or turbulence) and its Expression node's `noise()`, `fBm()` and
-  `turbulence()`, evaluated at Natron's exact noise coordinates, are all uncorrelated with it
-  (correlation at most 0.011 in absolute value on frame 1). Their mean error, from 0.120 to
-  0.126 for the fBm and noise variants and 0.26 for turbulence, is what two unrelated noises of
-  these amplitudes give, so the Noise fBm node stays, with the same parameters.
+  the reference script, as Natron did before 2026-12-04 and as the project expects. Since then
+  Natron gives black colour channels and the depth in alpha only, so its depth fog
+  (`ZRemap_Normalize_Z` and everything after it) is missing and its final image is almost black.
+- `SeNoise1` (the dust) is a different noise function in each host. The reference's Noise has
+  the same size, octaves, lacunarity, gain, z and transform, and a Grade after it scales it by
+  1/1.2099 around 0.5, the measured ratio of the two noises: the mean and the standard deviation
+  are the same on every frame (0.500 and 0.499, 0.101 and 0.100), the pattern is not. Neither
+  moves (no shift from frame to frame); both change with z at nearly the same rate, the
+  reference slightly slower: the correlation between frame 1 and frame 1 + k is 0.955 and 0.960
+  for k = 5, 0.546 and 0.578 for k = 20, 0.281 and 0.316 for k = 30, 0.031 and 0.057 for k = 49,
+  in Natron and in the reference.
+- The noise tails differ (the reference's basis noise has a skew of 0.18 and a kurtosis of 2.92,
+  SeExpr's 0 and 2.53), and `Grade1` keeps only the values above 0.72, the top 1 % of Natron's
+  noise. So the reference has more dust and brighter specks: the dust layer (`Grade1` times 3)
+  covers 1.8 % of the pixels against 1.0 % (1.76 to 1.82 % and 0.90 to 1.09 % over the frames),
+  and its mean is 2.4 times Natron's (2.0 to 2.7 times); the dust in the light (what
+  `Add_Dust_in_Light` adds, frames 1 to 9) is 2.3 times Natron's. A Grade matched on the tail
+  instead (multiply 0.765, add 0.1175) brings the coverage to 1.1 times and the mean to 1.2 times
+  Natron's, but its standard deviation is 7 % lower and it depends on `Grade1`'s threshold; the
+  converter keeps the match of the mean and the standard deviation.
 - `LightWrap`: the reference's LightWrap node with the parameters measured to match (below);
   the difference left is Natron's luma key, the image borders and the inputs, which already
   differ.
 - Natron's masks are not clamped: `Merge_AddEye` gets a mask of up to 4 and adds four times the
-  eye glow, the reference's Keymix clamps the mask to 1.
-- Merge screen differs when a value is above 1: Natron computes A+B-AB when A or B is at most 1,
-  the reference takes max(A, B) as soon as one of them is above 1. `Merge10` screens the depth
-  (alpha -1e10 in the background): its alpha, and the alpha of every node after it until
-  `Reset_Alpha_to_1`, is huge in Natron and about 1 in the reference.
+  eye glow; the reference's Keymix clamps the mask to 1. (`Add_Dust_in_Light` is masked by the
+  red of `CropGodRays`, below 0.71, so the clamp changes nothing there.)
+- `Merge10` screens the depth (alpha -1e10 in the background): its alpha, and the alpha of every
+  node after it until `Reset_Alpha_to_1`, is huge in both hosts (about 1e8 after `Merge10`, 1e16
+  and more after `Merge_Light`), so the alpha differences in `MAPPING.md` are huge too. The final
+  alpha is 1 in both.
 - Natron makes an RGB image opaque outside its region of definition when it is read as RGBA
   (`Blur2`'s alpha on the edge of the attic picture).
-- `GodRays1` samples differently (alpha 0.26 on average).
+- `GodRays1` samples differently (alpha 0.17 on average).
 - `LensDistortion` uses each host's lens model with the same coefficients; the results differ
-  (from 0.036 to 0.067 on average, up to 8 on the highlights).
+  (from 0.006 to 0.038 on average with the depth read alike, up to 24 on the highlights).
+- The Gaussian blurs: Natron's is an IIR approximation, the reference's a FIR filter
+  (`BlurWholeImage`, the largest, differs most).
+- The cubic filter of the Transforms differs slightly (9e-05 on average at most).
 
 ## LightWrap parameters
 
