@@ -4,8 +4,10 @@
 # The tiles are exact copies of the image in a grid of at most 4x4 (columns x rows), the rows
 # counted from the top, as `oiiotool IMAGE --cut WxH+X+Y -o TILE` writes them: every tile is
 # tile_width x tile_height except those of the last column and of the last row, which get what is
-# left. The file pattern names them with %r (the row) and %c (the column), from 0; Tcl in it is
-# evaluated, as in a Read. Each tile is read raw (with auto alpha when asked), moved to its place
+# left. The file pattern names them with %r (the row) and %c (the column), from 0, and with the
+# frame number (%04d) for a sequence, whose frame range is first to last (held before and after);
+# Tcl in it is evaluated, as in a Read. reference-host/make_tiles.py cuts the tiles and gives the
+# knob values. Each tile is read raw (with auto alpha when asked), moved to its place
 # by whole pixels (impulse filter) and added (Merge plus) to a black transparent Constant of the
 # output format, since the non-commercial edition refuses a format larger than 1920x1080; the
 # tiles are disjoint, so the sum is exact. The image is then converted from the input colourspace
@@ -25,6 +27,10 @@ Gizmo {
  tile_height 1080
  addUserKnob {3 image_height l "image height" t "the height of the whole image"}
  image_height 1080
+ addUserKnob {3 first l "frame range" t "the first frame of a sequence (the pattern then has a frame number, e.g. %04d)"}
+ first 1
+ addUserKnob {3 last l "" t "the last frame of a sequence" -STARTLINE}
+ last 1
  addUserKnob {41 in_colorspace l "input colourspace" T TiledRead_colour.in_colorspace}
  addUserKnob {6 auto_alpha l "auto alpha" t "an image without alpha is opaque" +STARTLINE}
  addUserKnob {6 premultiplied l premultiply t "premultiply the image (a file whose colours are not premultiplied)" +STARTLINE}
@@ -34,10 +40,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 0 %c 0} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -54,10 +60,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 0 %c 1} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -74,10 +80,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 0 %c 2} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -94,10 +100,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 0 %c 3} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -114,10 +120,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 1 %c 0} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -134,10 +140,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 1 %c 1} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -154,10 +160,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 1 %c 2} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -174,10 +180,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 1 %c 3} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -194,10 +200,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 2 %c 0} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -214,10 +220,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 2 %c 1} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -234,10 +240,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 2 %c 2} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -254,10 +260,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 2 %c 3} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -274,10 +280,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 3 %c 0} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -294,10 +300,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 3 %c 1} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -314,10 +320,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 3 %c 2} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}
@@ -334,10 +340,10 @@ Gizmo {
   inputs 0
   file "[string map {%r 3 %c 3} [value parent.file]]"
   raw true
-  first 1
-  last 1
-  origfirst 1
-  origlast 1
+  first {{parent.first}}
+  last {{parent.last}}
+  origfirst {{parent.first}}
+  origlast {{parent.last}}
   before hold
   after hold
   auto_alpha {{parent.auto_alpha}}

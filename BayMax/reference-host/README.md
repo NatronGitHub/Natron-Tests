@@ -21,7 +21,8 @@ python3 diff_baymax.py --natron-renderer /path/to/NatronRenderer \
 It writes the per-node, per-frame differences (`compare.json`, `summary.txt`), the mapping table
 with the measured differences (`MAPPING.md`) and idiff results for the last nodes (`idiff.txt`)
 in the work directory. The input images (`Robot/`) are not in this repository: `runTests.sh`
-downloads them.
+downloads them. The comparison cuts the tiles of the attic picture (below) into its work
+directory and points `Read3` at them.
 
 ## Opening the script
 
@@ -30,18 +31,26 @@ same script saved by the non-commercial edition, which only opens its own format
 `.nknc` there, the `.nk` in the other editions. Both use the `TiledRead` gizmo
 (`../../reference-host/TiledRead.gizmo`): add the `reference-host/` directory of this repository
 to the reference host's plug-in path before opening them (the directory of the script is not
-searched). Both hold the whole comp:
+searched), and cut the tiles of the attic picture (below) into `tiles/` next to the script:
+
+```sh
+python3 ../../reference-host/make_tiles.py ../Attic_By_JtMiller.jpg --name Read3 --out tiles
+```
+
+`make_tiles.py` (see `../../Spaceship/reference-host/README.md`) uses `oiiotool`, else Pillow.
+
+Both hold the whole comp:
 
 - the root: the 960x540 project format, frames 1 to 50, and the OCIO configuration
   `ocio/config.ocio` (a subset of the blender configuration of OpenColorIO-Configs, the one
   Natron renders the project with: the same colour spaces and the same LUTs);
 - the Reads, with paths relative to the script
   (`[file dirname [value root.name]]/../Robot/Robot__%04d.exr`);
-- `Attic_By_JtMiller.jpg` (5180x3452), larger than the edition accepts, cut into 12 PNG tiles
-  of at most 1727x863 (`tiles/`, `BayMax_reference_tiles.json`: the pixels as Natron decodes the
-  file), which `Read3`, a `TiledRead` gizmo, puts back together exactly; its format is that of
-  the last tile (1726x863), since the edition refuses a larger one, and `LensDistortion` depends
-  on it;
+- `Attic_By_JtMiller.jpg` (5180x3452), larger than the edition accepts, read as 12 PNG tiles
+  of at most 1727x863 (`tiles/`, listed in `BayMax_reference_tiles.json`: the pixels as Natron
+  decodes the file), which `Read3`, a `TiledRead` gizmo, puts back together exactly; its format
+  is that of the last tile (1726x863), since the edition refuses a larger one, and
+  `LensDistortion` depends on it;
 - the Roto shapes;
 - the graph as Natron lays it out: each node where it is in the Natron project (the tile
   centres at the node centres, scaled by the ratio of the default node widths), the groups'
@@ -49,12 +58,13 @@ searched). Both hold the whole comp:
   backdrops as BackdropNodes (position, size, colour, label);
 - `Viewer1`, connected as in Natron (input 1 `Reset_Alpha_to_1`, the active input).
 
-The `Robot/` images are not in this repository: `runTests.sh` downloads them next to it.
+The `Robot/` images are not in this repository: `runTests.sh` downloads them next to it. The
+tiles are not in it either: `make_tiles.py` makes them from `../Attic_By_JtMiller.jpg`.
 
 The script is generated, then completed in the reference host. `../../reference-host/make_nk.py`
-writes `BayMax_reference.nk`, the Roto and tile lists, the `MAPPING.md` template and `tiles/`
-from the project dumps of `ntpdump.py` (the graph, with the node positions) and
-`natron_dump.py` (the parameter values, loaded by NatronRenderer); then:
+writes `BayMax_reference.nk`, the Roto and tile lists and the `MAPPING.md` template from the
+project dumps of `ntpdump.py` (the graph, with the node positions) and `natron_dump.py` (the
+parameter values, loaded by NatronRenderer); then:
 
 ```sh
 python3 diff_baymax.py --natron-renderer /path/to/NatronRenderer --work /tmp/ff9/baymax-ref \

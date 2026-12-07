@@ -2,15 +2,6 @@
  {
   "node": "Sky",
   "file": "Sources/Sky.png",
-  "tiles": [
-   {
-    "name": "Sky_tile0_0.png",
-    "cut": "1920x619+0+0"
-   },
-   {
-    "name": "Sky_tile1_0.png",
-    "cut": "1920x619+0+619"
-   }
-  ]
+  "frames": null
  }
 ]

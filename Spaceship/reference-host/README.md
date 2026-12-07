@@ -30,14 +30,42 @@ to 10 nodes per session, refuses third-party OpenFX plug-ins and every image lar
   Crop and one Write per node, and the Roto shapes from `Spaceship_reference_roto.json` through
   the Python roto API);
 - only built-in nodes are used (the `TiledRead` gizmo is a group of built-in nodes);
-- `Sources/Sky.png` (1920x1238) is cut into two strips (`Spaceship_reference_tiles.json`) that
-  `Sky`, a `TiledRead` gizmo (`../../reference-host/TiledRead.gizmo`, which the loader puts on the
-  plug-in path), puts back together exactly;
+- `Sources/Sky.png` (1920x1238) is cut into two strips (`Spaceship_reference_tiles.json`) in the
+  work directory at run time (`../../reference-host/make_tiles.py`), which `Sky`, a `TiledRead`
+  gizmo (`../../reference-host/TiledRead.gizmo`, which the loader puts on the plug-in path), puts
+  back together exactly;
 - every image written is cropped to the project format (960x540).
 
 The OCIO config is the `blender` config that Natron uses; the comparison script gives the
 reference host a copy without its `active_displays` and `active_views` lines, which OCIO 2
 rejects (they name a display that does not exist). No colour space or look changes.
+
+## Images larger than 1920x1080
+
+`../../reference-host/TiledRead.gizmo` reads an image or an image sequence larger than the
+non-commercial edition accepts from tiles that are exact copies of it, in a grid of at most 4x4
+tiles of at most 1920x1080. `../../reference-host/make_tiles.py` cuts the tiles and prints a
+`TiledRead` node with the knob values (the tile file pattern, the grid, the tile size, the
+image height, the frame range and the output format, which is the size of the last tile):
+
+```sh
+python3 ../../reference-host/make_tiles.py INPUT [--frames A-B] [--max 1920x1080] \
+    [--out DIR] [--name NAME] [--json FILE] [--oiiotool PATH]
+```
+
+`INPUT` is a file or a sequence pattern (`%04d` or `####`; without `--frames`, the range of the
+files that exist). The tiles of frame `f` are `NAME_tile<row>_<column>.<f>.png` in `DIR`
+(default `tiles/`), the rows counted from the top; a single image has no frame number. They are
+PNG files with the bit depth of the input (8 or 16 bits), or OpenEXR files for floating-point
+inputs. `--json` also writes the knob values as JSON. The input colourspace is left to set on
+the node, and `reference-host/` must be on the reference host's plug-in path.
+
+`make_tiles.py` cuts with `oiiotool` (`--oiiotool`, else `$OIIOTOOL`, else the `PATH`), which
+copies the pixels exactly, as Natron decodes them. Without it, Pillow cuts the images it reads
+exactly (8-bit images, 16-bit grey PNG and TIFF files; a JPEG as Pillow decodes it, which for
+the BayMax attic picture gives the same pixels); the others (OpenEXR, floating-point TIFF,
+16-bit colour images) need `oiiotool`, and the tool says so. `make_nk.py` and the comparison
+scripts use its functions.
 
 ## Licence and attribution
 

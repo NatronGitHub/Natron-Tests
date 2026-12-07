@@ -23,6 +23,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import make_tiles  # pylint: disable=wrong-import-position
+
 # The reference host runs through a wrapper that takes a Python script (headless, with a timeout);
 # Natron through a crash-catching wrapper when there is one. Both can be overridden.
 REFERENCE_RUN = os.environ.get('REFERENCE_HOST_RUN', os.path.expanduser('~/ff9/nuke-run.sh'))
@@ -225,6 +228,22 @@ def load_nk(path):
             add_roto(name, items)
 
 
+def use_run_tiles():
+    """Points the TiledRead nodes at the tiles cut in the work directory; returns their patterns."""
+    saved = {}
+    for name in TILED:
+        knob = nuke.toNode(name)['file']
+        saved[name] = knob.toScript()  # the text, not its Tcl value
+        knob.setValue(TILES_DIR + '/' + knob.value().rsplit('/', 1)[-1])
+    return saved
+
+
+def restore_tiles(saved):
+    """Gives the TiledRead nodes back their own tile patterns."""
+    for name, pattern in saved.items():
+        nuke.toNode(name)['file'].fromScript(pattern)
+
+
 def probe_text(name):
     # the probe Crop and Write go to the right of their node
     x, y = POSITIONS.get(name, (0, 0))
@@ -354,9 +373,12 @@ def main():
             s = nuke.toNode(name)['curves'].toScript()
             curves[name] = s[s.index('{'):]
         json.dump(curves, open(OUTDIR + '/curves.json', 'w'))
+    saved = use_run_tiles()
     if MODE in ('save', 'open'):
         check()
     if MODE == 'save':
+        # the script keeps its own tile paths (tiles/ next to it)
+        restore_tiles(saved)
         nuke.scriptSaveAs(NKNC, overwrite=1)
         print('SAVED ' + nuke.root().name())
     if MODE in ('probe', 'open') and PROBES:
@@ -402,19 +424,17 @@ def ref_ocio_config(work):
     return dst
 
 
-def make_tiles(args):
-    """Cuts the inputs larger than the reference host's limit into strips (exact copies).
+def cut_tiles(args):
+    """Cuts the inputs too large for the reference host into tiles in the work directory.
 
-    Only for a script that names its tiles @TILES_DIR@; make_nk.py now writes them next to the
-    script.
+    The tiles are exact copies, cut by make_tiles.py; the loader points the TiledRead nodes at
+    them.
     """
     tiles_dir = os.path.join(args.work, 'tiles')
-    os.makedirs(tiles_dir, exist_ok=True)
+    oiiotool = make_tiles.find_oiiotool()
     for entry in json.load(open(args.tiles)):
-        src = os.path.join(args.project_dir, entry['file'])
-        for t in entry['tiles']:
-            subprocess.check_call(['oiiotool', src, '--cut', t['cut'], '-o',
-                                   os.path.join(tiles_dir, t['name'])])
+        make_tiles.make_tiles(os.path.join(args.project_dir, entry['file']), tiles_dir,
+                              entry.get('frames'), name=entry['node'], oiiotool=oiiotool)
     return tiles_dir
 
 
@@ -471,7 +491,8 @@ def run_loader(args, mode, nodes, frames, log):
     cfg = {'PROJECT_DIR': args.project_dir, 'NK': os.path.realpath(args.nk),
            'GIZMO_DIR': os.path.dirname(os.path.abspath(__file__)),
            'NKNC': os.path.realpath(args.nknc) if args.nknc else None, 'ROTO': args.roto,
-           'TILES_DIR': make_tiles(args) if '@TILES_DIR@' in text else '',
+           'TILES_DIR': cut_tiles(args),
+           'TILED': [n for n, c in node_classes(text).items() if c == 'TiledRead'],
            'OCIO_CONFIG': ref_ocio_config(args.work), 'WIDTH': args.width, 'HEIGHT': args.height,
            'FIRST': frames[0], 'LAST': frames[-1], 'FRAMES': frames, 'PROBES': nodes,
            'OUTDIR': outdir, 'POSITIONS': node_positions(text), 'BAKED': baked_rotos(text),

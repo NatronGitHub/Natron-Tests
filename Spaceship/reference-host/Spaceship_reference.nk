@@ -231,6 +231,8 @@ TiledRead {
  tile_width 1920
  tile_height 619
  image_height 1238
+ first 1
+ last 1
  in_colorspace sRGB
  auto_alpha true
  format "1920 619 0 0 1920 619 1 Sky_format"

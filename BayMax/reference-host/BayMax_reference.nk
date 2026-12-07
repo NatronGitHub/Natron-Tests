@@ -177,6 +177,8 @@ TiledRead {
  tile_width 1727
  tile_height 863
  image_height 3452
+ first 1
+ last 1
  in_colorspace sRGB
  auto_alpha true
  format "1726 863 0 0 1726 863 1 Read3_format"

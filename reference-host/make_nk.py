@@ -13,7 +13,10 @@ import json
 import math
 import os
 import re
-import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import make_tiles  # pylint: disable=wrong-import-position
 
 FORMAT_NAME = 'ProjectFormat'
 
@@ -237,38 +240,23 @@ def conv_read(ctx, node):
                     'opaque')
     layer = ctx.opt(node, 'outputLayer') or ''
     read_layers(ctx, fn, first)
-    size = image_size(ctx, fn)
-    if size and (size[0] > MAX_W or size[1] > MAX_H):
-        tiles = []
-        w, h = size
-        nx, ny = -(-w // MAX_W), -(-h // MAX_H)
-        tw, th = -(-w // nx), -(-h // ny)
-        if seq or first != last:
-            raise SystemExit('%s: TiledRead.gizmo reads one image, not a sequence' % node)
-        if max(nx, ny) > TILED_READ_MAX:
-            raise SystemExit('%s: %dx%d needs %dx%d tiles, TiledRead.gizmo reads at most %dx%d'
-                             % (node, w, h, nx, ny, TILED_READ_MAX, TILED_READ_MAX))
-        # the output format: the non-commercial edition refuses one larger than 1920x1080, so it
-        # is the size of the last tile; a LensDistortion downstream depends on it
-        read['_format'] = (w - (nx - 1) * tw, h - (ny - 1) * th)
-        read['_grid'] = (nx, ny, tw, th, h)
-        for j in range(ny):
-            y0 = j * th  # rows from the top of the file
-            hh = min(th, h - y0)
-            for i in range(nx):
-                x0 = i * tw
-                ww = min(tw, w - x0)
-                tiles.append({'name': '%s_tile%d_%d.png' % (node, j, i),
-                              'cut': '%dx%d+%d+%d' % (ww, hh, x0, y0)})
-        ctx.tiles.append({'node': node, 'file': fn.replace('@PROJECT_DIR@/', ''), 'tiles': tiles})
+    tiling = input_tiling(ctx, node, fn, (int(first), int(last)) if seq else None)
+    if tiling and (tiling.columns > 1 or tiling.rows > 1):
+        if start != first:
+            raise SystemExit('%s: TiledRead reads frame t from file t (no starting time)' % node)
+        ctx.tiles.append({'node': node, 'file': fn.replace('@PROJECT_DIR@/', ''),
+                          'frames': list(tiling.frames) if tiling.frames else None})
+        read['_tiling'] = tiling
         read['_premult'] = prem == 'unpremult'
         rows.append('the file is %dx%d, larger than the 1920x1080 the non-commercial reference '
-                    'host accepts: make_nk.py cuts it into %d tiles (%dx%d, exact copies, in tiles/ '
-                    'next to the script) that the TiledRead gizmo (reference-host/TiledRead.gizmo) '
-                    'reads and puts back in place (Transform by whole pixels, impulse filter, '
-                    'Merge plus of disjoint tiles, then the colourspace conversion); its output '
-                    'format is %dx%d, since the non-commercial edition refuses the format of the '
-                    'file' % ((size[0], size[1], len(tiles), nx, ny) + read['_format']))
+                    'host accepts: it is cut into %d tiles (%dx%d, exact copies) at run time '
+                    '(reference-host/make_tiles.py), which the TiledRead gizmo '
+                    '(reference-host/TiledRead.gizmo) reads and puts back in place (Transform by '
+                    'whole pixels, impulse filter, Merge plus of disjoint tiles, then the '
+                    'colourspace conversion); its output format is %dx%d, since the '
+                    'non-commercial edition refuses the format of the file'
+                    % ((tiling.width, tiling.height, tiling.columns * tiling.rows, tiling.columns,
+                        tiling.rows) + tiling.output_format))
         return ('TiledRead', read, {}, rows + ['exact'])
     if layer and not is_colour(layer.rsplit('.', 1)[0]):
         # a multi-layer file: the colour plane is one of its layers, the others pass through
@@ -289,19 +277,17 @@ def conv_read(ctx, node):
     return ('Read', read, {}, rows + ['exact'])
 
 
-MAX_W, MAX_H = 1920, 1080
-TILED_READ_MAX = 4  # the largest grid of TiledRead.gizmo: 4x4 tiles
 
 
-def cut_tiles(project_dir, tiles_dir, entries):
-    """Writes the tiles of the inputs that are too large for the reference host."""
-    os.makedirs(tiles_dir, exist_ok=True)
-    for entry in entries:
-        src = os.path.join(project_dir, entry['file'])
-        for t in entry['tiles']:
-            dst = os.path.join(tiles_dir, t['name'])
-            # PNG: the 8-bit pixels decoded by OpenImageIO, as Natron decodes the file
-            subprocess.check_call(['oiiotool', src, '--cut', t['cut'], '-o', dst])
+def input_tiling(ctx, node, fn, frames):
+    """The make_tiles.py tiling of a Read's input, or None when its first file does not exist."""
+    path = fn.replace('@PROJECT_DIR@', ctx.project_dir)
+    if not os.path.exists(path % frames[0] if frames else path):
+        return None
+    try:
+        return make_tiles.plan(path, frames, name=node, oiiotool=make_tiles.find_oiiotool())
+    except ValueError as e:
+        raise SystemExit('%s: %s' % (node, e)) from e
 
 
 def read_layers(ctx, fn, first):
@@ -326,19 +312,6 @@ def read_layers(ctx, fn, first):
     order = {'red': 0, 'green': 1, 'blue': 2, 'alpha': 3}
     for layer, chans in layers.items():
         ctx.layers[layer] = sorted(chans, key=lambda c: order.get(c, 4))
-
-
-def image_size(ctx, fn):
-    import OpenImageIO as oiio
-    path = fn.replace('@PROJECT_DIR@', ctx.project_dir)
-    if '%' in path:
-        return None
-    inp = oiio.ImageInput.open(path)
-    if not inp:
-        return None
-    spec = inp.spec()
-    inp.close()
-    return spec.width, spec.height
 
 
 SOFT_LIGHT = ('2*A{c}<=1 ? B{c}-(1-2*A{c})*B{c}*(1-B{c}) : 4*B{c}<=1 ? '
@@ -1124,16 +1097,13 @@ def node_text(name, cls, knobs, n_inputs):
     if cls == 'TiledRead':
         # the gizmo: one Read per tile, put in place and added to a black transparent Constant of
         # the output format, then converted from the file's colourspace
-        nx, ny, tw, th, h = knobs['_grid']
-        w, fh = knobs['_format']
-        gk = {'file': '"@NK_DIR@/tiles/%s_tile%%r_%%c.png"' % name, 'columns': str(nx),
-              'rows': str(ny), 'tile_width': str(tw), 'tile_height': str(th),
-              'image_height': str(h), 'in_colorspace': knobs['colorspace']}
+        gk = knobs['_tiling'].knobs('@NK_DIR@/tiles')
+        gk['in_colorspace'] = knobs['colorspace']
         if knobs.get('auto_alpha') == 'true':
             gk['auto_alpha'] = 'true'
         if knobs['_premult']:
             gk['premultiplied'] = 'true'
-        gk['format'] = '"%d %d 0 0 %d %d 1 %s_format"' % (w, fh, w, fh, name)
+        gk['format'] = gk.pop('format')  # last, as in the gizmo's panel
         return 'TiledRead {\n inputs 0\n%s name %s\n}\n' % (knob_lines(gk), name)
     if cls == 'G':
         return knobs['_g'].text(name)
@@ -1359,7 +1329,8 @@ def main():
     ap.add_argument('--roto', required=True)
     ap.add_argument('--mapping', required=True)
     ap.add_argument('--project-dir', required=True)
-    ap.add_argument('--tiles', required=True, help='JSON list of the inputs to cut in tiles')
+    ap.add_argument('--tiles', required=True,
+                    help='JSON list of the inputs to cut in tiles (make_tiles.py cuts them)')
     ap.add_argument('--width', type=int, default=960)
     ap.add_argument('--height', type=int, default=540)
     ap.add_argument('--frame-range', help='first-last (default: the range of the Read nodes)')
@@ -1411,7 +1382,6 @@ def main():
     text = ''.join(out).replace('@PROJECT_DIR@', '@NK_DIR@/' + rel).replace(
         '@NK_DIR@', '[file dirname [value root.name]]')
     open(args.nk, 'w').write(text)
-    cut_tiles(args.project_dir, os.path.join(nk_dir, 'tiles'), ctx.tiles)
     roto = {n: graph[n]['roto'] for n in nodes if 'roto' in graph[n]}
     json.dump(roto, open(args.roto, 'w'), indent=1)
     json.dump(ctx.tiles, open(args.tiles, 'w'), indent=1)
@@ -1420,7 +1390,8 @@ def main():
     for n in order:
         cls, knobs, inmap, rows = conv[n]
         mapping = '; '.join(rows[:-1]).replace('|', '\\|')
-        ref = {'Group': 'Group (Read + Premult)', 'TiledRead': 'TiledRead gizmo (Read tiles + Transform + Merge)',
+        ref = {'Group': 'Group (Read + Premult)',
+               'TiledRead': 'TiledRead gizmo (Read tiles + Transform + Merge)',
                'G': 'Group', 'RawGroup': 'Group'}.get(cls, cls)
         lines.append('| %s | %s | %s | %s | %s | {diff:%s} |\n' % (
             n, eff[n]['plugin'], ref, mapping, rows[-1], n))

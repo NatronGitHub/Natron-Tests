@@ -2,55 +2,6 @@
  {
   "node": "Read3",
   "file": "Attic_By_JtMiller.jpg",
-  "tiles": [
-   {
-    "name": "Read3_tile0_0.png",
-    "cut": "1727x863+0+0"
-   },
-   {
-    "name": "Read3_tile0_1.png",
-    "cut": "1727x863+1727+0"
-   },
-   {
-    "name": "Read3_tile0_2.png",
-    "cut": "1726x863+3454+0"
-   },
-   {
-    "name": "Read3_tile1_0.png",
-    "cut": "1727x863+0+863"
-   },
-   {
-    "name": "Read3_tile1_1.png",
-    "cut": "1727x863+1727+863"
-   },
-   {
-    "name": "Read3_tile1_2.png",
-    "cut": "1726x863+3454+863"
-   },
-   {
-    "name": "Read3_tile2_0.png",
-    "cut": "1727x863+0+1726"
-   },
-   {
-    "name": "Read3_tile2_1.png",
-    "cut": "1727x863+1727+1726"
-   },
-   {
-    "name": "Read3_tile2_2.png",
-    "cut": "1726x863+3454+1726"
-   },
-   {
-    "name": "Read3_tile3_0.png",
-    "cut": "1727x863+0+2589"
-   },
-   {
-    "name": "Read3_tile3_1.png",
-    "cut": "1727x863+1727+2589"
-   },
-   {
-    "name": "Read3_tile3_2.png",
-    "cut": "1726x863+3454+2589"
-   }
-  ]
+  "frames": null
  }
 ]
