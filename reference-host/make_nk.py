@@ -924,8 +924,12 @@ def conv_senoise(ctx, node):
         knobs['replace'] = 'true'
     mix_knob(ctx, node, knobs)
     rows = ['fBm, size %s, z %s, octaves %s, lacunarity %s, gain %s, gamma %s, x/y rotate %s %s, '
-            'transform: same values; Natron\'s SeNoise uses SeExpr\'s fbm(), the reference its own '
-            'noise: the patterns differ' % (
+            'transform: same values; Natron\'s SeNoise uses SeExpr\'s fbm() on SeExpr\'s own '
+            'noise lattice, and no built-in of the reference reproduces it: its Noise (fBm or '
+            'turbulence) and its Expression noise(), fBm() and turbulence() on Natron\'s exact '
+            'noise coordinates are all uncorrelated with it (|correlation| at most 0.011); the '
+            'Noise fBm keeps the parameters, so the statistics stay close (mean 0.50 in both, '
+            'standard deviation 0.10 in Natron, 0.12 in the reference)' % (
                 knobs['size'], knobs['zoffset'], knobs['octaves'], knobs['lacunarity'],
                 knobs['gain'], knobs['gamma'], knobs['xrotate'], knobs['yrotate']),
             'approximate (another noise function)']
@@ -979,7 +983,18 @@ def conv_group(ctx, node):
 
 
 def conv_lightwrap(ctx, node):
-    """Natron's LightWrap PyPlug and the reference's LightWrap have the same controls."""
+    """Natron's LightWrap PyPlug becomes the reference's LightWrap, which has the same controls.
+
+    The mapping comes from synthetic cases measured one control at a time (README.md): the
+    diffuse, FG blur and BG blur sizes, the intensity, saturation, highlight merge, only wrap,
+    glow and constant options give the same result with the same values. The luma key does
+    not: for a background of key K = clamp((L - tolerance) / (1 - tolerance)) (L its
+    luminance), the reference wraps with weight K and Natron with weight 1 - K. The
+    reference's key can't be inverted, so its luma key is always disabled (weight 1): that is
+    Natron's weight where the background is dark, and closer to it than K wherever K < 1/3.
+    With its luma disabled, Natron also wraps with weight 1 (and, like the reference, skips its
+    BG blur).
+    """
     d = [ctx.v(node, 'diffuse', i) for i in range(2)]
     if d[0] != d[1]:
         raise ValueError('LightWrap diffuse x != y: %s' % node)
@@ -989,22 +1004,39 @@ def conv_lightwrap(ctx, node):
             raise ValueError('LightWrap colour correction: %s' % node)
     fg = [ctx.v(node, 'fgblur', i) for i in range(2)]
     bg = [ctx.v(node, 'bgblur', i) for i in range(2)]
+    luma = not ctx.v(node, 'disableLuma')
+    flags = {name: bool(ctx.v(node, name)) for name in ('onlyWrap', 'enableGlow', 'useConstant')}
     knobs = {'Diffuse': fmt(d[0]), 'Intensity': ctx.scalar(node, 'intensity'),
-             'onlywrap': fmt(bool(ctx.v(node, 'onlyWrap'))),
-             'disableluma': fmt(bool(ctx.v(node, 'disableLuma'))),
-             'enableglow': fmt(bool(ctx.v(node, 'enableGlow'))),
+             'onlywrap': fmt(flags['onlyWrap']),
+             'disableluma': 'true',
+             'enableglow': fmt(flags['enableGlow']),
              'FGBlur': fmt(fg[0]) if fg[0] == fg[1] else '{%s %s}' % tuple(map(fmt, fg)),
              'BGBlur': fmt(bg[0]) if bg[0] == bg[1] else '{%s %s}' % tuple(map(fmt, bg)),
              'Saturation': ctx.scalar(node, 'saturation'),
              'LumaTolerance': ctx.scalar(node, 'lumaTolerance'),
              'highlightmerge': ctx.opt(node, 'highlightmerge'),
-             'useconstant': fmt(bool(ctx.v(node, 'useConstant')))}
-    rows = ['the same controls (diffuse %s, intensity %s, FG blur %s, BG blur %s, saturation %s, '
-            'luma tolerance %s, highlight merge %s, only wrap/disable luma/glow/constant off, '
-            'colour correction identity); input A = foreground, B = background' % (
+             'useconstant': fmt(flags['useConstant'])}
+    if flags['useConstant']:
+        knobs['constantcolor'] = '{%s}' % ' '.join(
+            fmt(ctx.v(node, 'constantcolor', i)) for i in range(4))
+    boundary = ctx.opt(node, 'fgblurBoundary')
+    rows = ['the same values (diffuse %s, intensity %s, FG blur %s, BG blur %s, saturation %s, '
+            'luma tolerance %s, highlight merge %s, %s; colour correction identity); input A = '
+            'foreground, B = background' % (
                 d[0], knobs['Intensity'], fg, bg, knobs['Saturation'], knobs['LumaTolerance'],
-                knobs['highlightmerge']), 'approximate (blurs)']
-    return ('LightWrap', knobs, {0: 'A', 1: 'B'}, rows)
+                knobs['highlightmerge'],
+                ', '.join('%s %s' % (k, 'on' if v else 'off') for k, v in flags.items()))]
+    if luma:
+        rows.append('luma key on in Natron, off in the reference: Natron wraps a background of '
+                    'key K with weight 1 - K, the reference with K, and its key cannot be '
+                    'inverted; off (weight 1) is the closest where the background is dark')
+    else:
+        rows.append('luma key off (weight 1 in both)')
+    if boundary in ('black', 'dirichlet', None):
+        rows.append('FG blur border black: Natron also wraps along the image borders where the '
+                    'foreground touches them, the reference does not')
+    return ('LightWrap', knobs, {0: 'A', 1: 'B'},
+            rows + ['approximate (luma key, small FG blurs, image borders)'])
 
 
 GROUP_PLUGINS = {'fr.inria.LightWrap': conv_lightwrap}

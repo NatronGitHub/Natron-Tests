@@ -3,7 +3,7 @@
 `BayMax_reference.nk` is the comp of `Natron2_BayMaxProject_20_fixed.ntp` (frames 1 to 9, output
 node `Reset_Alpha_to_1`), rebuilt node by node for the free non-commercial edition of the
 reference host. It uses the same nodes (one reference node or group per Natron node, with the
-same name; the nodes of the `LightWrap` group are the reference's own LightWrap), the same
+same name; Natron's `LightWrap` PyPlug is the reference's own LightWrap node), the same
 connections in the same order, and the parameter values that give the same result. Every mapping
 and every approximation is listed in `MAPPING.md`, one row per node, with the differences
 measured on frames 1 to 9.
@@ -52,7 +52,16 @@ noise and the lens distortion.
   channels and the depth in alpha only, so the depth fog (`ZRemap_Normalize_Z` and everything
   after it) differs completely with a current Natron build.
 - `SeNoise1` (the dust) is a different noise function in each host, with the same parameters
-  (0.125 on average): the dust nodes below it differ by as much.
+  (0.125 on average): the dust nodes below it differ by as much. Natron's SeNoise computes
+  SeExpr's `fbm()` on SeExpr's own noise lattice. None of the reference's built-ins gives the same
+  pattern: its Noise node (fBm or turbulence) and its Expression node's `noise()`, `fBm()` and
+  `turbulence()`, evaluated at Natron's exact noise coordinates, are all uncorrelated with it
+  (correlation at most 0.011 in absolute value on frame 1). Their mean error, from 0.120 to
+  0.126 for the fBm and noise variants and 0.26 for turbulence, is what two unrelated noises of
+  these amplitudes give, so the Noise fBm node stays, with the same parameters.
+- `LightWrap`: the reference's LightWrap node with the parameters measured to match (below);
+  the difference left is Natron's luma key, the image borders and the inputs, which already
+  differ.
 - Natron's masks are not clamped: `Merge_AddEye` gets a mask of up to 4 and adds four times the
   eye glow, the reference's Keymix clamps the mask to 1.
 - Merge screen differs when a value is above 1: Natron computes A+B-AB when A or B is at most 1,
@@ -64,6 +73,35 @@ noise and the lens distortion.
 - `GodRays1` samples differently (alpha 0.26 on average).
 - `LensDistortion` uses each host's lens model with the same coefficients; the results differ
   (from 0.036 to 0.067 on average, up to 8 on the highlights).
+
+## LightWrap parameters
+
+The same synthetic inputs (an antialiased disk or a half-plane as the foreground, constant,
+ramp or spot backgrounds) went through Natron's LightWrap PyPlug and the reference's LightWrap
+node, one control at a time from the BayMax values:
+
+- the diffuse size: the same size convention (the best reference size is the Natron size, for
+  5, 15 and 30);
+- the FG blur: the same size from 2 up (3 and 8 match); at 1, the reference's edge is about 8%
+  weaker on an antialiased edge and 30% weaker on a pixel-aligned step, and below 0.7 it does no
+  blur; the size is kept;
+- the BG blur, the intensity (linear in both), the saturation, the highlight merge operation and
+  the only wrap, glow and constant options: the same result with the same values;
+- the luma key: for a background of key K = clamp((L - tolerance) / (1 - tolerance)), L its
+  luminance, the reference wraps with weight K and Natron with weight 1 - K (Natron's dark
+  areas wrap, and its bright areas, white included, don't). The reference's key can't be
+  inverted, so the converter disables it (weight 1): that is Natron's weight where the background
+  is dark, and closer to it than K wherever K < 1/3. With its luma key disabled, Natron also
+  wraps with weight 1, and both skip their BG blur;
+- the image borders: with its FG blur border set to black (the default), Natron also wraps along
+  the image borders where the foreground touches them (BayMax's robot touches three of them);
+  the reference has no such control and doesn't.
+
+On BayMax, with Natron's own `Shuffle_CopyAlpha` and `Blur2` images as the inputs of both nodes
+(frames 1, 5 and 9), the luma key off brings the mean RGB difference of the node from 3.7e-03,
+4.8e-03 and 5.0e-03 down to 2.8e-03, 4.1e-03 and 4.6e-03 (the maximum, 0.67 to 1.46, barely
+changes). The rest is the key: with Natron's key off as well, the node differs by 1.1e-03 on
+average and 0.09 at most, and by 4.9e-04 when Natron's FG blur border is also set to nearest.
 
 ## Licence and attribution
 

@@ -1008,7 +1008,7 @@ LightWrap {
  Diffuse 15
  Intensity 50
  onlywrap false
- disableluma false
+ disableluma true
  enableglow false
  FGBlur 1
  BGBlur 0
