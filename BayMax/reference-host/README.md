@@ -134,39 +134,38 @@ the dust itself).
 
 - Against the test's own expected images (`../reference1.jpg` to `../reference9.jpg`, made by
   Natron before 2026-12-04), the reference's final image, encoded to sRGB, differs by 0.011 on
-  average (0.010 to 0.012 over frames 1 to 9), with the same brightness (0.370 to 0.376, against
+  average (0.010 to 0.011 over frames 1 to 9), with the same brightness (0.369 to 0.375, against
   0.373 to 0.378) and no shift: the colours, the framing and the animation are the same. Current
   Natron differs from them by 0.30 (the depth, first item).
-- Against current Natron, the final image differs by 0.146 on average (RGB, 0.144 to 0.149 over
+- Against current Natron, the final image differs by 0.146 on average (RGB, 0.143 to 0.148 over
   the frames), from the depth. With the reference reading the depth as current Natron does
-  (both images then nearly black: 0.085 on average), by 0.0071 (0.0054 to 0.0089), most of it
-  already before the dust in the light (`Merge_FG_BG`, 0.0054); the images of `LensDistortion`
+  (both images then nearly black: 0.085 on average), by 0.0069 (0.0051 to 0.0087), most of it
+  already before the dust in the light (`Merge_FG_BG`, 0.0050); the images of `LensDistortion`
   and of the final node are in place to the pixel in both hosts.
 
 - A one-channel plane (the depth `Z`) used as an RGBA image is copied into the four channels in
   the reference script, as Natron did before 2026-12-04 and as the project expects. Since then
   Natron gives black colour channels and the depth in alpha only, so its depth fog
   (`ZRemap_Normalize_Z` and everything after it) is missing and its final image is almost black.
-- `SeNoise1` (the dust) is a different noise function in each host. The reference's Noise has
-  the same size, octaves, lacunarity, gain, z and transform, and a Grade after it scales it by
-  1/1.2099 around 0.5, the measured ratio of the two noises: the mean and the standard deviation
-  are the same on every frame (0.500 and 0.499, 0.101 and 0.100), the pattern is not. Neither
-  moves (no shift from frame to frame); both change with z at nearly the same rate, the
-  reference slightly slower: the correlation between frame 1 and frame 1 + k is 0.955 and 0.960
-  for k = 5, 0.546 and 0.578 for k = 20, 0.281 and 0.316 for k = 30, 0.031 and 0.057 for k = 49,
-  in Natron and in the reference.
-- The noise tails differ (the reference's basis noise has a skew of 0.18 and a kurtosis of 2.92,
-  SeExpr's 0 and 2.53), and `Grade1` keeps only the values above 0.72, the top 1 % of Natron's
-  noise. So the reference has more dust and brighter specks. Measured on the dust layer itself
-  (`Grade1` times 3, before it is added to the image), over frames 1 to 50: it covers 1.8 % of
-  the pixels against 1.0 % (1.76 to 1.82 % and 0.90 to 1.09 % over the frames), its mean is 2.4
-  times Natron's (2.0 to 2.7 times), and the bright specks, where the layer is above 1, cover 7.8
-  times Natron's area (0.064 % against 0.0085 %, 4.4 to 10.9 times over the frames); the dust in
-  the light (what `Add_Dust_in_Light` adds, frames 1 to 9) is 2.3 times Natron's. A Grade
-  matched on the tail instead (multiply 0.765, add 0.1175) brings these to 1.1, 1.2 and 2.2 times
-  Natron's (1.0 to 2.9 times for the bright specks), but its standard deviation is 7 % lower and
-  it depends on `Grade1`'s threshold; the converter keeps the match of the mean and the standard
-  deviation.
+- `SeNoise1` (the dust) is a different noise function in each host. The reference's Noise has the
+  same size, octaves, lacunarity, gain, z and transform, and a ColorLookup after it maps each value
+  onto SeNoise's value at the same rank: 26 ranks, from 4 standard deviations below the mean to 4
+  above, measured on both noises for these octaves, gain, lacunarity and X/Y Rotate (27 degrees,
+  the only rotation the reference was measured at; another value keeps a Grade that matches the
+  mean and the standard deviation only) with `../../reference-host/noise_quantiles.py`; the
+  size, z and translation do not change them. So the histograms are the same (mean 0.500 in
+  both, standard deviation 0.100), the pattern is not.
+  Neither moves (no shift from frame to frame); both change with z at nearly the same rate, the
+  reference slightly slower: the correlation between frame 1 and frame 1 + k is 0.955 and 0.959 for
+  k = 5, 0.546 and 0.577 for k = 20, 0.281 and 0.316 for k = 30, 0.031 and 0.058 for k = 49, in
+  Natron and in the reference.
+- The dust is then as dense as Natron's. Measured on the dust layer itself (`Grade1`, which keeps
+  the values above 0.72, the top 1 % of the noise, times 3, before it is added to the image), over
+  frames 1 to 50: it covers 1.02 % of the pixels against 1.00 % (1.00 to 1.05 % and 0.90 to 1.09 %
+  over the frames), its mean is 1.05 times Natron's (0.88 to 1.22 times), and the bright specks,
+  where the layer is above 1, cover 1.2 times Natron's area (0.010 % against 0.0085 %, 0.7 to 1.8
+  times over the frames: a few hundred pixels per frame); the dust in the light (what
+  `Add_Dust_in_Light` adds, frames 1 to 9) is 1.03 times Natron's.
 - `LightWrap`: the reference's LightWrap node with the parameters measured to match (below);
   the difference left is Natron's luma key, the image borders and the inputs, which already
   differ.

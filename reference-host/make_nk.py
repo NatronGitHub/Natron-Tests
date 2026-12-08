@@ -1329,10 +1329,54 @@ def conv_lensdistortion(ctx, node):
 # octave weight (gain^i). A Grade after the Noise applies the inverse.
 FBM_AMPLITUDE = 1.2099
 TURBULENCE_SCALE, TURBULENCE_OFFSET = 1.2866, 0.0180
+# The whole histogram, where it is measured: for (type, octaves, gain, lacunarity, X Rotate,
+# Y Rotate), the values of the reference's Noise and of SeNoise at the same 26 ranks (spread as a
+# normal distribution's, -4 to 4 standard deviations), from noise_quantiles.py (1920x1080, two
+# sizes and 16 z slices each). The size, z and translation do not change them: a size of 40
+# against one of 9.1 moves the quantiles by about 0.006 at the ends (4 standard deviations),
+# 0.003 against the pooled entry, which is the sampling spread there. The reference is measured
+# only at the rotations of the key; on Natron's side, X/Y Rotate 2 to 80 moves the quantiles by
+# at most 0.005. A ColorLookup maps the first onto the second instead of the Grade. For other
+# parameters, the Grade (below) matches the mean and the standard deviation only.
+SENOISE_QUANTILES = {
+    ('fbm', 10, 0.32, 2.0, 27.0, 27.0): (
+        (
+            0.0707, 0.1022, 0.1366, 0.1702, 0.2009, 0.2304, 0.2611, 0.2952, 0.3311, 0.3671,
+            0.4034, 0.4408, 0.4779, 0.5144, 0.5527, 0.5941, 0.6376, 0.6820, 0.7252, 0.7638,
+            0.7987, 0.8313, 0.8618, 0.8903, 0.9171, 0.9416),
+        (
+            0.1674, 0.1868, 0.2076, 0.2286, 0.2506, 0.2740, 0.2990, 0.3258, 0.3544, 0.3846,
+            0.4163, 0.4492, 0.4831, 0.5171, 0.5509, 0.5838, 0.6154, 0.6456, 0.6743, 0.7012,
+            0.7261, 0.7494, 0.7713, 0.7917, 0.8107, 0.8284)),
+}
+
+
+def quantile_curve(ref, natron):
+    """The ColorLookup curve mapping each reference quantile onto Natron's at the same rank.
+
+    Linear between the keys, and continued past the end keys along the end segments (two keys
+    10 further out), so the curve is monotone everywhere; equal distributions give the identity.
+    """
+    keys = []
+    for x, y in zip(ref, natron):
+        if keys and (x <= keys[-1][0] or y < keys[-1][1]):
+            raise ValueError('quantiles not increasing')
+        keys.append((x, y))
+    if len(keys) < 2:
+        raise ValueError('fewer than two quantiles')
+    (x0, y0), (x1, y1) = keys[0], keys[1]
+    (xa, ya), (xb, yb) = keys[-2], keys[-1]
+    keys = ([(x0 - 10, y0 - 10 * (y1 - y0) / (x1 - x0))] + keys
+            + [(xb + 10, yb + 10 * (yb - ya) / (xb - xa))])
+    return '{curve L %s}' % ' '.join('x%s %s' % (fmt(round(x, 6)), fmt(round(y, 6)))
+                                     for x, y in keys)
 
 
 def conv_senoise(ctx, node):
-    """Converts SeNoise: the reference's Noise, then a Grade to Natron's amplitude.
+    """Converts SeNoise: the reference's Noise, then Natron's histogram.
+
+    A ColorLookup maps the noise onto SeNoise's histogram when SENOISE_QUANTILES has its
+    parameters, else a Grade gives Natron's mean and standard deviation.
 
     Only the fBm and turbulence types are converted, without input, mask, mix, Z slope, ramp,
     skew or transform amount, and with X/Y Rotate off the lattice axes (the amplitude ratio is
@@ -1372,6 +1416,33 @@ def conv_senoise(ctx, node):
              'rotate': ctx.scalar(node, 'transformRotate'),
              'scale': ctx.vec(node, 'transformScale', 2),
              'center': ctx.vec(node, 'transformCenter', 2)}
+    # the SENOISE_QUANTILES key; animated octaves, gain or lacunarity, or values not in the table,
+    # keep the Grade
+    key = None
+    if not any(ctx.animated(node, n) for n in ('fbmOctaves', 'fbmGain', 'fbmLacunarity')):
+        key = (noise_type, int(ctx.v(node, 'fbmOctaves')), round(ctx.v(node, 'fbmGain'), 6),
+               round(ctx.v(node, 'fbmLacunarity'), 6), round(ctx.v(node, 'XRotate'), 6),
+               round(ctx.v(node, 'YRotate'), 6))
+    rows = ['%s, size %s, z %s, octaves %s, lacunarity %s, gain %s, x/y rotate %s %s, transform: '
+            'the same values; gamma 1 (Natron\'s SeNoise has no gamma); Nyquist clipping off '
+            '(SeNoise keeps every octave)' % (
+                knobs['type'], knobs['size'], knobs['zoffset'], knobs['octaves'],
+                knobs['lacunarity'], knobs['gain'], knobs['xrotate'], knobs['yrotate'])]
+    g = G(0)
+    g.add('noise', 'Noise', knobs, [])
+    if key in SENOISE_QUANTILES:
+        ref, natron = SENOISE_QUANTILES[key]
+        g.add('histogram', 'ColorLookup', {
+            'channels': knobs['output'],
+            'lut': '{master %s}' % quantile_curve(ref, natron)}, ['noise'])
+        rows.append('then a ColorLookup on %s mapping each quantile of the reference\'s noise '
+                    'onto SeNoise\'s at the same rank (%d ranks measured for these type, '
+                    'octaves, gain, lacunarity and X/Y rotate, linear between them), so the '
+                    'whole histogram is Natron\'s; the pattern is another noise function '
+                    '(SeExpr\'s noise lattice), with the same size, octaves and motion' % (
+                        knobs['output'], len(ref)))
+        return ('G', {'_g': g}, {}, rows + [
+            'approximate (another noise function, the same histogram)'])
     if noise_type == 'fbm':
         multiply = 1. / FBM_AMPLITUDE
         add = 0.5 * (1. - multiply)
@@ -1389,22 +1460,16 @@ def conv_senoise(ctx, node):
                                                   fmt(round(TURBULENCE_OFFSET * weights, 4))))
     grade = {'channels': knobs['output'], 'multiply': fmt(round(multiply, 4)),
              'add': fmt(round(add, 4)), 'black_clamp': 'false'}
-    g = G(0)
-    g.add('noise', 'Noise', knobs, [])
     g.add('scale', 'Grade', grade, ['noise'])
-    rows = ['%s, size %s, z %s, octaves %s, lacunarity %s, gain %s, x/y rotate %s %s, transform: '
-            'the same values; gamma 1 (Natron\'s SeNoise has no gamma); Nyquist clipping off '
-            '(SeNoise keeps every octave); then a Grade on %s, '
-            'multiply %s, add %s, no clamp: %s (measured over 150 configurations), so the '
-            'standard deviation and the mean are Natron\'s; the pattern is another noise '
-            'function (SeExpr\'s noise lattice), with the same size, octaves and motion, and '
-            'the histogram tails differ (kurtosis 2.92 in the reference\'s basis noise, 2.53 in '
-            'SeExpr\'s)' % (
-                knobs['type'], knobs['size'], knobs['zoffset'], knobs['octaves'],
-                knobs['lacunarity'], knobs['gain'], knobs['xrotate'], knobs['yrotate'],
-                grade['channels'], grade['multiply'], grade['add'], how),
-            'approximate (another noise function, the same statistics)']
-    return ('G', {'_g': g}, {}, rows)
+    rows.append('no histogram measured for these type, octaves, gain, lacunarity and X/Y rotate '
+                '(noise_quantiles.py measures one): a Grade on %s, multiply %s, add %s, no clamp: '
+                '%s (measured over 150 configurations), so the standard deviation and the mean '
+                'are Natron\'s; the pattern is another noise function (SeExpr\'s noise '
+                'lattice), with the same size, octaves and motion, and the histogram tails '
+                'differ (kurtosis 2.92 in the reference\'s basis noise, 2.53 in SeExpr\'s)' % (
+                    grade['channels'], grade['multiply'], grade['add'], how))
+    return ('G', {'_g': g}, {}, rows + [
+        'approximate (another noise function, the same statistics)'])
 
 
 def conv_solid(ctx, node):
