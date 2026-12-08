@@ -720,24 +720,50 @@ def conv_ramp(ctx, node):
     return ('Ramp', knobs, {0: 'Source', 'mask': 'Mask'}, rows)
 
 
+# Natron's Radial falloff curves of t in [0, 1] (SupportExt ofxsCurves.h), as Expressions of t
+RADIAL_FALLOFFS = {
+    'quadratic': '({t} < 0.5 ? 2 * pow({t}, 2) : 1 - 2 * pow(1 - {t}, 2))',
+    'linear': '{t}',
+    'smooth0': 'pow({t}, 2) * (2 - {t})',
+    'smooth1': '{t} * (1 + {t} * (1 - {t}))',
+    'smooth': 'pow({t}, 2) * (3 - 2 * {t})',
+}
+
+
 def conv_radial(ctx, node):
+    """Radial: the reference's Radial, or an Expression of Natron's falloff.
+
+    The reference's Radial has one falloff, a smoothstep measured at the pixel centres (within
+    2e-03 of Natron's smooth falloff). Natron's version 3 draws its softness at the pixel centres
+    too; before version 3, at the pixel corner closest to the centre, with the edge antialiased
+    by the pixel corners. So the reference's Radial is used for version 3 with the smooth falloff
+    and colour 0 black; before version 3, an Expression computes Natron's falloff, whatever its
+    choice; version 3 with another falloff, or an Expression with an input, is refused.
+    """
     x, y = ctx.v(node, 'bottomLeft', 0), ctx.v(node, 'bottomLeft', 1)
     w, h = ctx.v(node, 'size', 0), ctx.v(node, 'size', 1)
     c0, c1 = color4(ctx, node, 'color0'), color4(ctx, node, 'color1')
+    version = ctx.graph.get(node, {}).get('version', 1)
+    falloff = ctx.opt(node, 'falloff') or ('smooth' if version >= 3 else 'quadratic')
+    if falloff not in RADIAL_FALLOFFS:
+        raise ValueError('Radial falloff %s: %s' % (falloff, node))
     knobs = {'area': '{%s %s %s %s}' % (fmt(x), fmt(y), fmt(x + w), fmt(y + h)),
              'softness': fmt(ctx.v(node, 'softness')),
              'plinear': fmt(bool(ctx.v(node, 'plinear'))),
              'color': '{%s}' % ' '.join(map(fmt, c1))}
-    rows = ['area = bottom-left + size %s, softness %s, falloff %s (the reference has one '
-            'falloff), plinear %s, color1 -> color' % (
-                knobs['area'], knobs['softness'], ctx.opt(node, 'falloff'), knobs['plinear'])]
-    if not any(c0):
-        return ('Radial', knobs, {0: 'Source', 'mask': 'Mask'},
-                rows + ['exact if the falloffs match'])
+    if version >= 3:
+        if falloff != 'smooth' or any(c0):
+            raise ValueError('Radial version %d, falloff %s, color0 %s: %s' % (
+                version, falloff, c0, node))
+        return ('Radial', knobs, {0: 'Source', 'mask': 'Mask'}, [
+            'area = bottom-left + size %s, softness %s, falloff smooth (the reference\'s, at the '
+            'pixel centres as in version 3), plinear %s, color1 -> color' % (
+                knobs['area'], knobs['softness'], knobs['plinear']),
+            'approximate (within 2e-03 on a full-frame softness)'])
     if 'Source' in natron_inputs(ctx, node):
-        raise ValueError('Radial with color0 and an input: %s' % node)
+        raise ValueError('Radial before version 3 with an input: %s' % node)
     # Natron's own falloff, in an Expression (pixel indices x y; centre and radius in pixels):
-    # d at the pixel corner closest to (dc) and farthest from (df) the centre, t = smoothed
+    # d at the pixel corner closest to (dc) and farthest from (df) the centre, t = the falloff of
     # (1 - dc) / softness, antialiased by (1 - dc) / (df - dc) on the edge
     cx, cy, rx, ry = x + w / 2. - 0.5, y + h / 2. - 0.5, w / 2., h / 2.
     soft = ctx.v(node, 'softness')
@@ -747,7 +773,7 @@ def conv_radial(ctx, node):
                 'pow(max(abs(y - %s) %s 0.5, 0) / %s, 2))' % (
                     fmt(cx), off, fmt(rx), fmt(cy), off, fmt(ry)))
     lin = 'clamp((1 - dc) / %s)' % fmt(soft) if soft > 0 else '1'
-    smooth = '(%s < 0.5 ? 2 * pow(%s, 2) : 1 - 2 * pow(1 - %s, 2))' % (lin, lin, lin)
+    smooth = RADIAL_FALLOFFS[falloff].format(t=lin)
     if bool(ctx.v(node, 'plinear')):
         smooth = 'pow(%s, 3)' % smooth
     v = '(dc >= 1 ? 0 : s * (df <= 1 ? 1 : (1 - dc) / (df - dc)))'
@@ -760,9 +786,10 @@ def conv_radial(ctx, node):
           {'channels': 'rgba', 'color': '0', 'format': '"%s"' % FORMAT_NAME}, [])
     g.add('color', 'Expression', knobs_e, ['black'])
     rows = ['area = bottom-left + size %s, softness %s, falloff %s, plinear %s; color0 %s and '
-            'color1 %s: an Expression computing Natron\'s falloff (smoothed, antialiased edge) on '
-            'a Constant' % (knobs['area'], knobs['softness'], ctx.opt(node, 'falloff'),
-                            knobs['plinear'], c0, c1)]
+            'color1 %s: an Expression computing Natron\'s falloff (version %d: at the pixel corner '
+            'closest to the centre, antialiased edge) on a Constant, since the reference\'s Radial '
+            'has a smoothstep falloff at the pixel centres' % (
+                knobs['area'], knobs['softness'], falloff, knobs['plinear'], c0, c1, version)]
     return ('G', {'_g': g}, {}, rows + ['exact up to float rounding'])
 
 

@@ -8627,16 +8627,46 @@ Merge2 {
  ypos 5937
 }
 set NMerge15 [stack 0]
-Radial {
+Group {
  inputs 0
- area {-200 -200 1160 740}
- softness 0.3
- plinear false
- color {1 1 1 1}
  name Radial11
  xpos 4188
  ypos 6035
 }
+Constant {
+ inputs 0
+ channels rgba
+ color 0
+ format "ProjectFormat"
+ name Radial11_black
+ xpos 0
+ ypos 0
+}
+set NRadial11_black [stack 0]
+push $NRadial11_black
+Expression {
+ expr0 "0 + 1 * (dc >= 1 ? 0 : s * (df <= 1 ? 1 : (1 - dc) / (df - dc)))"
+ expr1 "0 + 1 * (dc >= 1 ? 0 : s * (df <= 1 ? 1 : (1 - dc) / (df - dc)))"
+ expr2 "0 + 1 * (dc >= 1 ? 0 : s * (df <= 1 ? 1 : (1 - dc) / (df - dc)))"
+ expr3 "0 + 1 * (dc >= 1 ? 0 : s * (df <= 1 ? 1 : (1 - dc) / (df - dc)))"
+ temp_name0 dc
+ temp_expr0 "sqrt(pow(max(abs(x - 479.5) - 0.5, 0) / 680, 2) + pow(max(abs(y - 269.5) - 0.5, 0) / 470, 2))"
+ temp_name1 df
+ temp_expr1 "sqrt(pow(max(abs(x - 479.5) + 0.5, 0) / 680, 2) + pow(max(abs(y - 269.5) + 0.5, 0) / 470, 2))"
+ temp_name2 s
+ temp_expr2 "(clamp((1 - dc) / 0.3) < 0.5 ? 2 * pow(clamp((1 - dc) / 0.3), 2) : 1 - 2 * pow(1 - clamp((1 - dc) / 0.3), 2))"
+ name Radial11_color
+ xpos 0
+ ypos 60
+}
+set NRadial11_color [stack 0]
+push $NRadial11_color
+Output {
+ name Output1
+ xpos 0
+ ypos 120
+}
+end_group
 set NRadial11 [stack 0]
 push $NRadial11
 Crop {

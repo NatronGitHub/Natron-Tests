@@ -113,7 +113,8 @@ scripts use its functions.
 
 Measured with Natron RB-2.6 of 2026-12-07: every node on frames 1 to 9 (`MAPPING.md`), and the
 whole range, frames 1 to 99, on `Sky`, `Transform19`, `Merge46`, `Merge45`, `Merge50` and the
-final node `NoiseCImg3`. The passes, the sky and the ground match to float rounding. The final
+final node `NoiseCImg3`. The passes, the sky, the ground and the vignette (`Radial11`) match to
+float rounding. The final
 image differs by 0.0077 on average (RGB, 0.0067 to 0.0089 over the frames, at most 0.33), half
 of it from the grain of `NoiseCImg3`; before the grain (`Merge50`), by 0.0037 (0.0022 to 0.0052).
 The ship's motion is the same: the shift between consecutive frames of `Transform19` is the same
@@ -126,8 +127,6 @@ in both hosts to the pixel, apart from four pairs out of 98 that differ by one p
   average), the engine glow (`BlurCImg4`, size 16, 0.0066) and `BlurCImg21` (size 45, 0.0067).
 - The Roto feather falloff differs (`Roto3`, 0.016 on average, the smoke under the ship;
   `Roto4`, alpha 0.040).
-- `Radial11` (the vignette) has a quadratic falloff in Natron; the reference's Radial has one
-  falloff (0.0027 on average).
 - Natron makes an RGB image opaque outside its region of definition when it is read as RGBA:
   `T_Simul_Persp`'s alpha differs outside the transformed sky (0.29 on average); its colour, and
   everything after it, which uses only the colour, match.
