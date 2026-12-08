@@ -104,9 +104,11 @@ A Natron node that the converter does not know becomes a NoOp of the same name, 
 The `bake` step makes the Roto shapes through the reference's Python roto API from the Natron
 shapes (`BayMax_reference_roto.json`) and writes their curves into the `.nk`, saves the `.nknc`
 from it, then opens the `.nknc` as a user would and checks it (no Read error and a sample of
-each Read on frame 1, the root, the viewer's inputs). The comparison renders the `.nknc` when
-there is one, the `.nk` otherwise, with one Crop and one Write per node added by the loader
-script it writes (see `../../Spaceship/reference-host/README.md`). Also:
+each Read on frame 1, the root, the viewer's inputs; in as many sessions as the non-commercial
+edition's 10-node Python limit needs), and fails when a Read is missing or in error. The
+comparison renders the `.nknc` when there is one, the `.nk` otherwise, with one Crop and one
+Write per node added by the loader script it writes
+(see `../../Spaceship/reference-host/README.md`). Also:
 
 - the multi-layer OpenEXR files give the reference layers named after the Blender passes
   (`RenderLayer.DiffDir.R` is channel `red` of layer `RenderLayer_DiffDir`); the script declares

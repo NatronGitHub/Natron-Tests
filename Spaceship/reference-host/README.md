@@ -42,7 +42,7 @@ comparison. So:
   work directory at run time (`../../reference-host/make_tiles.py`), which `Sky`, a `TiledRead`
   gizmo (`../../reference-host/TiledRead.gizmo`, which the loader puts on the plug-in path), puts
   back together exactly;
-- every image written is cropped to the project format (960x540).
+- every image written is cropped to the project format (960x540), and written with that format.
 
 The OCIO config is the `blender` config that Natron uses: `$OCIO`, else the one installed with
 the Natron of `--natron-renderer`. The comparison script gives the reference host a copy without
@@ -85,7 +85,10 @@ python3 ../../reference-host/ref_ocio.py --natron-renderer /path/to/NatronRender
 non-commercial edition accepts from tiles that are exact copies of it, in a grid of at most 4x4
 tiles of at most 1920x1080. `../../reference-host/make_tiles.py` cuts the tiles and prints a
 `TiledRead` node with the knob values (the tile file pattern, the grid, the tile size, the
-image height, the frame range and the output format, which is the size of the last tile):
+image height, the frame range and the output format, which is the size of the last tile). Natron
+gives a Read the format of its file, so a node below it that works over its input format can
+differ; in these projects only BayMax's `LensDistortion` does, and the converter puts a Reformat
+to the project format before it:
 
 ```sh
 python3 ../../reference-host/make_tiles.py INPUT [--frames A-B] [--max 1920x1080] \
@@ -111,12 +114,13 @@ scripts use its functions.
 Measured with Natron RB-2.6 of 2026-12-07: every node on frames 1 to 9 (`MAPPING.md`), and the
 whole range, frames 1 to 99, on `Sky`, `Transform19`, `Merge46`, `Merge45`, `Merge50` and the
 final node `NoiseCImg3`. The passes, the sky and the ground match to float rounding. The final
-image differs by 0.0077 on average (RGB, 0.0066 to 0.0090 over the frames, at most 0.35), half
+image differs by 0.0077 on average (RGB, 0.0067 to 0.0089 over the frames, at most 0.33), half
 of it from the grain of `NoiseCImg3`; before the grain (`Merge50`), by 0.0037 (0.0022 to 0.0052).
 The ship's motion is the same: the shift between consecutive frames of `Transform19` is the same
-in both hosts to the pixel, apart from three pairs out of 98 that differ by one pixel.
+in both hosts to the pixel, apart from four pairs out of 98 that differ by one pixel.
 
-- `NoiseCImg3` adds Gaussian grain of the same standard deviation; the random values differ.
+- `NoiseCImg3` adds Gaussian grain of the same standard deviation, independent in each channel
+  (so coloured) in both hosts; the random values differ.
 - The Gaussian blurs: Natron's is an IIR approximation, the reference's a FIR filter. The large
   ones differ most: the smoke (`BlurCImg13` and `BlurCImg14`, size 60, 0.020 and 0.025 on
   average), the engine glow (`BlurCImg4`, size 16, 0.0066) and `BlurCImg21` (size 45, 0.0067).

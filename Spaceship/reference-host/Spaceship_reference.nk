@@ -588,9 +588,9 @@ ColorCorrect {
 set NColorCorrect7_op [stack 0]
 push $NColorCorrect7_op
 Expression {
- expr0 "r*max(a, 0)"
- expr1 "g*max(a, 0)"
- expr2 "b*max(a, 0)"
+ expr0 "max(r, 0)*max(a, 0)"
+ expr1 "max(g, 0)*max(a, 0)"
+ expr2 "max(b, 0)*max(a, 0)"
  expr3 "max(a, 0)"
  name ColorCorrect7_premult
  xpos 0
@@ -1083,9 +1083,9 @@ ColorCorrect {
 set NColorCorrect1_op [stack 0]
 push $NColorCorrect1_op
 Expression {
- expr0 "r*max(a, 0)"
- expr1 "g*max(a, 0)"
- expr2 "b*max(a, 0)"
+ expr0 "max(r, 0)*max(a, 0)"
+ expr1 "max(g, 0)*max(a, 0)"
+ expr2 "max(b, 0)*max(a, 0)"
  expr3 "max(a, 0)"
  name ColorCorrect1_premult
  xpos 0
@@ -8663,9 +8663,9 @@ Merge2 {
 set NMerge50 [stack 0]
 push $NMerge50
 Expression {
- expr0 "r + 0.005 * sqrt(-2 * log(max(1e-12, random(x, y, frame * 3 + 1)))) * cos(2 * pi * random(x, y, frame * 3 + 2))"
- expr1 "g + 0.005 * sqrt(-2 * log(max(1e-12, random(x, y, frame * 3 + 1)))) * cos(2 * pi * random(x, y, frame * 3 + 2))"
- expr2 "b + 0.005 * sqrt(-2 * log(max(1e-12, random(x, y, frame * 3 + 1)))) * cos(2 * pi * random(x, y, frame * 3 + 2))"
+ expr0 "r + 0.005 * sqrt(-2 * log(max(1e-12, random(x, y, frame * 8 + 1)))) * cos(2 * pi * random(x, y, frame * 8 + 2))"
+ expr1 "g + 0.005 * sqrt(-2 * log(max(1e-12, random(x, y, frame * 8 + 3)))) * cos(2 * pi * random(x, y, frame * 8 + 4))"
+ expr2 "b + 0.005 * sqrt(-2 * log(max(1e-12, random(x, y, frame * 8 + 5)))) * cos(2 * pi * random(x, y, frame * 8 + 6))"
  name NoiseCImg3
  xpos 3857
  ypos 6177
