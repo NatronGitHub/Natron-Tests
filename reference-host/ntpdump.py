@@ -1,5 +1,6 @@
 """Dump a Natron .ntp project (boost XML) to JSON: nodes, inputs, knobs."""
 import json
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -116,6 +117,25 @@ def attach_gui(nodes, gui, prefix=''):
             n['gui'] = gui[prefix + name]
         if 'children' in n:
             attach_gui(n['children'], gui, prefix + name + '.')
+
+
+def format_from_label(label):
+    """(width, height, pixel aspect ratio) from a Natron format label: "[name ]WxH[ PAR]".
+
+    Natron reads the project format from this label too (old labels have spaces around x).
+    """
+    m = re.search(r'(\d+)\s*x\s*(\d+)(?:\s+([0-9.]+))?\s*$', label)
+    if not m:
+        raise ValueError('format label %r' % label)
+    return int(m.group(1)), int(m.group(2)), float(m.group(3) or 1)
+
+
+def project_format(path):
+    """The project output format of the .ntp, as format_from_label."""
+    for it in ET.parse(path).getroot().find('Project').findall('item'):
+        if it.findtext('Name') == 'outputFormat':
+            return format_from_label(it.findtext('ChoiceLabel'))
+    raise ValueError('no output format in %s' % path)
 
 
 def main(path):

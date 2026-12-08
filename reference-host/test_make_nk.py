@@ -1,8 +1,12 @@
-"""Unit checks of make_nk.py on synthetic nodes: python3 -m unittest test_make_nk."""
+"""Unit checks of make_nk.py on synthetic nodes: python3 -I test_make_nk.py."""
 
+import os
+import sys
 import unittest
 
-import make_nk
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import make_nk  # pylint: disable=wrong-import-position
+import ntpdump  # pylint: disable=wrong-import-position
 
 PAL_PAR = 16 / 15
 
@@ -12,8 +16,12 @@ def transform_ctx(par, center, translate=(0.0, 0.0)):
     params = {'translate': [{'v': translate[0]}, {'v': translate[1]}],
               'center': [{'v': center[0]}, {'v': center[1]}],
               'scale': [{'v': 1.0}, {'v': 1.0}], 'rotate': [{'v': 0.0}],
-              'skewX': [{'v': 0.0}], 'skewY': [{'v': 0.0}]}
+              'skewX': [{'v': 0.0}], 'skewY': [{'v': 0.0}],
+              'skewOrder': [{'v': 0, 'option': 'XY'}], 'filter': [{'v': 0, 'option': 'Cubic'}],
+              'clamp': [{'v': False}], 'invert': [{'v': False}], 'motionBlur': [{'v': 0.0}],
+              'transformAmount': [{'v': 1.0}]}
     eff = {'Transform1': {'plugin': 'net.sf.openfx.TransformPlugin', 'params': params}}
+    # nothing saved: every value is Natron's default
     graph = {'Transform1': {'plugin': 'net.sf.openfx.TransformPlugin', 'knobs': {}}}
     return make_nk.Ctx(graph, eff, '/nonexistent', par=par)
 
@@ -28,13 +36,19 @@ class CanonicalXYTest(unittest.TestCase):
         self.assertEqual(ctx.vec('Transform1', 'scale', 2), '1')
 
     def test_pal_default_written(self):
-        # a parameter at its Natron default (not saved in the project) is still converted
+        # the Transform converter writes the center although the project saves no value
         ctx = transform_ctx(PAL_PAR, (320.0, 240.0))
-        self.assertEqual(ctx.v('Transform1', 'center', 0), 300.0)
+        knobs = make_nk.conv_transform(ctx, 'Transform1')[1]
+        self.assertEqual(knobs['center'], '{300 240}')
 
     def test_square_pixels_unchanged(self):
         ctx = transform_ctx(1.0, (320.0, 240.0))
         self.assertEqual(ctx.vec('Transform1', 'center', 2), '{320 240}')
+
+    def test_format_labels(self):
+        self.assertEqual(ntpdump.format_from_label(' 960x540'), (960, 540, 1.0))
+        self.assertEqual(ntpdump.format_from_label('PAL 720x576 1.07'), (720, 576, 1.07))
+        self.assertEqual(ntpdump.format_from_label(' 960 x 540 1'), (960, 540, 1.0))
 
 
 if __name__ == '__main__':

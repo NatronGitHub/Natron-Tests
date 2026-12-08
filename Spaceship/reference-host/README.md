@@ -65,7 +65,8 @@ NATRON_DUMP_JSON=/tmp/sp_natron.json NatronRenderer -w NoSuchWriter \
 rm -f ../dump.ntp ../dump.ntp.lock
 python3 ../../reference-host/make_nk.py /tmp/sp.json /tmp/sp_natron.json --non-commercial \
     --frame-range 1-99 --nk Spaceship_reference.nk --roto Spaceship_reference_roto.json \
-    --tiles Spaceship_reference_tiles.json --mapping /tmp/MAPPING.md --project-dir ..
+    --tiles Spaceship_reference_tiles.json --mapping /tmp/MAPPING.md --project-dir .. \
+    --ntp ../Spaceship_Natron_20_fixed.ntp
 python3 diff_spaceship.py --natron-renderer /path/to/NatronRenderer --work /tmp/spaceship-ref \
     --frames 1 --steps bake
 ```
@@ -124,6 +125,10 @@ same in both hosts to the pixel, apart from four pairs out of 98 that differ by 
 - The Gaussian blurs: Natron's is an IIR approximation, the reference's a FIR filter. The large
   ones differ most: the smoke (`BlurCImg13` and `BlurCImg14`, size 60, 0.020 and 0.025 on
   average), the engine glow (`BlurCImg4`, size 16, 0.0066) and `BlurCImg21` (size 45, 0.0067).
+- `BlurRGB`'s frame border: in the reference, its input `Merge24` goes one pixel past the left and
+  bottom edges of the frame with an alpha of 0.65 to 0.95 (and 80 pixels past the top, opaque). The
+  unpremult before the Blur brightens that border and the Blur spreads it into the frame: the five
+  left columns differ by 0.032 on average, the five bottom rows by 0.0095, the rest by 0.0008.
 - The Roto feather falloff differs (`Roto3`, 0.016 on average, the smoke under the ship;
   `Roto4`, alpha 0.040).
 - Natron makes an RGB image opaque outside its region of definition when it is read as RGBA:

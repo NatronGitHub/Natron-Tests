@@ -17,6 +17,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_tiles  # pylint: disable=wrong-import-position
+import ntpdump  # pylint: disable=wrong-import-position
 
 FORMAT_NAME = 'ProjectFormat'
 
@@ -42,20 +43,18 @@ UNREAD_OK = {'label', 'Label', 'userTextArea', 'hideInputs', 'enableMask_Mask', 
              'outputBChoice', 'outputGChoice', 'outputRChoice', 'outputChannelsChoice'}
 
 
-# The 2D positions and sizes (OFX double types XY and XYAbsolute) of the converted plug-ins:
+# The 2D positions and sizes (OFX double types XY and XYAbsolute) that the converters write:
 # OFX gives them in canonical coordinates, the reference host in pixels, so x is divided by the
 # pixel aspect ratio (y is the same in both).
 CANONICAL_XY = {
     'net.sf.cimg.CImgBlur': {'size'},
     'net.sf.openfx.TransformPlugin': {'translate', 'center'},
-    'net.sf.openfx.DirBlur': {'translate', 'center'},
-    'net.sf.openfx.GodRays': {'translate', 'center'},
+    'net.sf.openfx.DirBlur': {'translate', 'center'},  # for the coming DirBlur converter
+    'net.sf.openfx.GodRays': {'center'},  # GodRays has no translate
     'net.sf.openfx.CornerPinPlugin': {'%s%d' % (s, i) for s in ('to', 'from') for i in range(1, 5)},
     'net.sf.openfx.CropPlugin': {'bottomLeft', 'size'},
     'net.sf.openfx.Radial': {'bottomLeft', 'size'},
     'net.sf.openfx.Ramp': {'point0', 'point1'},
-    'net.sf.openfx.TrackerPM': {'center', 'offset', 'patternBoxBtmLeft', 'patternBoxTopRight',
-                                'searchBoxBtmLeft', 'searchBoxTopRight'},
     'net.sf.openfx.SeNoise': {'noiseSize', 'transformTranslate', 'transformCenter'},
 }
 
@@ -584,10 +583,19 @@ def conv_colorcorrect(ctx, node):
     if [ctx.v(node, 'range', d) for d in range(2)] not in ([0, 1], [None, None]):
         raise ValueError('ColorCorrect tone range %s: %s' % (
             [ctx.v(node, 'range', d) for d in range(2)], node))
-    default_tone_ranges(ctx, node)
-    rows = ['same parameters (%s); the default tone ranges, a smoothstep in both hosts (measured: '
-            'a synthetic render)' % ', '.join('%s %s' % kv for kv in knobs.items()
-                                              if kv[0] != 'channels')]
+    lookup = tone_lookup(ctx, node, clamp)
+    if lookup:
+        knobs['lookup'] = lookup
+        tones = ('the tone ranges saved as cubic or linear keys with the chord slopes, which '
+                 'Natron evaluates as straight lines, extrapolated linearly: the same keys in the '
+                 'reference\'s lookup%s' % (
+                     '; with clamp black, flat past an end where Natron clamps the weight at 0'
+                     if clamp else ''))
+    else:
+        tones = ('the default tone ranges (horizontal keys): a smoothstep, flat past the end '
+                 'keys, in both hosts (measured: a synthetic render)')
+    rows = ['same parameters (%s); %s' % (', '.join(
+        '%s %s' % kv for kv in knobs.items() if kv[0] not in ('channels', 'lookup')), tones)]
     if clamp and 'unpremult' in knobs:
         rows.append('clamp black: the reference\'s ColorCorrect has none, the premult Expression '
                     'clamps the colour at 0')
@@ -601,23 +609,51 @@ def conv_colorcorrect(ctx, node):
                                      rows + [exact]), clamp_black=clamp)
 
 
-# Natron's default tone ranges (shadow, highlight): (position, value, slope) keys
-TONE_RANGES = [[(0.0, 1.0, -1 / 0.09), (0.09, 0.0, -1 / 0.09)], [(0.5, 0.0, 2.0), (1.0, 1.0, 2.0)]]
+# Natron's default tone ranges (shadow, highlight): (position, value) of the keys
+TONE_RANGES = [[(0.0, 1.0), (0.09, 0.0)], [(0.5, 0.0), (1.0, 1.0)]]
+KEY_LINEAR, KEY_CUBIC, KEY_HORIZONTAL = 1, 4, 5  # Natron's KeyframeTypeEnum
 
 
-def default_tone_ranges(ctx, node):
-    """Refuse tone ranges other than Natron's defaults.
+def tone_lookup(ctx, node, clamp_black):
+    """The reference ColorCorrect lookup of Natron's tone ranges, or None for its default.
 
-    With the defaults, Natron's ColorCorrect renders a smoothstep between the end keys, flat past
-    them, as the reference's default lookup does (both measured on a synthetic ramp). How Natron
-    renders edited curves is not established, so they are not converted.
+    Natron's default keys (also a fresh node's) are horizontal: a smoothstep between the keys,
+    flat past them, as the reference's default lookup. Older projects save cubic keys with the
+    chord slopes, which Natron evaluates as straight lines, extrapolated linearly (a cubic key
+    with one neighbour is linear): the same keys in the lookup, which extrapolates its end slopes.
+    Natron's clamp black also clamps the curves at 0, and a flat key just past an end where a
+    curve goes below 0 stops it there. Other curves are refused.
     """
     ctx.used.setdefault(node, set()).add('toneRanges')
     saved = ctx.graph.get(node, {}).get('knobs', {}).get('toneRanges')
-    if saved and any(len(keys) != len(dflt) or any(
-            max(abs(k[0] - d[0]), abs(k[1] - d[1]), abs(k[3] - d[2]), abs(k[4] - d[2])) > 1e-6
-            for k, d in zip(keys, dflt)) for keys, dflt in zip(saved['curves'], TONE_RANGES)):
-        raise ValueError('ColorCorrect edited tone ranges: %s' % node)
+    if not saved:
+        return None
+    curves = saved['curves']
+    if (all(k[2] == KEY_HORIZONTAL and k[3] == 0 and k[4] == 0 for keys in curves for k in keys)
+            and [[tuple(k[:2]) for k in keys] for keys in curves] == TONE_RANGES):
+        return None
+    out = []
+    for name, keys in zip(('shadow', 'highlight'), curves):
+        chords = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(keys, keys[1:])]
+        if (len(keys) < 2 or any(k[2] not in (KEY_LINEAR, KEY_CUBIC) for k in keys)
+                or any(abs(c - chords[0]) > 1e-6 for c in chords)
+                or any(abs(k[3] - chords[0]) > 1e-6 or abs(k[4] - chords[0]) > 1e-6
+                       for k in keys)):
+            raise ValueError('ColorCorrect tone range not a default or a straight line: %s' % node)
+        keys = [(k[0], k[1], chords[0]) for k in keys]
+        if clamp_black:
+            if any(k[1] < 0 for k in keys):
+                raise ValueError('ColorCorrect clamp black with a negative tone range: %s' % node)
+            # an end that goes below 0 outwards must be at 0 (else it crosses 0 further out)
+            if (keys[0][2] > 0 and keys[0][1] != 0) or (keys[-1][2] < 0 and keys[-1][1] != 0):
+                raise ValueError('ColorCorrect clamp black with a tone range crossing 0: %s' % node)
+            if keys[0][2] > 0:
+                keys = [(keys[0][0] - 1e-6, 0.0, 0.0)] + keys
+            if keys[-1][2] < 0:
+                keys = keys + [(keys[-1][0] + 1e-6, 0.0, 0.0)]
+        out.append('%s {curve %s}' % (name, ' '.join(
+            'x%s %s s%s' % (fmt(x), fmt(y), fmt(sl)) for x, y, sl in keys)))
+    return '{%s}' % ' '.join(out)
 
 
 REF_SIZE_PER_NATRON = 2.0 * math.sqrt(2.0 * math.log(2.0)) / 2.4  # FWHM / Natron size
@@ -789,8 +825,7 @@ def conv_ramp(ctx, node):
     p1 = [ctx.v(node, 'point1', d) for d in range(2)]
     c0, c1 = color4(ctx, node, 'color0'), color4(ctx, node, 'color1')
     # Natron evaluates the ramp at the pixel centres (x + 0.5, y + 0.5), the reference at the
-    # pixel coordinates (x, y): the reference points are half a pixel lower and to the left (in
-    # canonical x, 0.5 times the pixel aspect ratio: both projects have square pixels)
+    # pixel coordinates (x, y): the reference points are half a pixel lower and to the left
     knobs = {'p0': '{%s %s}' % tuple(fmt(v - 0.5) for v in p0),
              'p1': '{%s %s}' % tuple(fmt(v - 0.5) for v in p1),
              'type': ctx.opt(node, 'type')}
@@ -1726,6 +1761,13 @@ def layout(text, graph):
     return ''.join(out)
 
 
+def plugins(graph):
+    """The plug-in IDs of the graph's nodes, the groups' nodes included."""
+    for v in graph.values():
+        yield v['plugin']
+        yield from plugins(v.get('children', {}))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('graph')
@@ -1738,8 +1780,8 @@ def main():
                     help='JSON list of the inputs to cut in tiles (make_tiles.py cuts them)')
     ap.add_argument('--width', type=int, default=960)
     ap.add_argument('--height', type=int, default=540)
-    ap.add_argument('--par', type=float, default=1.0,
-                    help='the pixel aspect ratio of the project format (PAL: 16/15 = 1.0667)')
+    ap.add_argument('--ntp', required=True,
+                    help='the Natron project, for its format\'s pixel aspect ratio')
     ap.add_argument('--frame-range', help='first-last (default: the range of the Read nodes)')
     ap.add_argument('--non-commercial', action='store_true',
                     help='for the free non-commercial edition: inputs larger than 1920x1080 read '
@@ -1748,7 +1790,11 @@ def main():
     nk_dir = os.path.dirname(os.path.realpath(args.nk))
     graph = json.load(open(args.graph))
     eff = json.load(open(args.effective))
-    ctx = Ctx(graph, eff, args.project_dir, args.non_commercial, par=args.par)
+    par = ntpdump.project_format(args.ntp)[2]
+    if par != 1 and any(p in ('fr.inria.built-in.Roto', 'fr.inria.built-in.RotoPaint')
+                        for p in plugins(graph)):
+        sys.exit('pixel aspect ratio %s with Roto nodes: the Roto shapes are not scaled' % par)
+    ctx = Ctx(graph, eff, args.project_dir, args.non_commercial, par=par)
     nodes = [n for n, v in graph.items() if v['plugin'] != 'fr.inria.built-in.BackDrop']
     for n in nodes:
         if n not in eff:
@@ -1780,7 +1826,7 @@ def main():
         first = min(int(ctx.v(n, 'firstFrame')) for n in reads)
         last = max(int(ctx.v(n, 'lastFrame')) for n in reads)
     root = {'format': '"%d %d 0 0 %d %d %s %s"' % (args.width, args.height, args.width,
-                                                    args.height, fmt(args.par), FORMAT_NAME),
+                                                    args.height, fmt(par), FORMAT_NAME),
             'first_frame': str(first), 'last_frame': str(last)}
     # the copy of Natron's OCIO configuration that ref_ocio.py writes next to the script
     root.update({'colorManagement': 'OCIO', 'OCIO_config': 'custom',

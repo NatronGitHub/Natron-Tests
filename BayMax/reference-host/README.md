@@ -86,7 +86,8 @@ NATRON_DUMP_JSON=/tmp/bm_natron.json NatronRenderer -l ../../reference-host/natr
 rm -f ../dump.ntp ../dump.ntp.lock
 python3 ../../reference-host/make_nk.py /tmp/bm.json /tmp/bm_natron.json --non-commercial \
     --frame-range 1-50 --nk BayMax_reference.nk --roto BayMax_reference_roto.json \
-    --tiles BayMax_reference_tiles.json --mapping /tmp/MAPPING.md --project-dir ..
+    --tiles BayMax_reference_tiles.json --mapping /tmp/MAPPING.md --project-dir .. \
+    --ntp ../Natron2_BayMaxProject_20_fixed.ntp
 python3 diff_baymax.py --natron-renderer /path/to/NatronRenderer --work /tmp/baymax-ref \
     --frames 1 --steps bake
 ```
@@ -100,9 +101,10 @@ converter writes plain Reads and connects the mask inputs, and the comparison op
 `.nk` (before the bake, it pastes it and adds the Roto shapes).
 A Natron node that the converter does not know becomes a NoOp of the same name, labelled
 `PLACEHOLDER` and listed by `make_nk.py` and in `MAPPING.md`.
-OFX gives 2D positions and sizes in canonical coordinates, the reference host in pixels: with
-`--par` (the project's pixel aspect ratio, 1 here), x is divided by it and always written
-(`python3 -m unittest test_make_nk` in `../../reference-host` checks a PAL case).
+OFX gives 2D positions and sizes in canonical coordinates, the reference host in pixels: x is
+divided by the pixel aspect ratio of the format of the `--ntp` project (1 here) and always
+written; a project with another ratio and a Roto node is refused, since the Roto shapes are not
+scaled (`python3 -I ../../reference-host/test_make_nk.py` checks a PAL case).
 
 The `bake` step makes the Roto shapes through the reference's Python roto API from the Natron
 shapes (`BayMax_reference_roto.json`) and writes their curves into the `.nk`, saves the `.nknc`
