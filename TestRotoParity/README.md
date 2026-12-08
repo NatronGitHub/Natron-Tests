@@ -1,6 +1,6 @@
 # TestRotoParity
 
-Roto and RotoPaint against the reference compositing host, scene by scene (NatronGitHub/Natron#2330).
+Roto and RotoPaint against the reference compositing host, scene by scene.
 
 - `cases.json`: 75 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the
   bottom up), the background, mask and frames. Bezier points are `x, y, left tangent x, y, right tangent x, y` in
