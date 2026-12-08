@@ -235,3 +235,5 @@ TestCMD/res2
 !known_failures/*.txt
 /cache/
 /failed/
+*/reference-host/tiles
+*/reference-host/ocio
