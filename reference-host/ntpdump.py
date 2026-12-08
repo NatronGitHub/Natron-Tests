@@ -66,7 +66,7 @@ def roto(rc):
 
 def node(n):
     out = {'plugin': n.findtext('Plugin_id'), 'label': n.findtext('Plugin_label'),
-           'knobs': {}, 'inputs': {}}
+           'version': int(n.findtext('Plugin_major_version') or 1), 'knobs': {}, 'inputs': {}}
     for k in n.findall('item'):
         name = k.findtext('Name')
         if name is None:

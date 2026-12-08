@@ -32,6 +32,16 @@ def fmt(x):
     return repr(float(x))
 
 
+# the saved parameters that don't change the image (labels, interface pages and toggles, the
+# helpers of choice parameters)
+UNREAD_OK = {'label', 'userTextArea', 'hideInputs', 'enableMask_Mask', 'interactive', 'uniform',
+             'NatronOfxParamStringSublabelName', 'ParamExistingInstance', 'customProxyScale',
+             'proxyThreshold', 'NatronParamFormatChoice', 'cloneCenter', 'premultChanged',
+             'rampInteractOpen', 'rampInteractive', 'colorCorrectPage', 'controlsPage',
+             'userNatron', 'controls', 'outputLayerChoice', 'outputAChoice', 'outputBChoice',
+             'outputGChoice', 'outputRChoice', 'outputChannelsChoice'}
+
+
 class Ctx:
     """Holds the dumps and helpers to read effective values."""
 
@@ -46,6 +56,8 @@ class Ctx:
         self.tiles = parent.tiles if parent else []
         self.layers = parent.layers if parent else {}
         self.placeholders = parent.placeholders if parent else []
+        # the parameters the converters read, per node (to list those set but not read)
+        self.used = {}
         self.input_numbers = {}
 
     def sub(self, node):
@@ -54,7 +66,20 @@ class Ctx:
                    self.project_dir, parent=self)
 
     def p(self, node, name):
+        self.used.setdefault(node, set()).add(name)
         return self.eff[node]['params'].get(name)
+
+    def unread(self, node):
+        """The parameters saved in the project with a non-zero value that no converter read."""
+        def zero(v):
+            try:
+                return float(v) == 0
+            except (TypeError, ValueError):
+                return False
+        saved = self.graph.get(node, {}).get('knobs', {})
+        return sorted(k for k, kv in saved.items()
+                      if k not in self.used.get(node, ()) and k not in UNREAD_OK
+                      and not all(zero(d.get('v')) for d in kv.get('dims', [{}])))
 
     def v(self, node, name, dim=0):
         e = self.p(node, name)
@@ -129,8 +154,16 @@ def mask_knobs(ctx, node, knobs):
 
 
 def mask_channel(ctx, node):
-    """The reference channel of Natron's mask channel choice ('...Colour.R' -> 'rgba.red')."""
-    choice = ctx.opt(node, 'maskChannel_Mask') or 'A'
+    """The reference channel of Natron's mask channel choice ('...Colour.R' -> 'rgba.red').
+
+    Natron reads the choice by its label: a node without the parameter masks with alpha, and
+    an empty label (an index without its option) is refused.
+    """
+    if ctx.p(node, 'maskChannel_Mask') is None:
+        return 'rgba.alpha'
+    choice = ctx.opt(node, 'maskChannel_Mask')
+    if not choice:
+        raise ValueError('mask channel without a label: %s' % node)
     plane, _, chan = choice.rpartition('.')
     if chan not in NK_CHANNEL or not (is_colour(plane) or plane == 'RGBA'):
         raise ValueError('mask channel %s: %s' % (choice, node))
@@ -407,7 +440,7 @@ PREMULT = '{c}*max(a, 0)'
 ALPHA_CLAMP = 'max(a, 0)'
 
 
-def premult_group(ctx, node, res):
+def premult_group(ctx, node, res, clamp_black=False):
     """Rebuilds a colour node with Natron's (un)premult on as a group.
 
     The group has an Expression dividing the colour by the alpha, the node on its channels
@@ -418,6 +451,8 @@ def premult_group(ctx, node, res):
         ctx: the conversion context.
         node: the Natron node name.
         res: the converter's (class, knobs, inputs, rows) for the node.
+        clamp_black: clamp the colour at 0 before the premult, as Natron's clamp black does
+            (for the nodes whose reference counterpart has no such clamp).
 
     Returns:
         res unchanged when the node does not unpremultiply, else the group's conversion.
@@ -431,7 +466,8 @@ def premult_group(ctx, node, res):
     g.add('unpremult', 'Expression',
           {'expr%d' % i: '"%s"' % UNPREMULT.format(c=c) for i, c in enumerate('rgb')}, ['in0'])
     g.add('op', cls, inner, ['unpremult'])
-    premult = {'expr%d' % i: '"%s"' % PREMULT.format(c=c) for i, c in enumerate('rgb')}
+    premult = {'expr%d' % i: '"%s"' % PREMULT.format(c='max(%s, 0)' % c if clamp_black else c)
+               for i, c in enumerate('rgb')}
     premult['expr3'] = '"%s"' % ALPHA_CLAMP  # Natron's premult writes max(alpha, 0)
     g.add('premult', 'Expression', premult, ['op'])
     if 'mix' in knobs:
@@ -484,10 +520,22 @@ def conv_colorcorrect(ctx, node):
         knobs['unpremult'] = 'rgba.alpha'
     mix_knob(ctx, node, knobs)
     mask_knobs(ctx, node, knobs)
-    rows = ['same parameters (%s); default tone ranges; clamp black on in Natron, none in the '
-            'reference' % ', '.join('%s %s' % kv for kv in knobs.items() if kv[0] != 'channels')]
+    if ctx.v(node, 'clampWhite'):
+        raise ValueError('ColorCorrect clamp white: %s' % node)
+    clamp = bool(ctx.v(node, 'clampBlack'))
+    rows = ['same parameters (%s); default tone ranges' % ', '.join(
+        '%s %s' % kv for kv in knobs.items() if kv[0] != 'channels')]
+    if clamp and 'unpremult' in knobs:
+        rows.append('clamp black: the reference\'s ColorCorrect has none, the premult Expression '
+                    'clamps the colour at 0')
+        exact = 'exact'
+    elif clamp:
+        rows.append('clamp black on in Natron, none in the reference')
+        exact = 'approximate (no black clamp)'
+    else:
+        exact = 'exact'
     return premult_group(ctx, node, ('ColorCorrect', knobs, {0: 'Source', 'mask': 'Mask'},
-                                     rows + ['exact']))
+                                     rows + [exact]), clamp_black=clamp)
 
 
 REF_SIZE_PER_NATRON = 2.0 * math.sqrt(2.0 * math.log(2.0)) / 2.4  # FWHM / Natron size
@@ -556,15 +604,16 @@ def conv_dilate(ctx, node):
 def conv_noise(ctx, node):
     sigma = ctx.v(node, 'sigma')
     ch = ctx.process_channels(node, 'rgba')
-    expr = ('{c} + {s} * sqrt(-2 * log(max(1e-12, random(x, y, frame * 3 + 1)))) * '
-            'cos(2 * pi * random(x, y, frame * 3 + 2))')
-    knobs = {'expr0': '"%s"' % expr.format(c='r', s=fmt(sigma)),
-             'expr1': '"%s"' % expr.format(c='g', s=fmt(sigma)),
-             'expr2': '"%s"' % expr.format(c='b', s=fmt(sigma))}
-    if 'alpha' in ch or ch == 'rgba':
-        knobs['expr3'] = '"%s"' % expr.format(c='a', s=fmt(sigma))
+    if ctx.opt(node, 'type') not in (None, 'gaussian', 'Gaussian'):
+        raise ValueError('CImgNoise type %s: %s' % (ctx.opt(node, 'type'), node))
+    # one pair of random seeds per channel: CImg draws each channel independently
+    expr = ('{c} + {s} * sqrt(-2 * log(max(1e-12, random(x, y, frame * 8 + {a})))) * '
+            'cos(2 * pi * random(x, y, frame * 8 + {b}))')
+    chans = 'rgba' if 'alpha' in ch or ch == 'rgba' else 'rgb'
+    knobs = {'expr%d' % i: '"%s"' % expr.format(c=c, s=fmt(sigma), a=2 * i + 1, b=2 * i + 2)
+             for i, c in enumerate(chans)}
     rows = ['%s noise, sigma %s, on %s -> Expression with Gaussian noise of the same sigma '
-            '(Box-Muller on random()); the random values differ' % (
+            '(Box-Muller on random(), independent in each channel); the random values differ' % (
                 ctx.opt(node, 'type'), sigma, ch), 'approximate (random)']
     return ('Expression', knobs, {0: 'Source', 'mask': 'Mask'}, rows)
 
@@ -799,6 +848,7 @@ def lut_curve(samples, keys):
 
 
 def conv_colorlookup(ctx, node):
+    ctx.used.setdefault(node, set()).add('lookupTable')
     curves = ctx.graph[node]['knobs']['lookupTable']['curves']
     names = ['master', 'red', 'green', 'blue', 'alpha']
     lut = ' '.join('%s %s' % (n, lut_curve(None, c)) for n, c in zip(names, curves))
@@ -924,8 +974,8 @@ def conv_hsvtool(ctx, node):
         if ctx.v(node, nat) != 1.0:
             raise ValueError('HSVTool %s: %s' % (nat, node))
     rows = ['hue range %s, rotation %s; saturation range %s, adjustment %s; brightness range %s, '
-            'adjustment %s; rolloffs 0; clamp black %s (the reference does not clamp: no negative '
-            'value here); output alpha "%s" is not written (an RGB plane has no alpha)' % (
+            'adjustment %s; rolloffs 0; clamp black %s (the reference does not clamp); output '
+            'alpha "%s" is not written (an RGB plane has no alpha)' % (
                 hr, ctx.v(node, 'hueRotation'), sr, ctx.v(node, 'saturationAdjustment'), br,
                 ctx.v(node, 'brightnessAdjustment'), ctx.v(node, 'clampBlack'),
                 ctx.opt(node, 'outputAlpha')), 'approximate (HSV conversion)']
@@ -1011,7 +1061,20 @@ def conv_lensdistortion(ctx, node):
             'filter %s' % (
                 asym, knobs['lensType'], ctx.opt(node, 'direction'), knobs['filter']),
             'approximate (distortion model)']
-    return ('LensDistortion', knobs, {0: 'Source'}, rows)
+    if ctx.graph.get(node, {}).get('version', 1) >= 3:
+        rows.insert(-1, 'version 3: both normalise the distortion over the input format')
+        return ('LensDistortion', knobs, {0: 'Source'}, rows)
+    # Before version 3, Natron normalises the distortion over the input's region of definition,
+    # the reference over its input format, which below a TiledRead is the last tile's: a
+    # Reformat to the project format first (the region of definition of a full-frame input)
+    g = G(1)
+    g.add('format', 'Reformat', {'format': '"%s"' % FORMAT_NAME, 'resize': 'none',
+                                 'center': 'false', 'pbb': 'true'}, ['in0'])
+    g.add('lens', 'LensDistortion', knobs, ['format'])
+    rows.insert(-1, 'version 2: Natron normalises the distortion over the region of definition '
+                'of its input, the reference over its input format: a Reformat to the project '
+                'format first (no resize, the pixels kept in place, the bounding box kept)')
+    return ('G', {'_g': g}, {0: 'Source'}, rows)
 
 
 # The reference's Noise against SeNoise (SeExpr's noise), measured over 150 configurations: its
@@ -1043,7 +1106,8 @@ def conv_senoise(ctx, node):
             ctx.v(node, 'rampColor1', d) not in (None, 1) for d in range(4)):
         refused.append('ramp')
     for name in ('XRotate', 'YRotate'):
-        if ctx.animated(node, name) or (ctx.v(node, name) or 0) % 90 == 0:
+        # within 1 degree of a lattice axis, where the amplitude ratio no longer holds
+        if ctx.animated(node, name) or abs(math.remainder(ctx.v(node, name) or 0, 90)) < 1:
             refused.append(name)
     if refused:
         raise ValueError('SeNoise %s not converted: %s' % (', '.join(refused), node))
@@ -1589,6 +1653,10 @@ def main():
     open(args.mapping, 'w').write(''.join(lines))
     for node, plugin in ctx.placeholders:
         print('PLACEHOLDER %s: no conversion of %s (a NoOp)' % (node, plugin))
+    for n in order:
+        # to read by hand: a non-zero default looks the same as a value set in the project
+        if ctx.unread(n):
+            print('UNREAD %s: %s' % (n, ', '.join(ctx.unread(n))))
 
 
 if __name__ == '__main__':
