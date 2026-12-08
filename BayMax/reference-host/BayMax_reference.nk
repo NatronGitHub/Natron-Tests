@@ -2809,6 +2809,31 @@ Group {
 end_group
 set NAdd_Dust_in_Light [stack 0]
 push $NAdd_Dust_in_Light
+Group {
+ inputs 1
+ name LensDistortion
+ xpos 1206
+ ypos 3253
+}
+Input {
+ inputs 0
+ name LensDistortion_in0
+ xpos 0
+ ypos 0
+}
+set NLensDistortion_in0 [stack 0]
+push $NLensDistortion_in0
+Reformat {
+ format "ProjectFormat"
+ resize none
+ center false
+ pbb true
+ name LensDistortion_format
+ xpos 0
+ ypos 60
+}
+set NLensDistortion_format [stack 0]
+push $NLensDistortion_format
 LensDistortion {
  lensType Anamorphic
  distortion1 0.025
@@ -2818,10 +2843,18 @@ LensDistortion {
  asymmetricDistortion {0.2 0.2}
  invertDistortion false
  filter cubic
- name LensDistortion
- xpos 1206
- ypos 3253
+ name LensDistortion_lens
+ xpos 0
+ ypos 120
 }
+set NLensDistortion_lens [stack 0]
+push $NLensDistortion_lens
+Output {
+ name Output1
+ xpos 0
+ ypos 180
+}
+end_group
 set NLensDistortion [stack 0]
 push $NLensDistortion
 Crop {

@@ -58,8 +58,9 @@ Both hold the whole comp:
 - `Attic_By_JtMiller.jpg` (5180x3452), larger than the edition accepts, read as 12 PNG tiles
   of at most 1727x863 (`tiles/`, listed in `BayMax_reference_tiles.json`: the pixels as Natron
   decodes the file), which `Read3`, a `TiledRead` gizmo, puts back together exactly; its format
-  is that of the last tile (1726x863), since the edition refuses a larger one, and
-  `LensDistortion` depends on it;
+  is that of the last tile (1726x863), since the edition refuses a larger one, and every node
+  below it has that format, where Natron has the file's; `LensDistortion` is the only node that
+  depends on it, and its group starts with a Reformat to the project format (below);
 - the Roto shapes;
 - the graph as Natron lays it out: each node where it is in the Natron project (the tile
   centres at the node centres, scaled by the ratio of the default node widths), the groups'
@@ -122,9 +123,18 @@ script it writes (see `../../Spaceship/reference-host/README.md`). Also:
 Measured with Natron RB-2.6 of 2026-12-07 over the whole range, frames 1 to 50; the per-node
 values of `MAPPING.md` are the worst over frames 1 to 9. The first nodes match to float rounding
 (the passes, `HSVTool1`, `Radial`, the background with its dust layer `Add_BKG_Dust` apart from
-the dust itself). The final image differs by 0.156 on average (RGB, 0.152 to 0.161 over the
-frames), mostly from the depth (first item); with the reference reading the depth as current
-Natron does, by 0.039 on average (0.033 to 0.044), mostly from the lens distortion.
+the dust itself).
+
+- Against the test's own expected images (`../reference1.jpg` to `../reference9.jpg`, made by
+  Natron before 2026-12-04), the reference's final image, encoded to sRGB, differs by 0.011 on
+  average (0.010 to 0.012 over frames 1 to 9), with the same brightness (0.370 to 0.376, against
+  0.373 to 0.378) and no shift: the colours, the framing and the animation are the same. Current
+  Natron differs from them by 0.30 (the depth, first item).
+- Against current Natron, the final image differs by 0.146 on average (RGB, 0.144 to 0.149 over
+  the frames), from the depth. With the reference reading the depth as current Natron does
+  (both images then nearly black: 0.085 on average), by 0.0071 (0.0054 to 0.0089), most of it
+  already before the dust in the light (`Merge_FG_BG`, 0.0054); the images of `LensDistortion`
+  and of the final node are in place to the pixel in both hosts.
 
 - A one-channel plane (the depth `Z`) used as an RGBA image is copied into the four channels in
   the reference script, as Natron did before 2026-12-04 and as the project expects. Since then
@@ -140,13 +150,16 @@ Natron does, by 0.039 on average (0.033 to 0.044), mostly from the lens distorti
   in Natron and in the reference.
 - The noise tails differ (the reference's basis noise has a skew of 0.18 and a kurtosis of 2.92,
   SeExpr's 0 and 2.53), and `Grade1` keeps only the values above 0.72, the top 1 % of Natron's
-  noise. So the reference has more dust and brighter specks: the dust layer (`Grade1` times 3)
-  covers 1.8 % of the pixels against 1.0 % (1.76 to 1.82 % and 0.90 to 1.09 % over the frames),
-  and its mean is 2.4 times Natron's (2.0 to 2.7 times); the dust in the light (what
-  `Add_Dust_in_Light` adds, frames 1 to 9) is 2.3 times Natron's. A Grade matched on the tail
-  instead (multiply 0.765, add 0.1175) brings the coverage to 1.1 times and the mean to 1.2 times
-  Natron's, but its standard deviation is 7 % lower and it depends on `Grade1`'s threshold; the
-  converter keeps the match of the mean and the standard deviation.
+  noise. So the reference has more dust and brighter specks. Measured on the dust layer itself
+  (`Grade1` times 3, before it is added to the image), over frames 1 to 50: it covers 1.8 % of
+  the pixels against 1.0 % (1.76 to 1.82 % and 0.90 to 1.09 % over the frames), its mean is 2.4
+  times Natron's (2.0 to 2.7 times), and the bright specks, where the layer is above 1, cover 7.8
+  times Natron's area (0.064 % against 0.0085 %, 4.4 to 10.9 times over the frames); the dust in
+  the light (what `Add_Dust_in_Light` adds, frames 1 to 9) is 2.3 times Natron's. A Grade
+  matched on the tail instead (multiply 0.765, add 0.1175) brings these to 1.1, 1.2 and 2.2 times
+  Natron's (1.0 to 2.9 times for the bright specks), but its standard deviation is 7 % lower and
+  it depends on `Grade1`'s threshold; the converter keeps the match of the mean and the standard
+  deviation.
 - `LightWrap`: the reference's LightWrap node with the parameters measured to match (below);
   the difference left is Natron's luma key, the image borders and the inputs, which already
   differ.
@@ -160,8 +173,12 @@ Natron does, by 0.039 on average (0.033 to 0.044), mostly from the lens distorti
 - Natron makes an RGB image opaque outside its region of definition when it is read as RGBA
   (`Blur2`'s alpha on the edge of the attic picture).
 - `GodRays1` samples differently (alpha 0.17 on average).
-- `LensDistortion` uses each host's lens model with the same coefficients; the results differ
-  (from 0.006 to 0.038 on average with the depth read alike, up to 24 on the highlights).
+- `LensDistortion` (version 2 of the Natron plug-in) normalises the distortion over the region
+  of definition of its input, the reference's over its input format, which is `Read3`'s (the
+  last tile's): the converter puts a Reformat to the project format before it, so that both use
+  the same radius and centre. Then each host's lens model with the same coefficients gives the
+  same image to 0.0003 on average (from 0.0065 to 0.0068 with the depth read alike); without
+  the Reformat, the reference's image was shifted by 3 to 10 pixels and differed by 0.038.
 - The Gaussian blurs: Natron's is an IIR approximation, the reference's a FIR filter
   (`BlurWholeImage`, the largest, differs most).
 - The cubic filter of the Transforms differs slightly (9e-05 on average at most).
