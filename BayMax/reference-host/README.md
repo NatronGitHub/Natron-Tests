@@ -188,7 +188,11 @@ the dust itself).
   the Reformat, the reference's image was shifted by 3 to 10 pixels and differed by 0.038.
 - The Gaussian blurs: Natron's is an IIR approximation, the reference's a FIR filter
   (`BlurWholeImage`, the largest, differs most).
-- The cubic filter of the Transforms differs slightly (9e-05 on average at most).
+- The cubic filter of the Transforms differs slightly (9e-05 on average at most). Both hosts use the
+  same kernel (B = 0, C = 0, with the same weights), but the reference reads it from a table of 64
+  entries per pixel along the output rows, where the project's Downscale Filtering = Exact evaluates
+  it at the exact positions. Natron's Downscale Filtering = Rows samples it as the reference does
+  and matches it to about 1e-08; the project keeps Exact.
 
 ## LightWrap parameters
 

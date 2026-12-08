@@ -776,8 +776,29 @@ def conv_transform(ctx, node):
         knobs['invert_matrix'] = 'true'
     rows = ['same parameters (translate, rotate, scale, skew, center, filter %s, black outside)' %
             knobs['filter']]
-    mb = ctx.v(node, 'motionBlur')
     exact = 'exact'
+    pure_translation = (not ctx.animated(node, 'rotate') and not ctx.v(node, 'rotate')
+                        and all(not ctx.animated(node, 'scale', d) and ctx.v(node, 'scale', d) == 1
+                                for d in range(2))
+                        and all(not ctx.animated(node, s) and not ctx.v(node, s)
+                                for s in ('skewX', 'skewY')))
+    sub_pixel = any(ctx.animated(node, 'translate', d) or ctx.v(node, 'translate', d) % 1
+                    for d in range(2))
+    downscale = ctx.opt(node, 'downscaleFiltering')
+    if (knobs['filter'] != 'impulse' and downscale not in (None, 'rows')
+            and (sub_pixel or not pure_translation)):
+        # the same kernel in both hosts (cubic: B = 0, C = 0, bit-identical weights)
+        rows.append('downscale filtering %s: Natron evaluates the filter at the exact positions; '
+                    'the reference reads the same kernel from a table of 64 entries per pixel, '
+                    'along the output rows, as Natron\'s downscale filtering "rows" does (which '
+                    'matches it to about 1e-08)' % downscale)
+        exact = 'approximate (filter sampled exactly, the reference through a 1/64-pixel table)'
+    if pure_translation and sub_pixel and ctx.v(node, 'black_outside'):
+        rows.append('a sub-pixel translation with black outside: the reference fills the 1 or 2 '
+                    'border pixels from the repeated edge (only the outermost is black), Natron '
+                    'filters the edge with black')
+        exact = 'approximate (border pixels)'
+    mb = ctx.v(node, 'motionBlur')
     if mb:
         knobs['motionblur'] = fmt(mb)
         knobs['shutter'] = fmt(ctx.v(node, 'shutter'))

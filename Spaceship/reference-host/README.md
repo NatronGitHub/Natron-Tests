@@ -134,7 +134,11 @@ same in both hosts to the pixel, apart from four pairs out of 98 that differ by 
 - Natron makes an RGB image opaque outside its region of definition when it is read as RGBA:
   `T_Simul_Persp`'s alpha differs outside the transformed sky (0.29 on average); its colour, and
   everything after it, which uses only the colour, match.
-- The cubic filter of the Transforms differs slightly (at most 9e-05 on average).
+- The cubic filter of the Transforms differs slightly (at most 9e-05 on average). Both hosts use the
+  same kernel (B = 0, C = 0, with the same weights), but the reference reads it from a table of 64
+  entries per pixel along the output rows, where the project's Downscale Filtering = Exact evaluates
+  it at the exact positions. Natron's Downscale Filtering = Rows samples it as the reference does
+  and matches it to about 1e-08; the project keeps Exact.
 
 ## Licence and attribution
 
