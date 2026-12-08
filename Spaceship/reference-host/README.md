@@ -111,14 +111,13 @@ scripts use its functions.
 
 ## Known differences
 
-Measured with Natron RB-2.6 of 2026-12-07: every node on frames 1 to 9 (`MAPPING.md`), and the
-whole range, frames 1 to 99, on `Sky`, `Transform19`, `Merge46`, `Merge45`, `Merge50` and the
-final node `NoiseCImg3`. The passes, the sky, the ground and the vignette (`Radial11`) match to
-float rounding. The final
-image differs by 0.0077 on average (RGB, 0.0067 to 0.0089 over the frames, at most 0.33), half
-of it from the grain of `NoiseCImg3`; before the grain (`Merge50`), by 0.0037 (0.0022 to 0.0052).
-The ship's motion is the same: the shift between consecutive frames of `Transform19` is the same
-in both hosts to the pixel, apart from four pairs out of 98 that differ by one pixel.
+Measured with Natron RB-2.6 of 2026-12-07: every node on frames 1 to 9 (`MAPPING.md`), and the whole
+range, frames 1 to 99, on `Sky`, `Transform19`, `Merge46`, `Merge45`, `Merge50` and the final node
+`NoiseCImg3`. The passes, the sky, the ground and the vignette (`Radial11`) match to float rounding.
+The final image differs by 0.0077 on average (RGB, 0.0067 to 0.0089 over the frames, at most 0.33),
+half of it from the grain of `NoiseCImg3`; before the grain (`Merge50`), by 0.0037 (0.0022 to
+0.0052). The ship's motion is the same: the shift between consecutive frames of `Transform19` is the
+same in both hosts to the pixel, apart from four pairs out of 98 that differ by one pixel.
 
 - `NoiseCImg3` adds Gaussian grain of the same standard deviation, independent in each channel
   (so coloured) in both hosts; the random values differ.

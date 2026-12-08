@@ -581,7 +581,6 @@ push $NColorCorrect7_unpremult
 ColorCorrect {
  channels rgb
  saturation 0.6
- lookup {shadow {curve x0 1 s-11.11111111111111 x0.09 0 s-11.11111111111111 x0.090001 0 s0} highlight {curve x0.499999 0 s0 x0.5 0 s2 x1 1 s2}}
  name ColorCorrect7_op
  xpos 0
  ypos 120
@@ -1097,7 +1096,6 @@ push $NColorCorrect1_unpremult
 ColorCorrect {
  channels rgb
  gamma 2.5
- lookup {shadow {curve x0 1 s-11.11111111111111 x0.09 0 s-11.11111111111111 x0.090001 0 s0} highlight {curve x0.499999 0 s0 x0.5 0 s2 x1 1 s2}}
  name ColorCorrect1_op
  xpos 0
  ypos 120

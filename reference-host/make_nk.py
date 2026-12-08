@@ -34,21 +34,41 @@ def fmt(x):
 
 # the saved parameters that don't change the image (labels, interface pages and toggles, the
 # helpers of choice parameters)
-UNREAD_OK = {'label', 'userTextArea', 'hideInputs', 'enableMask_Mask', 'interactive', 'uniform',
-             'NatronOfxParamStringSublabelName', 'ParamExistingInstance', 'customProxyScale',
-             'proxyThreshold', 'NatronParamFormatChoice', 'cloneCenter', 'premultChanged',
-             'rampInteractOpen', 'rampInteractive', 'colorCorrectPage', 'controlsPage',
-             'userNatron', 'controls', 'outputLayerChoice', 'outputAChoice', 'outputBChoice',
-             'outputGChoice', 'outputRChoice', 'outputChannelsChoice'}
+UNREAD_OK = {'label', 'Label', 'userTextArea', 'hideInputs', 'enableMask_Mask', 'interactive',
+             'uniform', 'NatronOfxParamStringSublabelName', 'ParamExistingInstance',
+             'customProxyScale', 'proxyThreshold', 'NatronParamFormatChoice', 'cloneCenter',
+             'premultChanged', 'rampInteractOpen', 'rampInteractive', 'colorCorrectPage',
+             'controlsPage', 'userNatron', 'controls', 'outputLayerChoice', 'outputAChoice',
+             'outputBChoice', 'outputGChoice', 'outputRChoice', 'outputChannelsChoice'}
+
+
+# The 2D positions and sizes (OFX double types XY and XYAbsolute) of the converted plug-ins:
+# OFX gives them in canonical coordinates, the reference host in pixels, so x is divided by the
+# pixel aspect ratio (y is the same in both).
+CANONICAL_XY = {
+    'net.sf.cimg.CImgBlur': {'size'},
+    'net.sf.openfx.TransformPlugin': {'translate', 'center'},
+    'net.sf.openfx.DirBlur': {'translate', 'center'},
+    'net.sf.openfx.GodRays': {'translate', 'center'},
+    'net.sf.openfx.CornerPinPlugin': {'%s%d' % (s, i) for s in ('to', 'from') for i in range(1, 5)},
+    'net.sf.openfx.CropPlugin': {'bottomLeft', 'size'},
+    'net.sf.openfx.Radial': {'bottomLeft', 'size'},
+    'net.sf.openfx.Ramp': {'point0', 'point1'},
+    'net.sf.openfx.TrackerPM': {'center', 'offset', 'patternBoxBtmLeft', 'patternBoxTopRight',
+                                'searchBoxBtmLeft', 'searchBoxTopRight'},
+    'net.sf.openfx.SeNoise': {'noiseSize', 'transformTranslate', 'transformCenter'},
+}
 
 
 class Ctx:
     """Holds the dumps and helpers to read effective values."""
 
-    def __init__(self, graph, eff, project_dir, non_commercial=False, parent=None):
+    def __init__(self, graph, eff, project_dir, non_commercial=False, parent=None, par=1.0):
         self.graph = graph
         self.eff = eff
         self.project_dir = project_dir
+        # the pixel aspect ratio of the project format
+        self.par = parent.par if parent else par
         # the free non-commercial edition: tiled large inputs, Keymix groups for the masks
         self.non_commercial = parent.non_commercial if parent else non_commercial
         # the inputs cut in tiles, the layers of the multi-layer inputs ({layer: [channels]}) and
@@ -83,6 +103,8 @@ class Ctx:
     def unread(self, node):
         """The parameters saved in the project with a non-zero value that no converter read."""
         def zero(v):
+            if v in ('', None):
+                return True
             try:
                 return float(v) == 0
             except (TypeError, ValueError):
@@ -90,13 +112,27 @@ class Ctx:
         saved = self.graph.get(node, {}).get('knobs', {})
         return sorted(k for k, kv in saved.items()
                       if k not in self.used.get(node, ()) and k not in UNREAD_OK
+                      and not k.endswith('ChannelIndex')
                       and not all(zero(d.get('v')) for d in kv.get('dims', [{}])))
+
+    def xscale(self, node, name, dim):
+        """The factor from Natron's value to the reference's: 1 / PAR for canonical x.
+
+        The converters write these parameters even at their Natron default (which the project
+        does not save), so the pixel value is always explicit.
+        """
+        plugin = self.eff[node].get('plugin') or self.graph.get(node, {}).get('plugin')
+        if dim == 0 and name in CANONICAL_XY.get(plugin, ()):
+            return 1.0 / self.par
+        return 1.0
 
     def v(self, node, name, dim=0):
         e = self.p(node, name)
         if e is None or isinstance(e, str):
             return None
-        return e[dim].get('v')
+        val = e[dim].get('v')
+        scale = self.xscale(node, name, dim)
+        return val * scale if scale != 1.0 and isinstance(val, (int, float)) else val
 
     def opt(self, node, name):
         e = self.p(node, name)
@@ -109,6 +145,7 @@ class Ctx:
     def value_script(self, node, name, dim=0, scale=1.0, offset=0.0):
         """One dimension as a .nk value: a constant or a curve with the Natron slopes."""
         e = self.p(node, name)[dim]
+        scale *= self.xscale(node, name, dim)
         if not e.get('animated'):
             return fmt(e['v'] * scale + offset)
         samp = {round(float(k), 4): val for k, val in e['samples'].items()}
@@ -547,13 +584,10 @@ def conv_colorcorrect(ctx, node):
     if [ctx.v(node, 'range', d) for d in range(2)] not in ([0, 1], [None, None]):
         raise ValueError('ColorCorrect tone range %s: %s' % (
             [ctx.v(node, 'range', d) for d in range(2)], node))
-    knobs['lookup'] = tone_lookup(ctx, node, clamp)
-    rows = ['same parameters (%s); the tone ranges as Natron\'s curves (the reference\'s default '
-            'curves are smoothstep, Natron\'s linear)%s' % (
-                ', '.join('%s %s' % kv for kv in knobs.items()
-                          if kv[0] not in ('channels', 'lookup')),
-                '; with clamp black, flat beyond the keys where Natron clamps the weight at 0'
-                if clamp else '')]
+    default_tone_ranges(ctx, node)
+    rows = ['same parameters (%s); the default tone ranges, a smoothstep in both hosts (measured: '
+            'a synthetic render)' % ', '.join('%s %s' % kv for kv in knobs.items()
+                                              if kv[0] != 'channels')]
     if clamp and 'unpremult' in knobs:
         rows.append('clamp black: the reference\'s ColorCorrect has none, the premult Expression '
                     'clamps the colour at 0')
@@ -571,38 +605,19 @@ def conv_colorcorrect(ctx, node):
 TONE_RANGES = [[(0.0, 1.0, -1 / 0.09), (0.09, 0.0, -1 / 0.09)], [(0.5, 0.0, 2.0), (1.0, 1.0, 2.0)]]
 
 
-def tone_lookup(ctx, node, clamp_black):
-    """The reference ColorCorrect lookup of Natron's tone ranges (both extrapolate linearly).
+def default_tone_ranges(ctx, node):
+    """Refuse tone ranges other than Natron's defaults.
 
-    Natron's clamp black also clamps the curves at 0: they must then be linear between their
-    keys, and a flat key just past an end where a curve goes below 0 stops it there.
+    With the defaults, Natron's ColorCorrect renders a smoothstep between the end keys, flat past
+    them, as the reference's default lookup does (both measured on a synthetic ramp). How Natron
+    renders edited curves is not established, so they are not converted.
     """
     ctx.used.setdefault(node, set()).add('toneRanges')
     saved = ctx.graph.get(node, {}).get('knobs', {}).get('toneRanges')
-    curves = TONE_RANGES
-    if saved:
-        curves = []
-        for keys in saved['curves']:
-            if any(k[3] != k[4] for k in keys):
-                raise ValueError('ColorCorrect tone range with broken slopes: %s' % node)
-            curves.append([(k[0], k[1], k[3]) for k in keys])
-    out = []
-    for name, keys in zip(('shadow', 'highlight'), curves):
-        if clamp_black:
-            lines = all(abs(a[2] - (b[1] - a[1]) / (b[0] - a[0])) < 1e-6
-                        and abs(b[2] - a[2]) < 1e-6 for a, b in zip(keys, keys[1:]))
-            if not lines or any(k[1] < 0 for k in keys):
-                raise ValueError('ColorCorrect clamp black with curved tone ranges: %s' % node)
-            # an end that goes below 0 outwards must be at 0 (else it crosses 0 further out)
-            if (keys[0][2] > 0 and keys[0][1] != 0) or (keys[-1][2] < 0 and keys[-1][1] != 0):
-                raise ValueError('ColorCorrect clamp black with a tone range crossing 0: %s' % node)
-            if keys[0][2] > 0:
-                keys = [(keys[0][0] - 1e-6, 0.0, 0.0)] + keys
-            if keys[-1][2] < 0:
-                keys = keys + [(keys[-1][0] + 1e-6, 0.0, 0.0)]
-        out.append('%s {curve %s}' % (name, ' '.join(
-            'x%s %s s%s' % (fmt(x), fmt(y), fmt(sl)) for x, y, sl in keys)))
-    return '{%s}' % ' '.join(out)
+    if saved and any(len(keys) != len(dflt) or any(
+            max(abs(k[0] - d[0]), abs(k[1] - d[1]), abs(k[3] - d[2]), abs(k[4] - d[2])) > 1e-6
+            for k, d in zip(keys, dflt)) for keys, dflt in zip(saved['curves'], TONE_RANGES)):
+        raise ValueError('ColorCorrect edited tone ranges: %s' % node)
 
 
 REF_SIZE_PER_NATRON = 2.0 * math.sqrt(2.0 * math.log(2.0)) / 2.4  # FWHM / Natron size
@@ -669,7 +684,10 @@ def conv_blur(ctx, node):
         g.add('premult', 'Expression', premult_knobs, [last])
         last = 'premult'
         rows.insert(-1, 'premult: an Expression dividing the colour by the alpha (above '
-                    'FLT_EPSILON) before the Blur, and one multiplying it by the alpha after it')
+                    'FLT_EPSILON) before the Blur, and one multiplying it by the alpha after it; '
+                    'past the frame, where the alpha of the input\'s bounding box may be below '
+                    '1, the unpremultiplied border is spread into the frame by the Blur, and the '
+                    'two hosts\' bounding boxes differ there')
     if crop:
         g.add('crop', 'Crop', {'box': '{0 0 {width} {height}}', 'crop': 'true'}, [last])
         rows.insert(-1, 'crop to format: a Crop to the format, black outside, after the Blur')
@@ -821,8 +839,8 @@ RADIAL_FALLOFFS = {
 def conv_radial(ctx, node):
     """Radial: the reference's Radial, or an Expression of Natron's falloff.
 
-    The reference's Radial has one falloff, a smoothstep measured at the pixel centres (within
-    2e-03 of Natron's smooth falloff). Natron's version 3 draws its softness at the pixel centres
+    The reference's Radial has one falloff: a smoothstep of the distance at the pixel centres
+    (measured to 2e-07). Natron's version 3 draws its softness at the pixel centres
     too; before version 3, at the pixel corner closest to the centre, with the edge antialiased
     by the pixel corners. So the reference's Radial is used for version 3 with the smooth falloff
     and colour 0 black; before version 3, an Expression computes Natron's falloff, whatever its
@@ -847,7 +865,8 @@ def conv_radial(ctx, node):
             'area = bottom-left + size %s, softness %s, falloff smooth (the reference\'s, at the '
             'pixel centres as in version 3), plinear %s, color1 -> color' % (
                 knobs['area'], knobs['softness'], knobs['plinear']),
-            'approximate (within 2e-03 on a full-frame softness)'])
+            'exact if Natron\'s version 3 is the same smoothstep (the reference\'s is, to 2e-07; '
+            'not rendered here)'])
     if 'Source' in natron_inputs(ctx, node):
         raise ValueError('Radial before version 3 with an input: %s' % node)
     # Natron's own falloff, in an Expression (pixel indices x y; centre and radius in pixels):
@@ -940,6 +959,11 @@ def conv_invert(ctx, node):
 
 
 def conv_ocio_look(ctx, node):
+    if ctx.v(node, 'singleLook') is False or (
+            ctx.v(node, 'singleLook') is None and ctx.v(node, 'lookCombination')):
+        raise ValueError('OCIOLookTransform look combination %r: %s' % (
+            ctx.v(node, 'lookCombination'), node))
+    ctx.used.setdefault(node, set()).add('lookCombination')  # ignored with a single look
     knobs = {'channels': 'rgb', 'in_colorspace': ctx.v(node, 'ocioInputSpace'),
              'out_colorspace': ctx.v(node, 'ocioOutputSpace'),
              'look': '"%s"' % ctx.opt(node, 'lookChoice')}
@@ -1714,6 +1738,8 @@ def main():
                     help='JSON list of the inputs to cut in tiles (make_tiles.py cuts them)')
     ap.add_argument('--width', type=int, default=960)
     ap.add_argument('--height', type=int, default=540)
+    ap.add_argument('--par', type=float, default=1.0,
+                    help='the pixel aspect ratio of the project format (PAL: 16/15 = 1.0667)')
     ap.add_argument('--frame-range', help='first-last (default: the range of the Read nodes)')
     ap.add_argument('--non-commercial', action='store_true',
                     help='for the free non-commercial edition: inputs larger than 1920x1080 read '
@@ -1722,7 +1748,7 @@ def main():
     nk_dir = os.path.dirname(os.path.realpath(args.nk))
     graph = json.load(open(args.graph))
     eff = json.load(open(args.effective))
-    ctx = Ctx(graph, eff, args.project_dir, args.non_commercial)
+    ctx = Ctx(graph, eff, args.project_dir, args.non_commercial, par=args.par)
     nodes = [n for n, v in graph.items() if v['plugin'] != 'fr.inria.built-in.BackDrop']
     for n in nodes:
         if n not in eff:
@@ -1753,8 +1779,8 @@ def main():
                                                             'fr.inria.openfx.ReadOIIO')]
         first = min(int(ctx.v(n, 'firstFrame')) for n in reads)
         last = max(int(ctx.v(n, 'lastFrame')) for n in reads)
-    root = {'format': '"%d %d 0 0 %d %d 1 %s"' % (args.width, args.height, args.width,
-                                                   args.height, FORMAT_NAME),
+    root = {'format': '"%d %d 0 0 %d %d %s %s"' % (args.width, args.height, args.width,
+                                                    args.height, fmt(args.par), FORMAT_NAME),
             'first_frame': str(first), 'last_frame': str(last)}
     # the copy of Natron's OCIO configuration that ref_ocio.py writes next to the script
     root.update({'colorManagement': 'OCIO', 'OCIO_config': 'custom',

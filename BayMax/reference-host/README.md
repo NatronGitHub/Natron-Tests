@@ -100,6 +100,9 @@ converter writes plain Reads and connects the mask inputs, and the comparison op
 `.nk` (before the bake, it pastes it and adds the Roto shapes).
 A Natron node that the converter does not know becomes a NoOp of the same name, labelled
 `PLACEHOLDER` and listed by `make_nk.py` and in `MAPPING.md`.
+OFX gives 2D positions and sizes in canonical coordinates, the reference host in pixels: with
+`--par` (the project's pixel aspect ratio, 1 here), x is divided by it and always written
+(`python3 -m unittest test_make_nk` in `../../reference-host` checks a PAL case).
 
 The `bake` step makes the Roto shapes through the reference's Python roto API from the Natron
 shapes (`BayMax_reference_roto.json`) and writes their curves into the `.nk`, saves the `.nknc`
