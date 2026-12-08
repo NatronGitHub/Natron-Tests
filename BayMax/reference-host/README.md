@@ -82,7 +82,7 @@ python3 ../../reference-host/ntpdump.py ../Natron2_BayMaxProject_20_fixed.ntp > 
 cp ../Natron2_BayMaxProject_20_fixed.ntp ../dump.ntp
 NATRON_DUMP_JSON=/tmp/bm_natron.json NatronRenderer -l ../../reference-host/natron_dump.py \
     ../dump.ntp </dev/null
-rm ../dump.ntp
+rm -f ../dump.ntp ../dump.ntp.lock
 python3 ../../reference-host/make_nk.py /tmp/bm.json /tmp/bm_natron.json --non-commercial \
     --frame-range 1-50 --nk BayMax_reference.nk --roto BayMax_reference_roto.json \
     --tiles BayMax_reference_tiles.json --mapping /tmp/MAPPING.md --project-dir ..
