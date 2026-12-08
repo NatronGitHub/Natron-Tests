@@ -267,6 +267,17 @@ def load_nk(path):
             add_roto(name, items)
 
 
+REACHED = set()  # the nodes Python has obtained in this session (the free edition allows 10)
+
+
+def to_node(name):
+    """nuke.toNode, counting the nodes reached."""
+    n = nuke.toNode(name)
+    if n is not None:
+        REACHED.add(name)
+    return n
+
+
 def use_run_inputs():
     """Points the root and the TiledRead nodes at the OCIO copy and the tiles of the work directory.
 
@@ -275,7 +286,7 @@ def use_run_inputs():
     saved = {'': nuke.root()['customOCIOConfigPath'].toScript()}
     nuke.root()['customOCIOConfigPath'].setValue(OCIO_CONFIG)
     for name in TILED:
-        knob = nuke.toNode(name)['file']
+        knob = to_node(name)['file']
         saved[name] = knob.toScript()  # the text, not its Tcl value
         knob.setValue(TILES_DIR + '/' + knob.value().rsplit('/', 1)[-1])
     return saved
@@ -284,12 +295,13 @@ def use_run_inputs():
 def restore_inputs(saved):
     """Gives the root and the TiledRead nodes back their own paths (next to the script)."""
     for name, text in saved.items():
-        (nuke.toNode(name)['file'] if name else nuke.root()['customOCIOConfigPath']).fromScript(
+        (to_node(name)['file'] if name else nuke.root()['customOCIOConfigPath']).fromScript(
             text)
 
 
 def add_probes():
-    """Adds one Crop to the project format and one float EXR Write per probed node.
+    """Adds one Crop to the project format (its box and format) and one float EXR Write per
+    probed node.
 
     In the non-commercial edition, Python reaches 10 nodes per session: the probes are pasted.
     """
@@ -302,16 +314,18 @@ def add_probes():
     for name in PROBES:
         x, y = POSITIONS.get(name, (0, 0))
         crop = nuke.nodes.Crop(inputs=[nuke.toNode(name)], box='0 0 %d %d' % (WIDTH, HEIGHT),
-                               crop=False, name='probecrop_' + name, xpos=x + 100, ypos=y)
+                               crop=False, reformat=True, name='probecrop_' + name,
+                               xpos=x + 100, ypos=y)
         nuke.nodes.Write(inputs=[crop], file='%s/ref_%s.####.exr' % (OUTDIR, name),
                          file_type='exr', datatype='32 bit float', raw=True, channels='rgba',
                          name='probe_' + name, xpos=x + 100, ypos=y + 30)
 
 
 def probe_text(name):
-    # the probe Crop and Write go to the right of their node
+    # the probe Crop and Write go to the right of their node; the Crop gives the image the
+    # project format, which the node's format may not be (below a TiledRead, the last tile's)
     x, y = POSITIONS.get(name, (0, 0))
-    return ('push %s\nCrop {\n box {0 0 %d %d}\n crop false\n name probecrop_%s\n'
+    return ('push %s\nCrop {\n box {0 0 %d %d}\n crop false\n reformat true\n name probecrop_%s\n'
             ' xpos %d\n ypos %d\n}\n'
             'Write {\n file "%s/ref_%s.####.exr"\n file_type exr\n datatype "32 bit float"\n'
             ' raw true\n channels rgba\n name probe_%s\n xpos %d\n ypos %d\n}\n') % (
@@ -321,24 +335,30 @@ def probe_text(name):
 def check():
     """The checks of a loaded script: the viewer, the Reads, a few values on the first frame.
 
-    The non-commercial edition gives Python 10 nodes: the viewer and its inputs are checked
-    first, then the Reads until the limit, and the others are reported as not checked.
+    The non-commercial edition gives Python 10 nodes per session: the viewer and its inputs are
+    checked first, then the Reads until the limit. A node that can't be obtained is missing
+    while fewer than 10 nodes have been reached, and not checked past the limit (the
+    comparison then checks it in another session).
     """
     out = {'root': [nuke.root().name(), nuke.root()['format'].value().width(),
                     nuke.root()['format'].value().height(), nuke.root().firstFrame(),
                     nuke.root().lastFrame(), nuke.root()['customOCIOConfigPath'].evaluate()]}
-    unchecked = 'not checked (the 10-node Python limit)'
+    def absent():
+        limited = NON_COMMERCIAL and len(REACHED) >= 10
+        return 'not checked (the 10-node Python limit)' if limited else 'missing'
     for name in VIEWERS:
-        v = nuke.toNode(name)
+        v = to_node(name)
         if v is None:
-            out[name] = unchecked if NON_COMMERCIAL else 'missing'
+            out[name] = absent()
             continue
-        out[name] = [[i, v.input(i).name() if v.input(i) else None] for i in range(v.inputs())] + [
+        ins = [v.input(i) for i in range(v.inputs())]
+        REACHED.update(n.name() for n in ins if n is not None)
+        out[name] = [[i, n.name() if n else None] for i, n in enumerate(ins)] + [
             int(v['input_number'].value())]
     for name in CHECK_NODES:
-        n = nuke.toNode(name)
+        n = to_node(name)
         if n is None:
-            out[name] = unchecked if NON_COMMERCIAL else 'missing'
+            out[name] = absent()
             continue
         ent = {'error': n.hasError()}
         nuke.frame(FIRST_CHECK)
@@ -351,10 +371,13 @@ def check():
                 ent['rgba'] = repr(e)
                 # after scriptOpen in terminal mode, sampling a Read group can fail until its
                 # Read is reloaded (rendering it works)
-                for r in [n] if n.Class() == 'Read' else nuke.allNodes('Read', group=n):
+                reads = [n] if n.Class() == 'Read' else nuke.allNodes('Read', group=n)
+                REACHED.update(r.fullName() for r in reads)
+                for r in reads:
                     r['reload'].execute()
                 ent['reloaded'] = True
         out[name] = ent
+    out['reached'] = len(REACHED)
     print('CHECK ' + json.dumps(out))
 
 
@@ -537,8 +560,12 @@ def baked_rotos(nk_text):
             if re.search(r'^\s*curves \{', nk_text[a:b], re.M)]
 
 
-def run_loader(args, mode, nodes, frames, log):
-    """Writes the reference-side script for one mode and runs it."""
+def run_loader(args, mode, nodes, frames, log, check_nodes=None):
+    """Writes the reference-side script for one mode and runs it.
+
+    check_nodes: the Reads to check after loading (default all, and the viewers); a list checks
+    only those.
+    """
     outdir = os.path.join(args.work, 'out')
     os.makedirs(outdir, exist_ok=True)
     text = open(args.nk).read()
@@ -550,8 +577,10 @@ def run_loader(args, mode, nodes, frames, log):
            'OCIO_CONFIG': ref_ocio_config(args), 'WIDTH': args.width, 'HEIGHT': args.height,
            'FIRST': frames[0], 'LAST': frames[-1], 'FRAMES': frames, 'PROBES': nodes,
            'OUTDIR': outdir, 'POSITIONS': node_positions(text), 'BAKED': baked_rotos(text),
-           'MODE': mode, 'CHECK_NODES': read_nodes(text),
-           'VIEWERS': [n for n, c in node_classes(text).items() if c == 'Viewer'],
+           'MODE': mode,
+           'CHECK_NODES': read_nodes(text) if check_nodes is None else check_nodes,
+           'VIEWERS': ([n for n, c in node_classes(text).items() if c == 'Viewer']
+                       if check_nodes is None else []),
            'FIRST_CHECK': frames[0], 'NON_COMMERCIAL': args.non_commercial}
     loader = os.path.join(args.work, 'ref_%s.py' % mode)
     with open(loader, 'w') as f:
@@ -623,8 +652,24 @@ def bake(args, frames):
         saved = checks(os.path.join(args.work, 'save.log'))
         print('loaded .nk: %s' % json.dumps(saved))
     run_loader(args, 'open', [], frames, 'open.log')
-    opened = checks(os.path.join(args.work, 'open.log'))
+    opened = checks(os.path.join(args.work, 'open.log')) or {}
+    # past the 10-node limit, the Reads left unchecked are checked in further sessions
+    for session in range(2, 20):
+        left = [n for n, v in opened.items() if isinstance(v, str) and v.startswith('not checked')]
+        if not left:
+            break
+        log = 'open%d.log' % session
+        run_loader(args, 'open', [], frames, log, check_nodes=left)
+        more = checks(os.path.join(args.work, log)) or {}
+        if all(more.get(n) == opened[n] for n in left):
+            break  # no progress
+        opened.update({n: more[n] for n in left if n in more})
     print('opened %s: %s' % ('.nknc' if args.non_commercial else '.nk', json.dumps(opened)))
+    bad = [n for n, v in opened.items()
+           if v == 'missing' or isinstance(v, str) and v.startswith('not checked')
+           or isinstance(v, dict) and (v.get('error') or isinstance(v.get('rgba'), str))]
+    if bad:
+        sys.exit('the opened script fails its checks: %s' % ', '.join(bad))
     return saved, opened
 
 
@@ -674,8 +719,6 @@ def compare(args, nodes, frames):
                 continue
             (na, alpha_a), (rb, alpha_b) = a, b
             d = np.abs(na - rb)
-            # the reference image is 1920x1080 at most: flip because EXR rows go top-down in
-            # both files, so no flip is needed
             row = {'frame': fr, 'mean': [float(d[..., c].mean()) for c in range(4)],
                    'max': [float(d[..., c].max()) for c in range(4)],
                    'alpha': [alpha_a, alpha_b],
@@ -684,8 +727,9 @@ def compare(args, nodes, frames):
         results[name] = rows
     with open(os.path.join(args.work, 'compare.json'), 'w') as f:
         json.dump(results, f, indent=1)
-    # summary: per node, worst mean and max over the frames (RGB and A)
-    lines = []
+    # summary: per node, the worst mean and the worst max over the frames and the channels (RGB,
+    # then A); the READMEs give the RGB means averaged over the channels
+    lines = ['# worst over the frames and the channels: rgb mean, rgb max | a mean, a max']
     for name in nodes:
         rows = [r for r in results[name] if 'mean' in r]
         if not rows:
