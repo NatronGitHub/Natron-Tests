@@ -319,14 +319,26 @@ def probe_text(name):
 
 
 def check():
-    """The checks of a loaded script: the Reads, the viewer, a few values on the first frame."""
+    """The checks of a loaded script: the viewer, the Reads, a few values on the first frame.
+
+    The non-commercial edition gives Python 10 nodes: the viewer and its inputs are checked
+    first, then the Reads until the limit, and the others are reported as not checked.
+    """
     out = {'root': [nuke.root().name(), nuke.root()['format'].value().width(),
                     nuke.root()['format'].value().height(), nuke.root().firstFrame(),
                     nuke.root().lastFrame(), nuke.root()['customOCIOConfigPath'].evaluate()]}
+    unchecked = 'not checked (the 10-node Python limit)'
+    for name in VIEWERS:
+        v = nuke.toNode(name)
+        if v is None:
+            out[name] = unchecked if NON_COMMERCIAL else 'missing'
+            continue
+        out[name] = [[i, v.input(i).name() if v.input(i) else None] for i in range(v.inputs())] + [
+            int(v['input_number'].value())]
     for name in CHECK_NODES:
         n = nuke.toNode(name)
         if n is None:
-            out[name] = 'missing'
+            out[name] = unchecked if NON_COMMERCIAL else 'missing'
             continue
         ent = {'error': n.hasError()}
         nuke.frame(FIRST_CHECK)
@@ -343,10 +355,6 @@ def check():
                     r['reload'].execute()
                 ent['reloaded'] = True
         out[name] = ent
-    for name in VIEWERS:
-        v = nuke.toNode(name)
-        out[name] = [[i, v.input(i).name() if v.input(i) else None] for i in range(v.inputs())] + [
-            int(v['input_number'].value())]
     print('CHECK ' + json.dumps(out))
 
 
