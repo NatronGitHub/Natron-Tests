@@ -581,6 +581,7 @@ push $NColorCorrect7_unpremult
 ColorCorrect {
  channels rgb
  saturation 0.6
+ lookup {shadow {curve x0 1 s-11.11111111111111 x0.09 0 s-11.11111111111111 x0.090001 0 s0} highlight {curve x0.499999 0 s0 x0.5 0 s2 x1 1 s2}}
  name ColorCorrect7_op
  xpos 0
  ypos 120
@@ -833,6 +834,16 @@ Input {
 }
 set NBlurRGB_in0 [stack 0]
 push $NBlurRGB_in0
+Expression {
+ expr0 "a > 1.1920929e-07 ? r/a : r"
+ expr1 "a > 1.1920929e-07 ? g/a : g"
+ expr2 "a > 1.1920929e-07 ? b/a : b"
+ name BlurRGB_unpremult
+ xpos 0
+ ypos 60
+}
+set NBlurRGB_unpremult [stack 0]
+push $NBlurRGB_unpremult
 Blur {
  channels rgb
  size 29.435250562886868
@@ -841,23 +852,33 @@ Blur {
  crop false
  name BlurRGB_blur
  xpos 0
- ypos 60
+ ypos 120
 }
 set NBlurRGB_blur [stack 0]
 push $NBlurRGB_blur
+Expression {
+ expr0 "r*max(a, 0)"
+ expr1 "g*max(a, 0)"
+ expr2 "b*max(a, 0)"
+ name BlurRGB_premult
+ xpos 0
+ ypos 180
+}
+set NBlurRGB_premult [stack 0]
+push $NBlurRGB_premult
 Crop {
  box {0 0 {width} {height}}
  crop true
  name BlurRGB_crop
  xpos 0
- ypos 120
+ ypos 240
 }
 set NBlurRGB_crop [stack 0]
 push $NBlurRGB_crop
 Output {
  name Output1
  xpos 0
- ypos 180
+ ypos 300
 }
 end_group
 set NBlurRGB [stack 0]
@@ -1076,6 +1097,7 @@ push $NColorCorrect1_unpremult
 ColorCorrect {
  channels rgb
  gamma 2.5
+ lookup {shadow {curve x0 1 s-11.11111111111111 x0.09 0 s-11.11111111111111 x0.090001 0 s0} highlight {curve x0.499999 0 s0 x0.5 0 s2 x1 1 s2}}
  name ColorCorrect1_op
  xpos 0
  ypos 120
@@ -1342,6 +1364,16 @@ Input {
 }
 set NBlurCImg12_in0 [stack 0]
 push $NBlurCImg12_in0
+Expression {
+ expr0 "a > 1.1920929e-07 ? r/a : r"
+ expr1 "a > 1.1920929e-07 ? g/a : g"
+ expr2 "a > 1.1920929e-07 ? b/a : b"
+ name BlurCImg12_unpremult
+ xpos 0
+ ypos 60
+}
+set NBlurCImg12_unpremult [stack 0]
+push $NBlurCImg12_unpremult
 Blur {
  channels rgb
  size {13.736450262680538 0}
@@ -1350,23 +1382,33 @@ Blur {
  crop false
  name BlurCImg12_blur
  xpos 0
- ypos 60
+ ypos 120
 }
 set NBlurCImg12_blur [stack 0]
 push $NBlurCImg12_blur
+Expression {
+ expr0 "r*max(a, 0)"
+ expr1 "g*max(a, 0)"
+ expr2 "b*max(a, 0)"
+ name BlurCImg12_premult
+ xpos 0
+ ypos 180
+}
+set NBlurCImg12_premult [stack 0]
+push $NBlurCImg12_premult
 Crop {
  box {0 0 {width} {height}}
  crop true
  name BlurCImg12_crop
  xpos 0
- ypos 120
+ ypos 240
 }
 set NBlurCImg12_crop [stack 0]
 push $NBlurCImg12_crop
 Output {
  name Output1
  xpos 0
- ypos 180
+ ypos 300
 }
 end_group
 set NBlurCImg12 [stack 0]

@@ -501,7 +501,7 @@ Read {
  origlast 50
  before hold
  after hold
- on_error "nearest frame"
+ on_error error
  name Read1_read
  xpos 0
  ypos 0

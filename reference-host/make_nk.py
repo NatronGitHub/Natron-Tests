@@ -56,14 +56,25 @@ class Ctx:
         self.tiles = parent.tiles if parent else []
         self.layers = parent.layers if parent else {}
         self.placeholders = parent.placeholders if parent else []
-        # the parameters the converters read, per node (to list those set but not read)
+        # the parameters the converters read, per node (to list those set but not read), and the
+        # contexts of the groups' nodes
         self.used = {}
+        self.groups = {}
         self.input_numbers = {}
 
     def sub(self, node):
         """The context of the nodes inside the Group node."""
-        return Ctx(self.graph.get(node, {}).get('children', {}), self.eff[node].get('children', {}),
-                   self.project_dir, parent=self)
+        sub = Ctx(self.graph.get(node, {}).get('children', {}), self.eff[node].get('children', {}),
+                  self.project_dir, parent=self)
+        self.groups[node] = sub
+        return sub
+
+    def unread_all(self, prefix=''):
+        """(node, unread parameters) for the nodes, the groups' nodes included."""
+        out = [(prefix + n, self.unread(n)) for n in self.eff if self.unread(n)]
+        for node, sub in self.groups.items():
+            out += sub.unread_all(prefix + node + '.')
+        return out
 
     def p(self, node, name):
         self.used.setdefault(node, set()).add(name)
@@ -272,11 +283,20 @@ def conv_read(ctx, node):
     cs_in = ctx.v(node, 'ocioInputSpace')
     prem = ctx.opt(node, 'filePremult')
     comps = ctx.opt(node, 'outputComponents')
+    # Natron's choices outside the frame range and on a missing frame, and the reference's
+    outside = {'hold': 'hold', 'loop': 'loop', 'bounce': 'bounce', 'black': 'black'}
+    missing = {'nearest': '"nearest frame"', 'error': 'error', 'black': 'black'}
+    before, after = ctx.opt(node, 'before') or 'hold', ctx.opt(node, 'after') or 'hold'
+    on_missing = ctx.opt(node, 'onMissingFrame') or 'error'
+    if before not in outside or after not in outside or on_missing not in missing:
+        raise ValueError('Read before %s, after %s, on missing frame %s: %s' % (
+            before, after, on_missing, node))
     read = {'file': '"%s"' % fn, 'colorspace': cs_in, 'first': fmt(first), 'last': fmt(last),
-            'origfirst': fmt(first), 'origlast': fmt(last), 'before': 'hold', 'after': 'hold',
-            'on_error': '"nearest frame"'}
+            'origfirst': fmt(first), 'origlast': fmt(last), 'before': outside[before],
+            'after': outside[after], 'on_error': missing[on_missing]}
     rows = ['file, frame range %s-%s (frame t reads file t: starting time %s = first frame), '
-            'hold before/after, missing frame: nearest' % (first, last, start),
+            'before %s, after %s, missing frame %s' % (
+                first, last, start, before, after, on_missing),
             'colourspace %s to %s (the same OCIO config, set at the root)' % (
                 cs_in, ctx.v(node, 'ocioOutputSpace'))]
     if start != first:
@@ -478,7 +498,8 @@ def premult_group(ctx, node, res, clamp_black=False):
                         '(above FLT_EPSILON), the node on %s without unpremult, an Expression '
                         'multiplying the colour by the new alpha and clamping the alpha at 0, as '
                         'Natron\'s premult does (the reference\'s own unpremult '
-                        'skips alphas above 1 and never processes the alpha)' % knobs['channels']]
+                        'skips alphas above 1 and never processes the alpha)' % knobs.get(
+                            'channels', 'rgb')]
     rows += last
     return ('G', dict({'_g': g}, **mask), inmap, rows)
 
@@ -523,8 +544,16 @@ def conv_colorcorrect(ctx, node):
     if ctx.v(node, 'clampWhite'):
         raise ValueError('ColorCorrect clamp white: %s' % node)
     clamp = bool(ctx.v(node, 'clampBlack'))
-    rows = ['same parameters (%s); default tone ranges' % ', '.join(
-        '%s %s' % kv for kv in knobs.items() if kv[0] != 'channels')]
+    if [ctx.v(node, 'range', d) for d in range(2)] not in ([0, 1], [None, None]):
+        raise ValueError('ColorCorrect tone range %s: %s' % (
+            [ctx.v(node, 'range', d) for d in range(2)], node))
+    knobs['lookup'] = tone_lookup(ctx, node, clamp)
+    rows = ['same parameters (%s); the tone ranges as Natron\'s curves (the reference\'s default '
+            'curves are smoothstep, Natron\'s linear)%s' % (
+                ', '.join('%s %s' % kv for kv in knobs.items()
+                          if kv[0] not in ('channels', 'lookup')),
+                '; with clamp black, flat beyond the keys where Natron clamps the weight at 0'
+                if clamp else '')]
     if clamp and 'unpremult' in knobs:
         rows.append('clamp black: the reference\'s ColorCorrect has none, the premult Expression '
                     'clamps the colour at 0')
@@ -536,6 +565,44 @@ def conv_colorcorrect(ctx, node):
         exact = 'exact'
     return premult_group(ctx, node, ('ColorCorrect', knobs, {0: 'Source', 'mask': 'Mask'},
                                      rows + [exact]), clamp_black=clamp)
+
+
+# Natron's default tone ranges (shadow, highlight): (position, value, slope) keys
+TONE_RANGES = [[(0.0, 1.0, -1 / 0.09), (0.09, 0.0, -1 / 0.09)], [(0.5, 0.0, 2.0), (1.0, 1.0, 2.0)]]
+
+
+def tone_lookup(ctx, node, clamp_black):
+    """The reference ColorCorrect lookup of Natron's tone ranges (both extrapolate linearly).
+
+    Natron's clamp black also clamps the curves at 0: they must then be linear between their
+    keys, and a flat key just past an end where a curve goes below 0 stops it there.
+    """
+    ctx.used.setdefault(node, set()).add('toneRanges')
+    saved = ctx.graph.get(node, {}).get('knobs', {}).get('toneRanges')
+    curves = TONE_RANGES
+    if saved:
+        curves = []
+        for keys in saved['curves']:
+            if any(k[3] != k[4] for k in keys):
+                raise ValueError('ColorCorrect tone range with broken slopes: %s' % node)
+            curves.append([(k[0], k[1], k[3]) for k in keys])
+    out = []
+    for name, keys in zip(('shadow', 'highlight'), curves):
+        if clamp_black:
+            lines = all(abs(a[2] - (b[1] - a[1]) / (b[0] - a[0])) < 1e-6
+                        and abs(b[2] - a[2]) < 1e-6 for a, b in zip(keys, keys[1:]))
+            if not lines or any(k[1] < 0 for k in keys):
+                raise ValueError('ColorCorrect clamp black with curved tone ranges: %s' % node)
+            # an end that goes below 0 outwards must be at 0 (else it crosses 0 further out)
+            if (keys[0][2] > 0 and keys[0][1] != 0) or (keys[-1][2] < 0 and keys[-1][1] != 0):
+                raise ValueError('ColorCorrect clamp black with a tone range crossing 0: %s' % node)
+            if keys[0][2] > 0:
+                keys = [(keys[0][0] - 1e-6, 0.0, 0.0)] + keys
+            if keys[-1][2] < 0:
+                keys = keys + [(keys[-1][0] + 1e-6, 0.0, 0.0)]
+        out.append('%s {curve %s}' % (name, ' '.join(
+            'x%s %s s%s' % (fmt(x), fmt(y), fmt(sl)) for x, y, sl in keys)))
+    return '{%s}' % ' '.join(out)
 
 
 REF_SIZE_PER_NATRON = 2.0 * math.sqrt(2.0 * math.log(2.0)) / 2.4  # FWHM / Natron size
@@ -568,12 +635,23 @@ def conv_blur(ctx, node):
             fmt(sx), fmt(sy), boundary)
     rows = ['; '.join(rows), 'approximate']
     crop = bool(ctx.v(node, 'cropToFormat'))
-    if boundary != 'black' and not crop:
+    # CImg's premult: the colour divided by the alpha before the blur, multiplied by the (new)
+    # alpha after it, as the colour nodes do
+    premult = bool(ctx.v(node, 'premult')) and knobs['channels'] != 'alpha'
+    if premult and (ctx.opt(node, 'premultChannel') not in (None, 'a', 'A')
+                    or ctx.v(node, 'mix') not in (None, 1)):
+        raise ValueError('CImg Blur premult on %s, mix %s: %s' % (
+            ctx.opt(node, 'premultChannel'), ctx.v(node, 'mix'), node))
+    if boundary != 'black' and not crop and not premult:
         return ('Blur', knobs, {0: 'Source', 'mask': 'Mask'}, rows)
     # the reference repeats the edge pixels of the input's bounding box: a BlackOutside first;
     # Natron's crop to format clips the output to the format (black outside): a Crop after
     g = G(1)
     last = 'in0'
+    if premult:
+        g.add('unpremult', 'Expression',
+              {'expr%d' % i: '"%s"' % UNPREMULT.format(c=c) for i, c in enumerate('rgb')}, [last])
+        last = 'unpremult'
     if boundary == 'black':
         g.add('black', 'BlackOutside', {}, [last])
         last = 'black'
@@ -582,8 +660,18 @@ def conv_blur(ctx, node):
     g.add('blur', 'Blur',
           {k: v for k, v in knobs.items() if k not in ('maskChannelInput', 'invert_mask')},
           [last])
+    last = 'blur'
+    if premult:
+        premult_knobs = {'expr%d' % i: '"%s"' % PREMULT.format(c=c) for i, c in enumerate('rgb')}
+        ch = knobs['channels']
+        if ch == 'rgba' or ('rgba.alpha' in ch and '-rgba.alpha' not in ch):
+            premult_knobs['expr3'] = '"%s"' % ALPHA_CLAMP  # the alpha it blurs, clamped at 0
+        g.add('premult', 'Expression', premult_knobs, [last])
+        last = 'premult'
+        rows.insert(-1, 'premult: an Expression dividing the colour by the alpha (above '
+                    'FLT_EPSILON) before the Blur, and one multiplying it by the alpha after it')
     if crop:
-        g.add('crop', 'Crop', {'box': '{0 0 {width} {height}}', 'crop': 'true'}, ['blur'])
+        g.add('crop', 'Crop', {'box': '{0 0 {width} {height}}', 'crop': 'true'}, [last])
         rows.insert(-1, 'crop to format: a Crop to the format, black outside, after the Blur')
     mask = {k: v for k, v in knobs.items() if k in ('maskChannelInput', 'invert_mask')}
     return ('G', dict({'_g': g}, **mask), {0: 'Source', 'mask': 'Mask'}, rows)
@@ -1000,13 +1088,28 @@ def conv_hsvtool(ctx, node):
     for nat in ('hueRotationGain', 'saturationAdjustmentGain', 'brightnessAdjustmentGain'):
         if ctx.v(node, nat) != 1.0:
             raise ValueError('HSVTool %s: %s' % (nat, node))
+    clamp = bool(ctx.v(node, 'clampBlack'))
+    premult = bool(ctx.v(node, 'premult'))
+    if premult and ctx.opt(node, 'premultChannel') not in (None, 'a', 'A'):
+        raise ValueError('HSVTool premult on %s: %s' % (ctx.opt(node, 'premultChannel'), node))
+    src = ctx.opt(node, 'Source_channels') if ctx.p(node, 'Source_channels') else None
+    if premult and not is_colour(src):
+        # a layer: (un)premult by its own alpha; an RGB layer is opaque, so it changes nothing
+        if len(ctx.layers.get(nk_layer(src), ())) == 4:
+            raise ValueError('HSVTool premult on an RGBA layer: %s' % node)
+        premult = False
     rows = ['hue range %s, rotation %s; saturation range %s, adjustment %s; brightness range %s, '
-            'adjustment %s; rolloffs 0; clamp black %s (the reference does not clamp); output '
-            'alpha "%s" is not written (an RGB plane has no alpha)' % (
+            'adjustment %s; rolloffs 0; clamp black %s (%s); output alpha "%s" is not written '
+            '(an RGB plane has no alpha)' % (
                 hr, ctx.v(node, 'hueRotation'), sr, ctx.v(node, 'saturationAdjustment'), br,
-                ctx.v(node, 'brightnessAdjustment'), ctx.v(node, 'clampBlack'),
-                ctx.opt(node, 'outputAlpha')), 'approximate (HSV conversion)']
-    return ('HSVTool', knobs, {0: 'Source', 'mask': 'Mask'}, rows)
+                ctx.v(node, 'brightnessAdjustment'), clamp,
+                'the premult Expression clamps the colour at 0' if clamp and premult else
+                'the reference does not clamp', ctx.opt(node, 'outputAlpha')),
+            'approximate (HSV conversion)']
+    if premult:
+        knobs['unpremult'] = 'rgba.alpha'
+    return premult_group(ctx, node, ('HSVTool', knobs, {0: 'Source', 'mask': 'Mask'}, rows),
+                         clamp_black=clamp)
 
 
 def onoff4(ctx, node, name):
@@ -1681,10 +1784,9 @@ def main():
     open(args.mapping, 'w').write(''.join(lines))
     for node, plugin in ctx.placeholders:
         print('PLACEHOLDER %s: no conversion of %s (a NoOp)' % (node, plugin))
-    for n in order:
-        # to read by hand: a non-zero default looks the same as a value set in the project
-        if ctx.unread(n):
-            print('UNREAD %s: %s' % (n, ', '.join(ctx.unread(n))))
+    # to read by hand: a non-zero default looks the same as a value set in the project
+    for n, names in ctx.unread_all():
+        print('UNREAD %s: %s' % (n, ', '.join(names)))
 
 
 if __name__ == '__main__':
