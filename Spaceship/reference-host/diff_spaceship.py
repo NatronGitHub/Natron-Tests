@@ -25,6 +25,7 @@ def main():
         '--project-dir', PROJECT_DIR,
         '--ntp', os.path.join(PROJECT_DIR, 'Spaceship_Natron_20_fixed.ntp'),
         '--nk', os.path.join(HERE, 'Spaceship_reference.nk'),
+        '--nknc', os.path.join(HERE, 'Spaceship_reference.nknc'),
         '--roto', os.path.join(HERE, 'Spaceship_reference_roto.json'),
         '--tiles', os.path.join(HERE, 'Spaceship_reference_tiles.json'),
         '--mapping', os.path.join(HERE, 'MAPPING.md'),
