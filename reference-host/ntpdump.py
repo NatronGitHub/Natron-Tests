@@ -131,10 +131,19 @@ def format_from_label(label):
 
 
 def project_format(path):
-    """The project output format of the .ntp, as format_from_label."""
+    """The project output format of the .ntp, as format_from_label.
+
+    Natron (Project::getProjectDefaultFormat) reads it from the choice label; without one (older
+    projects) it takes the choice index in its built-in formats, then the project's additional
+    ones, but the built-in list has grown since: the index is not reliable, so it is refused.
+    """
     for it in ET.parse(path).getroot().find('Project').findall('item'):
         if it.findtext('Name') == 'outputFormat':
-            return format_from_label(it.findtext('ChoiceLabel'))
+            label = it.findtext('ChoiceLabel')
+            if not label:
+                raise ValueError('%s: the output format has no label (an older project): resave '
+                                 'it with a recent Natron' % path)
+            return format_from_label(label)
     raise ValueError('no output format in %s' % path)
 
 

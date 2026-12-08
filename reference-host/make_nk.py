@@ -586,7 +586,7 @@ def conv_colorcorrect(ctx, node):
     lookup = tone_lookup(ctx, node, clamp)
     if lookup:
         knobs['lookup'] = lookup
-        tones = ('the tone ranges saved as cubic or linear keys with the chord slopes, which '
+        tones = ('the tone ranges saved as cubic keys with the chord slopes, which '
                  'Natron evaluates as straight lines, extrapolated linearly: the same keys in the '
                  'reference\'s lookup%s' % (
                      '; with clamp black, flat past an end where Natron clamps the weight at 0'
@@ -611,7 +611,7 @@ def conv_colorcorrect(ctx, node):
 
 # Natron's default tone ranges (shadow, highlight): (position, value) of the keys
 TONE_RANGES = [[(0.0, 1.0), (0.09, 0.0)], [(0.5, 0.0), (1.0, 1.0)]]
-KEY_LINEAR, KEY_CUBIC, KEY_HORIZONTAL = 1, 4, 5  # Natron's KeyframeTypeEnum
+KEY_CUBIC, KEY_HORIZONTAL = 4, 5  # Natron's KeyframeTypeEnum
 
 
 def tone_lookup(ctx, node, clamp_black):
@@ -621,6 +621,7 @@ def tone_lookup(ctx, node, clamp_black):
     flat past them, as the reference's default lookup. Older projects save cubic keys with the
     chord slopes, which Natron evaluates as straight lines, extrapolated linearly (a cubic key
     with one neighbour is linear): the same keys in the lookup, which extrapolates its end slopes.
+    Linear keys are refused: Natron extrapolates them flat.
     Natron's clamp black also clamps the curves at 0, and a flat key just past an end where a
     curve goes below 0 stops it there. Other curves are refused.
     """
@@ -635,7 +636,7 @@ def tone_lookup(ctx, node, clamp_black):
     out = []
     for name, keys in zip(('shadow', 'highlight'), curves):
         chords = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(keys, keys[1:])]
-        if (len(keys) < 2 or any(k[2] not in (KEY_LINEAR, KEY_CUBIC) for k in keys)
+        if (len(keys) < 2 or any(k[2] != KEY_CUBIC for k in keys)
                 or any(abs(c - chords[0]) > 1e-6 for c in chords)
                 or any(abs(k[3] - chords[0]) > 1e-6 or abs(k[4] - chords[0]) > 1e-6
                        for k in keys)):
@@ -1778,10 +1779,8 @@ def main():
     ap.add_argument('--project-dir', required=True)
     ap.add_argument('--tiles', required=True,
                     help='JSON list of the inputs to cut in tiles (make_tiles.py cuts them)')
-    ap.add_argument('--width', type=int, default=960)
-    ap.add_argument('--height', type=int, default=540)
     ap.add_argument('--ntp', required=True,
-                    help='the Natron project, for its format\'s pixel aspect ratio')
+                    help='the Natron project, for its output format (size, pixel aspect ratio)')
     ap.add_argument('--frame-range', help='first-last (default: the range of the Read nodes)')
     ap.add_argument('--non-commercial', action='store_true',
                     help='for the free non-commercial edition: inputs larger than 1920x1080 read '
@@ -1790,7 +1789,7 @@ def main():
     nk_dir = os.path.dirname(os.path.realpath(args.nk))
     graph = json.load(open(args.graph))
     eff = json.load(open(args.effective))
-    par = ntpdump.project_format(args.ntp)[2]
+    width, height, par = ntpdump.project_format(args.ntp)
     if par != 1 and any(p in ('fr.inria.built-in.Roto', 'fr.inria.built-in.RotoPaint')
                         for p in plugins(graph)):
         sys.exit('pixel aspect ratio %s with Roto nodes: the Roto shapes are not scaled' % par)
@@ -1825,8 +1824,8 @@ def main():
                                                             'fr.inria.openfx.ReadOIIO')]
         first = min(int(ctx.v(n, 'firstFrame')) for n in reads)
         last = max(int(ctx.v(n, 'lastFrame')) for n in reads)
-    root = {'format': '"%d %d 0 0 %d %d %s %s"' % (args.width, args.height, args.width,
-                                                    args.height, fmt(par), FORMAT_NAME),
+    root = {'format': '"%d %d 0 0 %d %d %s %s"' % (width, height, width, height, fmt(par),
+                                                    FORMAT_NAME),
             'first_frame': str(first), 'last_frame': str(last)}
     # the copy of Natron's OCIO configuration that ref_ocio.py writes next to the script
     root.update({'colorManagement': 'OCIO', 'OCIO_config': 'custom',
