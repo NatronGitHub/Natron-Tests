@@ -1001,9 +1001,11 @@ def conv_dot(ctx, node):
 
 def conv_viewer(ctx, node):
     """The same inputs as Natron's viewer; the active input is the first connected one."""
-    ins = sorted(int(k.split(':', 1)[0]) for k, v in ctx.eff[node]['inputs'].items() if v)
+    labels = {int(k.split(':', 1)[0]): k.split(':', 1)[1]
+              for k, v in ctx.eff[node]['inputs'].items() if v}
+    ins = sorted(labels)
     knobs = {'input_number': str(ins[0])} if ins else {}
-    return ('Viewer', knobs, {i: str(i) for i in ins},
+    return ('Viewer', knobs, labels,
             ['inputs %s connected as in Natron, active input %s' % (
                 ins, ins[0] if ins else '-'), 'not rendered'])
 
@@ -1300,9 +1302,10 @@ def conv_solid(ctx, node):
 
 
 def conv_switch(ctx, node):
-    inputs = sorted(int(k.split(':', 1)[0]) for k in ctx.eff[node]['inputs'])
+    # the input of index i, by its label (Natron's inputs are looked up by label)
+    labels = {int(k.split(':', 1)[0]): k.split(':', 1)[1] for k in ctx.eff[node]['inputs']}
     knobs = {'which': ctx.scalar(node, 'which')}
-    return ('Switch', knobs, {i: str(i) for i in inputs},
+    return ('Switch', knobs, labels,
             ['which %s' % knobs['which'], 'exact'])
 
 
@@ -1725,7 +1728,9 @@ def main():
         if n not in eff:
             eff[n] = {'plugin': graph[n]['plugin'], 'inputs': {}, 'params': {}}
         if graph[n]['plugin'] == 'fr.inria.built-in.Viewer':
-            eff[n]['inputs'] = {'%s:%s' % (i, i): src for i, src in graph[n]['inputs'].items()}
+            # the project's Inputs_map is keyed by input label; a viewer's label is its index + 1
+            eff[n]['inputs'] = {'%d:%s' % (int(lab) - 1, lab): src
+                                for lab, src in graph[n]['inputs'].items()}
     # the layers of the inputs are needed before any node that reads them
     for n in nodes:
         if graph[n]['plugin'] in ('fr.inria.built-in.Read', 'fr.inria.openfx.ReadOIIO'):

@@ -8744,10 +8744,8 @@ Expression {
 }
 set NNoiseCImg3 [stack 0]
 push $NNoiseCImg3
-push 0
 Viewer {
- inputs 2
- input_number 1
+ input_number 0
  name Viewer2
  xpos 3857
  ypos 6304

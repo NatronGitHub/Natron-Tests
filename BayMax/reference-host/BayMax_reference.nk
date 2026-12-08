@@ -2909,10 +2909,8 @@ Expression {
 }
 set NReset_Alpha_to_1 [stack 0]
 push $NReset_Alpha_to_1
-push 0
 Viewer {
- inputs 2
- input_number 1
+ input_number 0
  name Viewer1
  xpos 1206
  ypos 3761

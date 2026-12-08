@@ -106,7 +106,7 @@
 | Crop10 | net.sf.openfx.CropPlugin | Crop | box {0 0 960 540}, softness 0, reformat false, intersect false, black outside false | exact | RGB 6.6e-09 / 4.8e-07, A 6.6e-09 / 4.8e-07 |
 | Merge50 | net.sf.openfx.MergePlugin | Merge2 | operation multiply, alpha masking False, bbox union, mix 0.5 | exact | RGB 6.3e-03 / 2.3e-01, A 4.7e-04 / 9.9e-02 |
 | NoiseCImg3 | net.sf.cimg.CImgNoise | Expression | gaussian noise, sigma 0.005, on rgb -> Expression with Gaussian noise of the same sigma (Box-Muller on random(), independent in each channel); the random values differ | approximate (random) | RGB 9.9e-03 / 2.4e-01, A 4.7e-04 / 9.9e-02 |
-| Viewer2 | fr.inria.built-in.Viewer | Viewer | inputs [1] connected as in Natron, active input 1 | not rendered | - |
+| Viewer2 | fr.inria.built-in.Viewer | Viewer | inputs [0] connected as in Natron, active input 0 | not rendered | - |
 | RefPoint | fr.inria.built-in.Read | Read | file, frame range 1-100 (frame t reads file t: starting time 1 = first frame), before hold, after hold, missing frame nearest; colourspace sRGB to Linear (the same OCIO config, set at the root); output RGB, opaque: auto alpha (alpha 1), as Natron treats an RGB image as opaque | exact | RGB 4.6e-13 / 1.2e-07, A 0.0e+00 / 0.0e+00 |
 | TrackerPM4 | net.sf.openfx.TrackerPM | Tracker4 | not on the rendered path (its track is baked into CornerPin4 "to1") | not rendered | - |
 | WriteOIIO3 | fr.inria.built-in.Write | Write | the test renders through its own writers; PNG 8-bit, Linear to sRGB | not compared | - |

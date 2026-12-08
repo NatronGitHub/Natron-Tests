@@ -60,4 +60,4 @@
 | CamMove | net.sf.openfx.TransformPlugin | Transform | same parameters (translate, rotate, scale, skew, center, filter cubic, black outside) | exact | RGB 1.5e-01 / 8.9e+00, A 1.5e+22 / 4.9e+24 |
 | FinalCrop | net.sf.openfx.CropPlugin | Crop | box {0 0 960 540}, softness 0, reformat false, intersect false, black outside false | exact | RGB 1.5e-01 / 8.9e+00, A 1.5e+22 / 4.9e+24 |
 | Reset_Alpha_to_1 | net.sf.openfx.ShufflePlugin | Expression | R G B A from A.rgba.red A.rgba.green A.rgba.blue 1 (an Expression on A) | exact | RGB 1.5e-01 / 8.9e+00, A 0.0e+00 / 0.0e+00 |
-| Viewer1 | fr.inria.built-in.Viewer | Viewer | inputs [1] connected as in Natron, active input 1 | not rendered | - |
+| Viewer1 | fr.inria.built-in.Viewer | Viewer | inputs [0] connected as in Natron, active input 0 | not rendered | - |
