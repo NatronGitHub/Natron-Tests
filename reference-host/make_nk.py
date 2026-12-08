@@ -1073,7 +1073,8 @@ def conv_lensdistortion(ctx, node):
     g.add('lens', 'LensDistortion', knobs, ['format'])
     rows.insert(-1, 'version 2: Natron normalises the distortion over the region of definition '
                 'of its input, the reference over its input format: a Reformat to the project '
-                'format first (no resize, the pixels kept in place, the bounding box kept)')
+                'format first (no resize, the pixels kept in place, the bounding box kept), '
+                'which gives the same domain when the input covers the project format')
     return ('G', {'_g': g}, {0: 'Source'}, rows)
 
 
