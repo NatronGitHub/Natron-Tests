@@ -785,13 +785,15 @@ def conv_transform(ctx, node):
     sub_pixel = any(ctx.animated(node, 'translate', d) or ctx.v(node, 'translate', d) % 1
                     for d in range(2))
     downscale = ctx.opt(node, 'downscaleFiltering')
-    if (knobs['filter'] != 'impulse' and downscale not in (None, 'rows')
-            and (sub_pixel or not pure_translation)):
+    if (knobs['filter'] != 'impulse' and downscale != 'rows'
+            and not table_exact(ctx, node)):
         # the same kernel in both hosts (cubic: B = 0, C = 0, bit-identical weights)
-        rows.append('downscale filtering %s: Natron evaluates the filter at the exact positions; '
-                    'the reference reads the same kernel from a table of 64 entries per pixel, '
-                    'along the output rows, as Natron\'s downscale filtering "rows" does (which '
-                    'matches it to about 1e-08)' % downscale)
+        rows.append('downscale filtering %s: Natron evaluates the filter at the exact positions, '
+                    'and widens it by exactly 1 / scale when scaling down; the reference reads '
+                    'the same kernel from a table of 64 entries per pixel, along the output rows, '
+                    'every round(64 x scale) entries when scaling down, as Natron\'s downscale '
+                    'filtering "rows" does (which matches it to about 1e-08)' % (
+                        downscale or 'absent (an older plug-in: exact)'))
         exact = 'approximate (filter sampled exactly, the reference through a 1/64-pixel table)'
     if pure_translation and sub_pixel and ctx.v(node, 'black_outside'):
         rows.append('a sub-pixel translation with black outside: the reference fills the 1 or 2 '
@@ -809,6 +811,33 @@ def conv_transform(ctx, node):
     if ctx.v(node, 'transformAmount') != 1.0:
         raise ValueError('transformAmount')
     return ('Transform', knobs, {0: 'Source'}, rows + [exact])
+
+
+def table_exact(ctx, node):
+    """True if every sample of the Transform falls on an entry of the reference's 1/64 table.
+
+    That is a still scale and translation (no rotation or skew) whose source positions of the
+    pixel centres, (x + 0.5 - center - translate) / scale + center, are multiples of 1/64 from
+    the pixel centres, with an integer table step 64 x scale when scaling down: the table then
+    gives the exact kernel values (an integer translation, a scale of 0.5).
+    """
+    def still(name, dims):
+        return not any(ctx.animated(node, name, d) for d in range(dims))
+    if not all(still(n, k) for n, k in (('rotate', 1), ('skewX', 1), ('skewY', 1),
+                                        ('scale', 2), ('translate', 2), ('center', 2))):
+        return False
+    if ctx.v(node, 'rotate') or ctx.v(node, 'skewX') or ctx.v(node, 'skewY'):
+        return False
+
+    def whole(v):
+        return abs(v - round(v)) < 1e-9
+    for d in range(2):
+        s, tr, c = (ctx.v(node, n, d) for n in ('scale', 'translate', 'center'))
+        if not s or not whole(64 / s) or (s < 1 and not whole(64 * s)):
+            return False
+        if not whole(64 * ((0.5 - c - tr) / s + c - 0.5)):
+            return False
+    return True
 
 
 def conv_cornerpin(ctx, node):
