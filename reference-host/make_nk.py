@@ -817,9 +817,10 @@ def table_exact(ctx, node):
     """True if every sample of the Transform falls on an entry of the reference's 1/64 table.
 
     That is a still scale and translation (no rotation or skew) whose source positions of the
-    pixel centres, (x + 0.5 - center - translate) / scale + center, are multiples of 1/64 from
-    the pixel centres, with an integer table step 64 x scale when scaling down: the table then
-    gives the exact kernel values (an integer translation, a scale of 0.5).
+    pixel centres, (x + 0.5 - center - translate) / scale + center, are whole table entries from
+    the pixel centres (1/64 pixel, 1 / (64 x scale) when scaling down, with an integer table step
+    64 x scale): the table then gives the exact kernel values (an integer translation, a scale of
+    0.5).
     """
     def still(name, dims):
         return not any(ctx.animated(node, name, d) for d in range(dims))
@@ -835,7 +836,9 @@ def table_exact(ctx, node):
         s, tr, c = (ctx.v(node, n, d) for n in ('scale', 'translate', 'center'))
         if not s or not whole(64 / s) or (s < 1 and not whole(64 * s)):
             return False
-        if not whole(64 * ((0.5 - c - tr) / s + c - 0.5)):
+        # the offset of the samples from the pixel centres, in table entries: scaled by the
+        # table step 64 x scale when scaling down
+        if not whole(64 * min(s, 1) * ((0.5 - c - tr) / s + c - 0.5)):
             return False
     return True
 

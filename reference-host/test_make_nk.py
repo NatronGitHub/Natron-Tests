@@ -45,6 +45,14 @@ class CanonicalXYTest(unittest.TestCase):
         ctx = transform_ctx(1.0, (320.0, 240.0))
         self.assertEqual(ctx.vec('Transform1', 'center', 2), '{320 240}')
 
+    def test_table_exact_downscale(self):
+        # scale 0.5: an offset of 1/64 pixel is half a table entry, not on the table
+        ctx = transform_ctx(1.0, (0.0, 0.0), (0.2421875, 0.0))
+        ctx.eff['Transform1']['params']['scale'] = [{'v': 0.5}, {'v': 0.5}]
+        self.assertFalse(make_nk.table_exact(ctx, 'Transform1'))
+        ctx.eff['Transform1']['params']['translate'] = [{'v': 0.0}, {'v': 0.0}]
+        self.assertTrue(make_nk.table_exact(ctx, 'Transform1'))
+
     def test_format_labels(self):
         self.assertEqual(ntpdump.format_from_label(' 960x540'), (960, 540, 1.0))
         self.assertEqual(ntpdump.format_from_label('PAL 720x576 1.07'), (720, 576, 1.07))
