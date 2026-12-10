@@ -459,8 +459,6 @@ WRITER_NODE_NAME="__script_write_node__"
 DEFAULT_QUALITY="85"
 IMAGES_FILE_EXT="jpg"
 
-uname="$(uname)"
-
 for t in $TEST_DIRS; do
     pushd "$t"
 
@@ -552,19 +550,14 @@ for t in $TEST_DIRS; do
     else
         plugin_path="${CWD}:${NATRON_PLUGIN_PATH:-}"
     fi
-    if [ "$t" = "TestTile" ] && [ "$uname" = "Linux" ]; then
-        echo "TestTile crashes on Linux64, and this script quits before printing *** END TestTile, I do not understand why"
-        failconf=1
+    echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** START render $t/$CONFFILE"
+    renderfail=0
+    env NATRON_PLUGIN_PATH="${plugin_path}" $TIMEOUT -s KILL 3600 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} -w "$WRITER_NODE_NAME" -l "$CWD/$TMP_SCRIPT" "$NATRONPROJ" || renderfail=1
+    if [ "$renderfail" != "1" ]; then
+        echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END render $t/$CONFFILE"
     else
-        echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** START render $t/$CONFFILE"
-        renderfail=0
-        env NATRON_PLUGIN_PATH="${plugin_path}" $TIMEOUT -s KILL 3600 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} -w "$WRITER_NODE_NAME" -l "$CWD/$TMP_SCRIPT" "$NATRONPROJ" || renderfail=1
-        if [ "$renderfail" != "1" ]; then
-            echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END render $t/$CONFFILE"
-        else
-            echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END render $t/$CONFFILE (WARNING: render failed)"
-	    # ignore failure, but check the output images
-        fi
+        echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END render $t/$CONFFILE (WARNING: render failed)"
+        # ignore failure, but check the output images
     fi
     if [ -f "ofxTestLog.txt" ]; then
         rm ofxTestLog.txt &> /dev/null
