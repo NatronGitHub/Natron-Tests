@@ -27,7 +27,6 @@ RENDERER_BIN="$1"
 IDIFF_BIN="$3"
 # fail if more than 0.1% of pixels have an error larger than 0.001 or if any pixel has an error larger than 0.01
 IDIFF_OPTS=("-fail" "0.001" "-failpercent" "0.1" "-hardfail" "0.01" "-abs" "-scale" "100")
-CWD="$PWD"
 NAME=TestWritePNG
 uname="$(uname)"
 IMAGES_FILE_EXT=png
@@ -48,16 +47,11 @@ if [ -n "${OFX_PLUGIN_PATH:-}" ]; then
     echo "OFX_PLUGIN_PATH=${OFX_PLUGIN_PATH:-}, setting useStdOFXPluginsLocation=False"
     OPTS=(${OPTS[@]+"${OPTS[@]}"} "--setting" "useStdOFXPluginsLocation=False")
 fi
-if [ "$uname" = "Msys" ] || [[ "$uname" == *_NT-* ]]; then
-    plugin_path="${CWD};${NATRON_PLUGIN_PATH:-}"
-else
-    plugin_path="${CWD}:${NATRON_PLUGIN_PATH:-}"
-fi
 
 echo "===================$NAME========================"
 echo "$(date '+%Y-%m-%d %H:%M:%S') *** START $NAME"
 renderfail=0
-env NATRON_PLUGIN_PATH="${plugin_path}" $TIMEOUT -s KILL 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} test.ntp || renderfail=1
+$TIMEOUT -s KILL 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} test.ntp || renderfail=1
 if [ "$renderfail" != "1" ]; then
     echo "$(date '+%Y-%m-%d %H:%M:%S') *** END render $NAME"
 else

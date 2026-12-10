@@ -42,11 +42,6 @@ if [ -n "${OFX_PLUGIN_PATH:-}" ]; then
     echo "OFX_PLUGIN_PATH=${OFX_PLUGIN_PATH:-}, setting useStdOFXPluginsLocation=False"
     OPTS=(${OPTS[@]+"${OPTS[@]}"} "--setting" "useStdOFXPluginsLocation=False")
 fi
-if [ "$uname" = "Msys" ] || [[ "$uname" == *_NT-* ]]; then
-    plugin_path="${CWD};${NATRON_PLUGIN_PATH:-}"
-else
-    plugin_path="${CWD}:${NATRON_PLUGIN_PATH:-}"
-fi
 
 rm -f *output* res &> /dev/null || true
 
@@ -56,7 +51,7 @@ for i in "$CWD"/test___*.py; do
     if [ "$SCRIPT" != "" ]; then
 	FAIL=0
 	DIFF1=
-	env NATRON_PLUGIN_PATH="${plugin_path}" $TIMEOUT 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} "$CWD"/test___$SCRIPT.py &> res || FAIL=1
+	$TIMEOUT 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} "$CWD"/test___$SCRIPT.py &> res || FAIL=1
 	x="$NAME/$SCRIPT"
 	# option -w: ignore whitespace (and windows line endings)
 	if [ ! -f "$CWD/test___$SCRIPT-output.txt" ]; then
