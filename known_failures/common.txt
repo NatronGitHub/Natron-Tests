@@ -6,10 +6,8 @@
 # Never list TestWriteFFmpeg/mov_AVdn: it is the regression test of NatronGitHub/Natron#1601.
 # TestMultiPlanePSD/TestMultiPlaneXCF pass again with openfx-arena >= 62f9f46 (NatronGitHub/Natron#1632, fixed).
 
-TestCharcoal # openfx-arena Charcoal 2.x/3.0, ImageMagick 7, NatronGitHub/Natron#1630
-TestEqualize # failed with 2.5.0 on every platform too, NatronGitHub/Natron#1630
+TestEqualize # Equalize's histogram drops the values just above Max Value (the reader gives 1.0000001 for white), to be fixed by NatronGitHub/openfx-misc#587, NatronGitHub/Natron#1630
 GNUVolador # failed with every 2.5.0 build that ran it (the Linux run stopped before it), NatronGitHub/Natron#1631
-TestPolar # small resampling or precision difference, NatronGitHub/Natron#1630
 TestCMD/1 # PNG with alpha to JPEG: 2.6 writes premultiplied (by design, NatronGitHub/Natron#582), the 2.5 reference looks like the old bug; pending the maintainer's decision, NatronGitHub/Natron#1630
 TestCMD/2 # same as TestCMD/1, NatronGitHub/Natron#1630
 
