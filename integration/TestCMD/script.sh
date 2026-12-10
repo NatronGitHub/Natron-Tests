@@ -89,19 +89,26 @@ for i in 1 2; do
     fi
 done
 #rm -f "$CWD"/{output*,comp*,res*}
-exit
 
+# TestCMD/3: -c commands, -w on the writers a Python script creates, and -o1/-o2 on its Output nodes
+# (https://natron.readthedocs.io/en/rb-2.6/devel/commandline.html). The -c commands run before the
+# script: the first defines qualityValue, which script02.py uses; the second saves the (still empty)
+# project, into the current directory (this one), since a POSIX path inside a command is not
+# converted on Windows. Natron takes one frame range for all the writers, and every writer must
+# write its file.
 i=3
 x="$NAME/$i"
 
 FAIL=0
-$TIMEOUT -s KILL 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} -c "qualityValue=10" -c "app.saveProject(\"$CWD/output.ntp\")" -w DefaultWrite1 -w DefaultWrite2 -o1 "$CWD"/output5.jpg 1-1 -o2 "$CWD"/output6.jpg 1-1 "$CWD"/script02.py > /dev/null 2>&1 || FAIL=1
+$TIMEOUT -s KILL 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} -c "qualityValue=10" -c "import os; app.saveProject(os.path.join(os.getcwd(), 'output.ntp'))" -w DefaultWrite1 -w DefaultWrite2 -o1 "$CWD"/output5.jpg -o2 "$CWD"/output6.jpg 1-1 "$CWD"/script02.py > "$CWD"/res3.txt 2>&1 || FAIL=1
 
-if [ $FAIL = 0 ] && [ ! -f "$CWD/output3.jpg" ] && [ ! -f "$CWD/output4.jpg" ] && [ ! -f "$CWD/output5.jpg" ] && [ ! -f "$CWD/output6.jpg" ] && [ ! -f "$CWD/output.ntp" ]; then
+if [ $FAIL = 0 ] && [ -s "$CWD/output3.jpg" ] && [ -s "$CWD/output4.jpg" ] && [ -s "$CWD/output5.jpg" ] && [ -s "$CWD/output6.jpg" ] && [ -s "$CWD/output.ntp" ]; then
       echo "$(date '+%Y-%m-%d %H:%M:%S') *** PASS $x"
       echo "$x : PASS" >> $RESULTS
 else
       echo "$(date '+%Y-%m-%d %H:%M:%S') *** FAIL $x"
+      cat "$CWD"/res3.txt
+      ls -l "$CWD"/output* || true
       echo "$x : FAIL" >> $RESULTS
 fi
 #rm -f "$CWD"/output*
