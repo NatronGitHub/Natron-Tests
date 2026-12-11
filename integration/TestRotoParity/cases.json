@@ -1,0 +1,9663 @@
+{
+ "cases": {
+  "anim_feather": {
+   "doc": "feather 0 at frame 1, 20 at frame 9",
+   "frames": [
+    1,
+    5,
+    9
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "keys": {
+      "1": {
+       "feather": 0.0
+      },
+      "9": {
+       "feather": 20.0
+      }
+     },
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "anim_feather_points": {
+   "doc": "feather points inside the square at frame 1, outside at frame 9",
+   "frames": [
+    1,
+    5,
+    9
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "keys": {
+      "1": {
+       "feather_points": [
+        [
+         40,
+         40,
+         40,
+         40,
+         40,
+         40
+        ],
+        [
+         60,
+         40,
+         60,
+         40,
+         60,
+         40
+        ],
+        [
+         60,
+         60,
+         60,
+         60,
+         60,
+         60
+        ],
+        [
+         40,
+         60,
+         40,
+         60,
+         40,
+         60
+        ]
+       ]
+      },
+      "9": {
+       "feather_points": [
+        [
+         20,
+         20,
+         20,
+         20,
+         20,
+         20
+        ],
+        [
+         80,
+         20,
+         80,
+         20,
+         80,
+         20
+        ],
+        [
+         80,
+         80,
+         80,
+         80,
+         80,
+         80
+        ],
+        [
+         20,
+         80,
+         20,
+         80,
+         20,
+         80
+        ]
+       ]
+      }
+     },
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "anim_opacity": {
+   "doc": "opacity 1 to 0.2 and colour between frames 1 and 9",
+   "frames": [
+    1,
+    5,
+    9
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "keys": {
+      "1": {
+       "color": [
+        1.0,
+        0.5,
+        0.25
+       ],
+       "opacity": 1.0
+      },
+      "9": {
+       "color": [
+        0.2,
+        0.4,
+        1.0
+       ],
+       "opacity": 0.2
+      }
+     },
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       50,
+       25,
+       36.192499999999995,
+       25,
+       63.807500000000005,
+       25
+      ],
+      [
+       75,
+       50,
+       75,
+       36.192499999999995,
+       75,
+       63.807500000000005
+      ],
+      [
+       50,
+       75,
+       63.807500000000005,
+       75,
+       36.192499999999995,
+       75
+      ],
+      [
+       25,
+       50,
+       25,
+       63.807500000000005,
+       25,
+       36.192499999999995
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "anim_points": {
+   "doc": "square moving 20, 10 between frames 1 and 9",
+   "frames": [
+    1,
+    5,
+    9
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "keys": {
+      "1": {
+       "points": [
+        [
+         30,
+         30,
+         30,
+         30,
+         30,
+         30
+        ],
+        [
+         70,
+         30,
+         70,
+         30,
+         70,
+         30
+        ],
+        [
+         70,
+         70,
+         70,
+         70,
+         70,
+         70
+        ],
+        [
+         30,
+         70,
+         30,
+         70,
+         30,
+         70
+        ]
+       ]
+      },
+      "9": {
+       "points": [
+        [
+         50,
+         40,
+         50,
+         40,
+         50,
+         40
+        ],
+        [
+         90,
+         40,
+         90,
+         40,
+         90,
+         40
+        ],
+        [
+         90,
+         80,
+         90,
+         80,
+         90,
+         80
+        ],
+        [
+         50,
+         80,
+         50,
+         80,
+         50,
+         80
+        ]
+       ]
+      }
+     },
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "clone_time_offset": {
+   "bg": {
+    "color": [
+     0.1,
+     0.1,
+     0.1,
+     1.0
+    ],
+    "rect": {
+     "box": [
+      40,
+      40,
+      70,
+      70
+     ],
+     "color": [
+      0.9,
+      0.6,
+      0.3,
+      1.0
+     ],
+     "keys": {
+      "1": [
+       10,
+       40,
+       40,
+       70
+      ],
+      "2": [
+       50,
+       40,
+       80,
+       70
+      ]
+     }
+    }
+   },
+   "doc": "clone of the background one frame earlier (relative offset -1), at frame 2: the rectangle moved by 40",
+   "frames": [
+    2
+   ],
+   "items": [
+    {
+     "brush": "clone",
+     "clone_offset": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       50,
+       20,
+       1.0
+      ],
+      [
+       50,
+       22,
+       1.0
+      ],
+      [
+       50,
+       24,
+       1.0
+      ],
+      [
+       50,
+       26,
+       1.0
+      ],
+      [
+       50,
+       28,
+       1.0
+      ],
+      [
+       50,
+       30,
+       1.0
+      ],
+      [
+       50,
+       32,
+       1.0
+      ],
+      [
+       50,
+       34,
+       1.0
+      ],
+      [
+       50,
+       36,
+       1.0
+      ],
+      [
+       50,
+       38,
+       1.0
+      ],
+      [
+       50,
+       40,
+       1.0
+      ],
+      [
+       50,
+       42,
+       1.0
+      ],
+      [
+       50,
+       44,
+       1.0
+      ],
+      [
+       50,
+       46,
+       1.0
+      ],
+      [
+       50,
+       48,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       50,
+       52,
+       1.0
+      ],
+      [
+       50,
+       54,
+       1.0
+      ],
+      [
+       50,
+       56,
+       1.0
+      ],
+      [
+       50,
+       58,
+       1.0
+      ],
+      [
+       50,
+       60,
+       1.0
+      ],
+      [
+       50,
+       62,
+       1.0
+      ],
+      [
+       50,
+       64,
+       1.0
+      ],
+      [
+       50,
+       66,
+       1.0
+      ],
+      [
+       50,
+       68,
+       1.0
+      ],
+      [
+       50,
+       70,
+       1.0
+      ],
+      [
+       50,
+       72,
+       1.0
+      ],
+      [
+       50,
+       74,
+       1.0
+      ],
+      [
+       50,
+       76,
+       1.0
+      ],
+      [
+       50,
+       78,
+       1.0
+      ],
+      [
+       50,
+       80,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 16.0,
+     "time_offset": -1,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "clone_transform": {
+   "bg": {
+    "color": [
+     0.1,
+     0.1,
+     0.1,
+     1.0
+    ],
+    "rect": {
+     "box": [
+      40,
+      40,
+      70,
+      70
+     ],
+     "color": [
+      0.9,
+      0.6,
+      0.3,
+      1.0
+     ]
+    }
+   },
+   "doc": "clone with the source rotated 90 and scaled 0.5 about 50, 50",
+   "items": [
+    {
+     "brush": "clone",
+     "clone_center": [
+      50.0,
+      50.0
+     ],
+     "clone_offset": [
+      0.0,
+      0.0
+     ],
+     "clone_rotate": 90.0,
+     "clone_scale": [
+      0.5,
+      0.5
+     ],
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       55,
+       1.0
+      ],
+      [
+       22,
+       55,
+       1.0
+      ],
+      [
+       24,
+       55,
+       1.0
+      ],
+      [
+       26,
+       55,
+       1.0
+      ],
+      [
+       28,
+       55,
+       1.0
+      ],
+      [
+       30,
+       55,
+       1.0
+      ],
+      [
+       32,
+       55,
+       1.0
+      ],
+      [
+       34,
+       55,
+       1.0
+      ],
+      [
+       36,
+       55,
+       1.0
+      ],
+      [
+       38,
+       55,
+       1.0
+      ],
+      [
+       40,
+       55,
+       1.0
+      ],
+      [
+       42,
+       55,
+       1.0
+      ],
+      [
+       44,
+       55,
+       1.0
+      ],
+      [
+       46,
+       55,
+       1.0
+      ],
+      [
+       48,
+       55,
+       1.0
+      ],
+      [
+       50,
+       55,
+       1.0
+      ],
+      [
+       52,
+       55,
+       1.0
+      ],
+      [
+       54,
+       55,
+       1.0
+      ],
+      [
+       56,
+       55,
+       1.0
+      ],
+      [
+       58,
+       55,
+       1.0
+      ],
+      [
+       60,
+       55,
+       1.0
+      ],
+      [
+       62,
+       55,
+       1.0
+      ],
+      [
+       64,
+       55,
+       1.0
+      ],
+      [
+       66,
+       55,
+       1.0
+      ],
+      [
+       68,
+       55,
+       1.0
+      ],
+      [
+       70,
+       55,
+       1.0
+      ],
+      [
+       72,
+       55,
+       1.0
+      ],
+      [
+       74,
+       55,
+       1.0
+      ],
+      [
+       76,
+       55,
+       1.0
+      ],
+      [
+       78,
+       55,
+       1.0
+      ],
+      [
+       80,
+       55,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 16.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "cusp_broken_tangents": {
+   "doc": "two points with broken (not aligned) tangents",
+   "items": [
+    {
+     "broken": [
+      0,
+      2
+     ],
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       50,
+       20,
+       30,
+       35,
+       75,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       60,
+       95,
+       30,
+       70
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "cusp_mixed": {
+   "doc": "smooth shape with two cusp points (zero tangents)",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       50,
+       20,
+       33.431,
+       20,
+       66.569,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       50,
+       80,
+       50
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       50,
+       20,
+       50
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "feather_blob_mixed": {
+   "doc": "smooth shape whose feather goes out at top and bottom, in at left and right",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "feather_points": [
+      [
+       50,
+       18,
+       32.3264,
+       18,
+       67.6736,
+       18
+      ],
+      [
+       62,
+       50,
+       62,
+       43.3724,
+       62,
+       56.6276
+      ],
+      [
+       50,
+       82,
+       67.6736,
+       82,
+       32.3264,
+       82
+      ],
+      [
+       38,
+       50,
+       38,
+       56.6276,
+       38,
+       43.3724
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       50,
+       28,
+       37.8494,
+       28,
+       62.1506,
+       28
+      ],
+      [
+       72,
+       50,
+       72,
+       37.8494,
+       72,
+       62.1506
+      ],
+      [
+       50,
+       72,
+       62.1506,
+       72,
+       37.8494,
+       72
+      ],
+      [
+       28,
+       50,
+       28,
+       62.1506,
+       28,
+       37.8494
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "feather_points_in": {
+   "doc": "feather points 10 px inside each corner",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "feather_points": [
+      [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ],
+      [
+       60,
+       40,
+       60,
+       40,
+       60,
+       40
+      ],
+      [
+       60,
+       60,
+       60,
+       60,
+       60,
+       60
+      ],
+      [
+       40,
+       60,
+       40,
+       60,
+       40,
+       60
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "feather_points_mixed": {
+   "doc": "feather points outside at two opposite corners, inside at the other two",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "feather_points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       60,
+       40,
+       60,
+       40,
+       60,
+       40
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       40,
+       60,
+       40,
+       60,
+       40,
+       60
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "known": {
+    "bound": {
+     "max": 0.042,
+     "mean": 0.0039
+    },
+    "note": "the feather points are inside the shape at one end of a segment and outside at the other: where the feather crosses the shape's edge, Natron's ramp differs from the reference host's (measured with Natron 2.6 on macOS arm64 and Linux x86_64, the same on both: largest difference 0.038, mean 0.0035, signed 0.0011), NatronGitHub/Natron#2428"
+   },
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "feather_points_mixed_distance": {
+   "doc": "mixed feather points plus a feather distance of 5",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 5.0,
+     "feather_points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       60,
+       40,
+       60,
+       40,
+       60,
+       40
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       40,
+       60,
+       40,
+       60,
+       40,
+       60
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "known": {
+    "bound": {
+     "max": 0.036,
+     "mean": 0.0035
+    },
+    "note": "the feather points are inside the shape at one end of a segment and outside at the other: where the feather crosses the shape's edge, Natron's ramp differs from the reference host's (measured with Natron 2.6 on macOS arm64 and Linux x86_64, the same on both: largest difference 0.032, mean 0.0031, signed 0.0005), NatronGitHub/Natron#2428"
+   },
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "feather_points_mixed_falloff0p5": {
+   "doc": "mixed feather points, falloff 0.5",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 0.5,
+     "feather": 0.0,
+     "feather_points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       60,
+       40,
+       60,
+       40,
+       60,
+       40
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       40,
+       60,
+       40,
+       60,
+       40,
+       60
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "known": {
+    "bound": {
+     "max": 0.022
+    },
+    "note": "the feather points are inside the shape at one end of a segment and outside at the other: where the feather crosses the shape's edge, Natron's ramp differs from the reference host's (measured with Natron 2.6 on macOS arm64 and Linux x86_64, the same on both: largest difference 0.019, mean 0.0026, signed 0.0003), NatronGitHub/Natron#2428"
+   },
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "feather_points_mixed_falloff2": {
+   "doc": "mixed feather points, falloff 2",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 2.0,
+     "feather": 0.0,
+     "feather_points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       60,
+       40,
+       60,
+       40,
+       60,
+       40
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       40,
+       60,
+       40,
+       60,
+       40,
+       60
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "known": {
+    "bound": {
+     "max": 0.083,
+     "mean": 0.0048,
+     "signed": 0.0025
+    },
+    "note": "the feather points are inside the shape at one end of a segment and outside at the other: where the feather crosses the shape's edge, Natron's ramp differs from the reference host's (measured with Natron 2.6 on macOS arm64 and Linux x86_64, the same on both: largest difference 0.075, mean 0.0044, signed 0.0022), NatronGitHub/Natron#2428"
+   },
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "feather_points_out": {
+   "doc": "feather points 10 px outside each corner",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "feather_points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "layer_transform": {
+   "doc": "the shape in a layer translated by 15, 10 and rotated 20 about 50, 50",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "layer_transform": {
+    "center": [
+     50.0,
+     50.0
+    ],
+    "rotate": 20.0,
+    "scale": [
+     1.0,
+     1.0
+    ],
+    "translate": [
+     15.0,
+     10.0
+    ]
+   },
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "mask_paint": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "stroke over a background, masked on the left 55 px",
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       50,
+       1.0
+      ],
+      [
+       22,
+       50,
+       1.0
+      ],
+      [
+       24,
+       50,
+       1.0
+      ],
+      [
+       26,
+       50,
+       1.0
+      ],
+      [
+       28,
+       50,
+       1.0
+      ],
+      [
+       30,
+       50,
+       1.0
+      ],
+      [
+       32,
+       50,
+       1.0
+      ],
+      [
+       34,
+       50,
+       1.0
+      ],
+      [
+       36,
+       50,
+       1.0
+      ],
+      [
+       38,
+       50,
+       1.0
+      ],
+      [
+       40,
+       50,
+       1.0
+      ],
+      [
+       42,
+       50,
+       1.0
+      ],
+      [
+       44,
+       50,
+       1.0
+      ],
+      [
+       46,
+       50,
+       1.0
+      ],
+      [
+       48,
+       50,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       52,
+       50,
+       1.0
+      ],
+      [
+       54,
+       50,
+       1.0
+      ],
+      [
+       56,
+       50,
+       1.0
+      ],
+      [
+       58,
+       50,
+       1.0
+      ],
+      [
+       60,
+       50,
+       1.0
+      ],
+      [
+       62,
+       50,
+       1.0
+      ],
+      [
+       64,
+       50,
+       1.0
+      ],
+      [
+       66,
+       50,
+       1.0
+      ],
+      [
+       68,
+       50,
+       1.0
+      ],
+      [
+       70,
+       50,
+       1.0
+      ],
+      [
+       72,
+       50,
+       1.0
+      ],
+      [
+       74,
+       50,
+       1.0
+      ],
+      [
+       76,
+       50,
+       1.0
+      ],
+      [
+       78,
+       50,
+       1.0
+      ],
+      [
+       80,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    }
+   ],
+   "mask": {
+    "box": [
+     0,
+     0,
+     55,
+     100
+    ]
+   },
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "mask_roto": {
+   "doc": "shape masked by the left part of a rectangle on the Mask input",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       50,
+       20,
+       33.431,
+       20,
+       66.569,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "mask": {
+    "box": [
+     0,
+     0,
+     55,
+     100
+    ]
+   },
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "out_alpha_bg_alpha": {
+   "bg": {
+    "channels": "alpha",
+    "color": [
+     0.0,
+     0.0,
+     0.0,
+     0.3
+    ]
+   },
+   "compare": "rgba",
+   "doc": "R, G and B unchecked, an alpha-only Bg of alpha 0.3: R, G, B, A compared",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30.3,
+       15.7,
+       30.3,
+       15.7,
+       30.3,
+       15.7
+      ],
+      [
+       85.2,
+       40.1,
+       85.2,
+       40.1,
+       85.2,
+       40.1
+      ],
+      [
+       60.6,
+       85.4,
+       60.6,
+       85.4,
+       60.6,
+       85.4
+      ],
+      [
+       14.9,
+       55.5,
+       14.9,
+       55.5,
+       14.9,
+       55.5
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "out_alpha_bg_alpha_merge": {
+   "bg": {
+    "channels": "alpha",
+    "color": [
+     0.0,
+     0.0,
+     0.0,
+     0.3
+    ]
+   },
+   "compare": "rgba",
+   "doc": "R, G and B unchecked, an alpha-only Bg of alpha 0.3, as the A input of a Merge over an opaque plate",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30.3,
+       15.7,
+       30.3,
+       15.7,
+       30.3,
+       15.7
+      ],
+      [
+       85.2,
+       40.1,
+       85.2,
+       40.1,
+       85.2,
+       40.1
+      ],
+      [
+       60.6,
+       85.4,
+       60.6,
+       85.4,
+       60.6,
+       85.4
+      ],
+      [
+       14.9,
+       55.5,
+       14.9,
+       55.5,
+       14.9,
+       55.5
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "merge": {
+    "operator": "over",
+    "plate": {
+     "color": [
+      0.2,
+      0.4,
+      0.6,
+      1.0
+     ]
+    }
+   },
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "out_alpha_bg_rgba": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     0.5
+    ]
+   },
+   "compare": "rgba",
+   "doc": "R, G and B unchecked, an RGBA Bg (its colour passes through): R, G, B, A compared",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30.3,
+       15.7,
+       30.3,
+       15.7,
+       30.3,
+       15.7
+      ],
+      [
+       85.2,
+       40.1,
+       85.2,
+       40.1,
+       85.2,
+       40.1
+      ],
+      [
+       60.6,
+       85.4,
+       60.6,
+       85.4,
+       60.6,
+       85.4
+      ],
+      [
+       14.9,
+       55.5,
+       14.9,
+       55.5,
+       14.9,
+       55.5
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "out_alpha_bg_rgba_merge": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     0.5
+    ]
+   },
+   "compare": "rgba",
+   "doc": "R, G and B unchecked, an RGBA Bg (its colour passes through), as the A input of a Merge over an opaque plate",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30.3,
+       15.7,
+       30.3,
+       15.7,
+       30.3,
+       15.7
+      ],
+      [
+       85.2,
+       40.1,
+       85.2,
+       40.1,
+       85.2,
+       40.1
+      ],
+      [
+       60.6,
+       85.4,
+       60.6,
+       85.4,
+       60.6,
+       85.4
+      ],
+      [
+       14.9,
+       55.5,
+       14.9,
+       55.5,
+       14.9,
+       55.5
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "merge": {
+    "operator": "over",
+    "plate": {
+     "color": [
+      0.2,
+      0.4,
+      0.6,
+      1.0
+     ]
+    }
+   },
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "out_alpha_nobg": {
+   "compare": "rgba",
+   "doc": "R, G and B unchecked, no Bg (an alpha-only output: black colour channels): R, G, B, A compared",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30.3,
+       15.7,
+       30.3,
+       15.7,
+       30.3,
+       15.7
+      ],
+      [
+       85.2,
+       40.1,
+       85.2,
+       40.1,
+       85.2,
+       40.1
+      ],
+      [
+       60.6,
+       85.4,
+       60.6,
+       85.4,
+       60.6,
+       85.4
+      ],
+      [
+       14.9,
+       55.5,
+       14.9,
+       55.5,
+       14.9,
+       55.5
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "out_alpha_nobg_merge": {
+   "compare": "rgba",
+   "doc": "R, G and B unchecked, no Bg (an alpha-only output), as the A input of a Merge over an opaque plate",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30.3,
+       15.7,
+       30.3,
+       15.7,
+       30.3,
+       15.7
+      ],
+      [
+       85.2,
+       40.1,
+       85.2,
+       40.1,
+       85.2,
+       40.1
+      ],
+      [
+       60.6,
+       85.4,
+       60.6,
+       85.4,
+       60.6,
+       85.4
+      ],
+      [
+       14.9,
+       55.5,
+       14.9,
+       55.5,
+       14.9,
+       55.5
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "merge": {
+    "operator": "over",
+    "plate": {
+     "color": [
+      0.2,
+      0.4,
+      0.6,
+      1.0
+     ]
+    }
+   },
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "out_rgba_merge": {
+   "doc": "R, G, B and A checked, no Bg, as the A input of a Merge over an opaque plate",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30.3,
+       15.7,
+       30.3,
+       15.7,
+       30.3,
+       15.7
+      ],
+      [
+       85.2,
+       40.1,
+       85.2,
+       40.1,
+       85.2,
+       40.1
+      ],
+      [
+       60.6,
+       85.4,
+       60.6,
+       85.4,
+       60.6,
+       85.4
+      ],
+      [
+       14.9,
+       55.5,
+       14.9,
+       55.5,
+       14.9,
+       55.5
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "merge": {
+    "operator": "over",
+    "plate": {
+     "color": [
+      0.2,
+      0.4,
+      0.6,
+      1.0
+     ]
+    }
+   },
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "paint_blur": {
+   "bg": {
+    "color": [
+     0.1,
+     0.1,
+     0.1,
+     1.0
+    ],
+    "rect": {
+     "box": [
+      50,
+      0,
+      100,
+      100
+     ],
+     "color": [
+      0.9,
+      0.6,
+      0.3,
+      1.0
+     ]
+    }
+   },
+   "doc": "blur stroke on an edge",
+   "items": [
+    {
+     "brush": "blur",
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "effect": 5.0,
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       50,
+       20,
+       1.0
+      ],
+      [
+       50,
+       22,
+       1.0
+      ],
+      [
+       50,
+       24,
+       1.0
+      ],
+      [
+       50,
+       26,
+       1.0
+      ],
+      [
+       50,
+       28,
+       1.0
+      ],
+      [
+       50,
+       30,
+       1.0
+      ],
+      [
+       50,
+       32,
+       1.0
+      ],
+      [
+       50,
+       34,
+       1.0
+      ],
+      [
+       50,
+       36,
+       1.0
+      ],
+      [
+       50,
+       38,
+       1.0
+      ],
+      [
+       50,
+       40,
+       1.0
+      ],
+      [
+       50,
+       42,
+       1.0
+      ],
+      [
+       50,
+       44,
+       1.0
+      ],
+      [
+       50,
+       46,
+       1.0
+      ],
+      [
+       50,
+       48,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       50,
+       52,
+       1.0
+      ],
+      [
+       50,
+       54,
+       1.0
+      ],
+      [
+       50,
+       56,
+       1.0
+      ],
+      [
+       50,
+       58,
+       1.0
+      ],
+      [
+       50,
+       60,
+       1.0
+      ],
+      [
+       50,
+       62,
+       1.0
+      ],
+      [
+       50,
+       64,
+       1.0
+      ],
+      [
+       50,
+       66,
+       1.0
+      ],
+      [
+       50,
+       68,
+       1.0
+      ],
+      [
+       50,
+       70,
+       1.0
+      ],
+      [
+       50,
+       72,
+       1.0
+      ],
+      [
+       50,
+       74,
+       1.0
+      ],
+      [
+       50,
+       76,
+       1.0
+      ],
+      [
+       50,
+       78,
+       1.0
+      ],
+      [
+       50,
+       80,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 20.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_burn": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "burn on grey",
+   "items": [
+    {
+     "brush": "burn",
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       50,
+       1.0
+      ],
+      [
+       22,
+       50,
+       1.0
+      ],
+      [
+       24,
+       50,
+       1.0
+      ],
+      [
+       26,
+       50,
+       1.0
+      ],
+      [
+       28,
+       50,
+       1.0
+      ],
+      [
+       30,
+       50,
+       1.0
+      ],
+      [
+       32,
+       50,
+       1.0
+      ],
+      [
+       34,
+       50,
+       1.0
+      ],
+      [
+       36,
+       50,
+       1.0
+      ],
+      [
+       38,
+       50,
+       1.0
+      ],
+      [
+       40,
+       50,
+       1.0
+      ],
+      [
+       42,
+       50,
+       1.0
+      ],
+      [
+       44,
+       50,
+       1.0
+      ],
+      [
+       46,
+       50,
+       1.0
+      ],
+      [
+       48,
+       50,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       52,
+       50,
+       1.0
+      ],
+      [
+       54,
+       50,
+       1.0
+      ],
+      [
+       56,
+       50,
+       1.0
+      ],
+      [
+       58,
+       50,
+       1.0
+      ],
+      [
+       60,
+       50,
+       1.0
+      ],
+      [
+       62,
+       50,
+       1.0
+      ],
+      [
+       64,
+       50,
+       1.0
+      ],
+      [
+       66,
+       50,
+       1.0
+      ],
+      [
+       68,
+       50,
+       1.0
+      ],
+      [
+       70,
+       50,
+       1.0
+      ],
+      [
+       72,
+       50,
+       1.0
+      ],
+      [
+       74,
+       50,
+       1.0
+      ],
+      [
+       76,
+       50,
+       1.0
+      ],
+      [
+       78,
+       50,
+       1.0
+      ],
+      [
+       80,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_clone": {
+   "bg": {
+    "color": [
+     0.1,
+     0.1,
+     0.1,
+     1.0
+    ],
+    "rect": {
+     "box": [
+      50,
+      0,
+      100,
+      100
+     ],
+     "color": [
+      0.9,
+      0.6,
+      0.3,
+      1.0
+     ]
+    }
+   },
+   "doc": "clone from 20 px to the left (source: the background, translated by 20, 0)",
+   "items": [
+    {
+     "brush": "clone",
+     "clone_offset": [
+      20.0,
+      0.0
+     ],
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       50,
+       20,
+       1.0
+      ],
+      [
+       50,
+       22,
+       1.0
+      ],
+      [
+       50,
+       24,
+       1.0
+      ],
+      [
+       50,
+       26,
+       1.0
+      ],
+      [
+       50,
+       28,
+       1.0
+      ],
+      [
+       50,
+       30,
+       1.0
+      ],
+      [
+       50,
+       32,
+       1.0
+      ],
+      [
+       50,
+       34,
+       1.0
+      ],
+      [
+       50,
+       36,
+       1.0
+      ],
+      [
+       50,
+       38,
+       1.0
+      ],
+      [
+       50,
+       40,
+       1.0
+      ],
+      [
+       50,
+       42,
+       1.0
+      ],
+      [
+       50,
+       44,
+       1.0
+      ],
+      [
+       50,
+       46,
+       1.0
+      ],
+      [
+       50,
+       48,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       50,
+       52,
+       1.0
+      ],
+      [
+       50,
+       54,
+       1.0
+      ],
+      [
+       50,
+       56,
+       1.0
+      ],
+      [
+       50,
+       58,
+       1.0
+      ],
+      [
+       50,
+       60,
+       1.0
+      ],
+      [
+       50,
+       62,
+       1.0
+      ],
+      [
+       50,
+       64,
+       1.0
+      ],
+      [
+       50,
+       66,
+       1.0
+      ],
+      [
+       50,
+       68,
+       1.0
+      ],
+      [
+       50,
+       70,
+       1.0
+      ],
+      [
+       50,
+       72,
+       1.0
+      ],
+      [
+       50,
+       74,
+       1.0
+      ],
+      [
+       50,
+       76,
+       1.0
+      ],
+      [
+       50,
+       78,
+       1.0
+      ],
+      [
+       50,
+       80,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_dodge": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "dodge on grey",
+   "items": [
+    {
+     "brush": "dodge",
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       50,
+       1.0
+      ],
+      [
+       22,
+       50,
+       1.0
+      ],
+      [
+       24,
+       50,
+       1.0
+      ],
+      [
+       26,
+       50,
+       1.0
+      ],
+      [
+       28,
+       50,
+       1.0
+      ],
+      [
+       30,
+       50,
+       1.0
+      ],
+      [
+       32,
+       50,
+       1.0
+      ],
+      [
+       34,
+       50,
+       1.0
+      ],
+      [
+       36,
+       50,
+       1.0
+      ],
+      [
+       38,
+       50,
+       1.0
+      ],
+      [
+       40,
+       50,
+       1.0
+      ],
+      [
+       42,
+       50,
+       1.0
+      ],
+      [
+       44,
+       50,
+       1.0
+      ],
+      [
+       46,
+       50,
+       1.0
+      ],
+      [
+       48,
+       50,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       52,
+       50,
+       1.0
+      ],
+      [
+       54,
+       50,
+       1.0
+      ],
+      [
+       56,
+       50,
+       1.0
+      ],
+      [
+       58,
+       50,
+       1.0
+      ],
+      [
+       60,
+       50,
+       1.0
+      ],
+      [
+       62,
+       50,
+       1.0
+      ],
+      [
+       64,
+       50,
+       1.0
+      ],
+      [
+       66,
+       50,
+       1.0
+      ],
+      [
+       68,
+       50,
+       1.0
+      ],
+      [
+       70,
+       50,
+       1.0
+      ],
+      [
+       72,
+       50,
+       1.0
+      ],
+      [
+       74,
+       50,
+       1.0
+      ],
+      [
+       76,
+       50,
+       1.0
+      ],
+      [
+       78,
+       50,
+       1.0
+      ],
+      [
+       80,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_dot": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "a single dab, hardness 0.5",
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 0.5,
+     "opacity": 1.0,
+     "points": [
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       50.01,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 20.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_eraser": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "eraser across a solid stroke (the reference: a stroke painting the background, as Natron's eraser does)",
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       50,
+       1.0
+      ],
+      [
+       22,
+       50,
+       1.0
+      ],
+      [
+       24,
+       50,
+       1.0
+      ],
+      [
+       26,
+       50,
+       1.0
+      ],
+      [
+       28,
+       50,
+       1.0
+      ],
+      [
+       30,
+       50,
+       1.0
+      ],
+      [
+       32,
+       50,
+       1.0
+      ],
+      [
+       34,
+       50,
+       1.0
+      ],
+      [
+       36,
+       50,
+       1.0
+      ],
+      [
+       38,
+       50,
+       1.0
+      ],
+      [
+       40,
+       50,
+       1.0
+      ],
+      [
+       42,
+       50,
+       1.0
+      ],
+      [
+       44,
+       50,
+       1.0
+      ],
+      [
+       46,
+       50,
+       1.0
+      ],
+      [
+       48,
+       50,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       52,
+       50,
+       1.0
+      ],
+      [
+       54,
+       50,
+       1.0
+      ],
+      [
+       56,
+       50,
+       1.0
+      ],
+      [
+       58,
+       50,
+       1.0
+      ],
+      [
+       60,
+       50,
+       1.0
+      ],
+      [
+       62,
+       50,
+       1.0
+      ],
+      [
+       64,
+       50,
+       1.0
+      ],
+      [
+       66,
+       50,
+       1.0
+      ],
+      [
+       68,
+       50,
+       1.0
+      ],
+      [
+       70,
+       50,
+       1.0
+      ],
+      [
+       72,
+       50,
+       1.0
+      ],
+      [
+       74,
+       50,
+       1.0
+      ],
+      [
+       76,
+       50,
+       1.0
+      ],
+      [
+       78,
+       50,
+       1.0
+      ],
+      [
+       80,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 30.0,
+     "type": "stroke"
+    },
+    {
+     "brush": "eraser",
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       50,
+       20,
+       1.0
+      ],
+      [
+       50,
+       22,
+       1.0
+      ],
+      [
+       50,
+       24,
+       1.0
+      ],
+      [
+       50,
+       26,
+       1.0
+      ],
+      [
+       50,
+       28,
+       1.0
+      ],
+      [
+       50,
+       30,
+       1.0
+      ],
+      [
+       50,
+       32,
+       1.0
+      ],
+      [
+       50,
+       34,
+       1.0
+      ],
+      [
+       50,
+       36,
+       1.0
+      ],
+      [
+       50,
+       38,
+       1.0
+      ],
+      [
+       50,
+       40,
+       1.0
+      ],
+      [
+       50,
+       42,
+       1.0
+      ],
+      [
+       50,
+       44,
+       1.0
+      ],
+      [
+       50,
+       46,
+       1.0
+      ],
+      [
+       50,
+       48,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       50,
+       52,
+       1.0
+      ],
+      [
+       50,
+       54,
+       1.0
+      ],
+      [
+       50,
+       56,
+       1.0
+      ],
+      [
+       50,
+       58,
+       1.0
+      ],
+      [
+       50,
+       60,
+       1.0
+      ],
+      [
+       50,
+       62,
+       1.0
+      ],
+      [
+       50,
+       64,
+       1.0
+      ],
+      [
+       50,
+       66,
+       1.0
+      ],
+      [
+       50,
+       68,
+       1.0
+      ],
+      [
+       50,
+       70,
+       1.0
+      ],
+      [
+       50,
+       72,
+       1.0
+      ],
+      [
+       50,
+       74,
+       1.0
+      ],
+      [
+       50,
+       76,
+       1.0
+      ],
+      [
+       50,
+       78,
+       1.0
+      ],
+      [
+       50,
+       80,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_hard": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "solid stroke, size 12, hardness 1",
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       50,
+       1.0
+      ],
+      [
+       22,
+       50,
+       1.0
+      ],
+      [
+       24,
+       50,
+       1.0
+      ],
+      [
+       26,
+       50,
+       1.0
+      ],
+      [
+       28,
+       50,
+       1.0
+      ],
+      [
+       30,
+       50,
+       1.0
+      ],
+      [
+       32,
+       50,
+       1.0
+      ],
+      [
+       34,
+       50,
+       1.0
+      ],
+      [
+       36,
+       50,
+       1.0
+      ],
+      [
+       38,
+       50,
+       1.0
+      ],
+      [
+       40,
+       50,
+       1.0
+      ],
+      [
+       42,
+       50,
+       1.0
+      ],
+      [
+       44,
+       50,
+       1.0
+      ],
+      [
+       46,
+       50,
+       1.0
+      ],
+      [
+       48,
+       50,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       52,
+       50,
+       1.0
+      ],
+      [
+       54,
+       50,
+       1.0
+      ],
+      [
+       56,
+       50,
+       1.0
+      ],
+      [
+       58,
+       50,
+       1.0
+      ],
+      [
+       60,
+       50,
+       1.0
+      ],
+      [
+       62,
+       50,
+       1.0
+      ],
+      [
+       64,
+       50,
+       1.0
+      ],
+      [
+       66,
+       50,
+       1.0
+      ],
+      [
+       68,
+       50,
+       1.0
+      ],
+      [
+       70,
+       50,
+       1.0
+      ],
+      [
+       72,
+       50,
+       1.0
+      ],
+      [
+       74,
+       50,
+       1.0
+      ],
+      [
+       76,
+       50,
+       1.0
+      ],
+      [
+       78,
+       50,
+       1.0
+      ],
+      [
+       80,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_nobg": {
+   "doc": "strokes with no background",
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 0.5,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       50,
+       1.0
+      ],
+      [
+       22,
+       50,
+       1.0
+      ],
+      [
+       24,
+       50,
+       1.0
+      ],
+      [
+       26,
+       50,
+       1.0
+      ],
+      [
+       28,
+       50,
+       1.0
+      ],
+      [
+       30,
+       50,
+       1.0
+      ],
+      [
+       32,
+       50,
+       1.0
+      ],
+      [
+       34,
+       50,
+       1.0
+      ],
+      [
+       36,
+       50,
+       1.0
+      ],
+      [
+       38,
+       50,
+       1.0
+      ],
+      [
+       40,
+       50,
+       1.0
+      ],
+      [
+       42,
+       50,
+       1.0
+      ],
+      [
+       44,
+       50,
+       1.0
+      ],
+      [
+       46,
+       50,
+       1.0
+      ],
+      [
+       48,
+       50,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       52,
+       50,
+       1.0
+      ],
+      [
+       54,
+       50,
+       1.0
+      ],
+      [
+       56,
+       50,
+       1.0
+      ],
+      [
+       58,
+       50,
+       1.0
+      ],
+      [
+       60,
+       50,
+       1.0
+      ],
+      [
+       62,
+       50,
+       1.0
+      ],
+      [
+       64,
+       50,
+       1.0
+      ],
+      [
+       66,
+       50,
+       1.0
+      ],
+      [
+       68,
+       50,
+       1.0
+      ],
+      [
+       70,
+       50,
+       1.0
+      ],
+      [
+       72,
+       50,
+       1.0
+      ],
+      [
+       74,
+       50,
+       1.0
+      ],
+      [
+       76,
+       50,
+       1.0
+      ],
+      [
+       78,
+       50,
+       1.0
+      ],
+      [
+       80,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    },
+    {
+     "brush": "solid",
+     "color": [
+      0.2,
+      0.4,
+      1.0
+     ],
+     "hardness": 1.0,
+     "opacity": 0.6,
+     "points": [
+      [
+       50,
+       20,
+       1.0
+      ],
+      [
+       50,
+       22,
+       1.0
+      ],
+      [
+       50,
+       24,
+       1.0
+      ],
+      [
+       50,
+       26,
+       1.0
+      ],
+      [
+       50,
+       28,
+       1.0
+      ],
+      [
+       50,
+       30,
+       1.0
+      ],
+      [
+       50,
+       32,
+       1.0
+      ],
+      [
+       50,
+       34,
+       1.0
+      ],
+      [
+       50,
+       36,
+       1.0
+      ],
+      [
+       50,
+       38,
+       1.0
+      ],
+      [
+       50,
+       40,
+       1.0
+      ],
+      [
+       50,
+       42,
+       1.0
+      ],
+      [
+       50,
+       44,
+       1.0
+      ],
+      [
+       50,
+       46,
+       1.0
+      ],
+      [
+       50,
+       48,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       50,
+       52,
+       1.0
+      ],
+      [
+       50,
+       54,
+       1.0
+      ],
+      [
+       50,
+       56,
+       1.0
+      ],
+      [
+       50,
+       58,
+       1.0
+      ],
+      [
+       50,
+       60,
+       1.0
+      ],
+      [
+       50,
+       62,
+       1.0
+      ],
+      [
+       50,
+       64,
+       1.0
+      ],
+      [
+       50,
+       66,
+       1.0
+      ],
+      [
+       50,
+       68,
+       1.0
+      ],
+      [
+       50,
+       70,
+       1.0
+      ],
+      [
+       50,
+       72,
+       1.0
+      ],
+      [
+       50,
+       74,
+       1.0
+      ],
+      [
+       50,
+       76,
+       1.0
+      ],
+      [
+       50,
+       78,
+       1.0
+      ],
+      [
+       50,
+       80,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_opacity": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "opacity 0.5",
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 1.0,
+     "opacity": 0.5,
+     "points": [
+      [
+       20,
+       50,
+       1.0
+      ],
+      [
+       22,
+       50,
+       1.0
+      ],
+      [
+       24,
+       50,
+       1.0
+      ],
+      [
+       26,
+       50,
+       1.0
+      ],
+      [
+       28,
+       50,
+       1.0
+      ],
+      [
+       30,
+       50,
+       1.0
+      ],
+      [
+       32,
+       50,
+       1.0
+      ],
+      [
+       34,
+       50,
+       1.0
+      ],
+      [
+       36,
+       50,
+       1.0
+      ],
+      [
+       38,
+       50,
+       1.0
+      ],
+      [
+       40,
+       50,
+       1.0
+      ],
+      [
+       42,
+       50,
+       1.0
+      ],
+      [
+       44,
+       50,
+       1.0
+      ],
+      [
+       46,
+       50,
+       1.0
+      ],
+      [
+       48,
+       50,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       52,
+       50,
+       1.0
+      ],
+      [
+       54,
+       50,
+       1.0
+      ],
+      [
+       56,
+       50,
+       1.0
+      ],
+      [
+       58,
+       50,
+       1.0
+      ],
+      [
+       60,
+       50,
+       1.0
+      ],
+      [
+       62,
+       50,
+       1.0
+      ],
+      [
+       64,
+       50,
+       1.0
+      ],
+      [
+       66,
+       50,
+       1.0
+      ],
+      [
+       68,
+       50,
+       1.0
+      ],
+      [
+       70,
+       50,
+       1.0
+      ],
+      [
+       72,
+       50,
+       1.0
+      ],
+      [
+       74,
+       50,
+       1.0
+      ],
+      [
+       76,
+       50,
+       1.0
+      ],
+      [
+       78,
+       50,
+       1.0
+      ],
+      [
+       80,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_pressure_opacity": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "pressure 0.2 to 1 alters the opacity",
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       50,
+       0.2
+      ],
+      [
+       22,
+       50,
+       0.22666666666666668
+      ],
+      [
+       24,
+       50,
+       0.25333333333333335
+      ],
+      [
+       26,
+       50,
+       0.28
+      ],
+      [
+       28,
+       50,
+       0.3066666666666667
+      ],
+      [
+       30,
+       50,
+       0.33333333333333337
+      ],
+      [
+       32,
+       50,
+       0.36000000000000004
+      ],
+      [
+       34,
+       50,
+       0.3866666666666667
+      ],
+      [
+       36,
+       50,
+       0.41333333333333333
+      ],
+      [
+       38,
+       50,
+       0.44000000000000006
+      ],
+      [
+       40,
+       50,
+       0.4666666666666667
+      ],
+      [
+       42,
+       50,
+       0.49333333333333335
+      ],
+      [
+       44,
+       50,
+       0.52
+      ],
+      [
+       46,
+       50,
+       0.5466666666666666
+      ],
+      [
+       48,
+       50,
+       0.5733333333333334
+      ],
+      [
+       50,
+       50,
+       0.6000000000000001
+      ],
+      [
+       52,
+       50,
+       0.6266666666666667
+      ],
+      [
+       54,
+       50,
+       0.6533333333333333
+      ],
+      [
+       56,
+       50,
+       0.68
+      ],
+      [
+       58,
+       50,
+       0.7066666666666668
+      ],
+      [
+       60,
+       50,
+       0.7333333333333334
+      ],
+      [
+       62,
+       50,
+       0.76
+      ],
+      [
+       64,
+       50,
+       0.7866666666666666
+      ],
+      [
+       66,
+       50,
+       0.8133333333333335
+      ],
+      [
+       68,
+       50,
+       0.8400000000000001
+      ],
+      [
+       70,
+       50,
+       0.8666666666666667
+      ],
+      [
+       72,
+       50,
+       0.8933333333333333
+      ],
+      [
+       74,
+       50,
+       0.9200000000000002
+      ],
+      [
+       76,
+       50,
+       0.9466666666666668
+      ],
+      [
+       78,
+       50,
+       0.9733333333333334
+      ],
+      [
+       80,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": true,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_pressure_size": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "pressure 0.2 to 1 alters the size",
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       50,
+       0.2
+      ],
+      [
+       22,
+       50,
+       0.22666666666666668
+      ],
+      [
+       24,
+       50,
+       0.25333333333333335
+      ],
+      [
+       26,
+       50,
+       0.28
+      ],
+      [
+       28,
+       50,
+       0.3066666666666667
+      ],
+      [
+       30,
+       50,
+       0.33333333333333337
+      ],
+      [
+       32,
+       50,
+       0.36000000000000004
+      ],
+      [
+       34,
+       50,
+       0.3866666666666667
+      ],
+      [
+       36,
+       50,
+       0.41333333333333333
+      ],
+      [
+       38,
+       50,
+       0.44000000000000006
+      ],
+      [
+       40,
+       50,
+       0.4666666666666667
+      ],
+      [
+       42,
+       50,
+       0.49333333333333335
+      ],
+      [
+       44,
+       50,
+       0.52
+      ],
+      [
+       46,
+       50,
+       0.5466666666666666
+      ],
+      [
+       48,
+       50,
+       0.5733333333333334
+      ],
+      [
+       50,
+       50,
+       0.6000000000000001
+      ],
+      [
+       52,
+       50,
+       0.6266666666666667
+      ],
+      [
+       54,
+       50,
+       0.6533333333333333
+      ],
+      [
+       56,
+       50,
+       0.68
+      ],
+      [
+       58,
+       50,
+       0.7066666666666668
+      ],
+      [
+       60,
+       50,
+       0.7333333333333334
+      ],
+      [
+       62,
+       50,
+       0.76
+      ],
+      [
+       64,
+       50,
+       0.7866666666666666
+      ],
+      [
+       66,
+       50,
+       0.8133333333333335
+      ],
+      [
+       68,
+       50,
+       0.8400000000000001
+      ],
+      [
+       70,
+       50,
+       0.8666666666666667
+      ],
+      [
+       72,
+       50,
+       0.8933333333333333
+      ],
+      [
+       74,
+       50,
+       0.9200000000000002
+      ],
+      [
+       76,
+       50,
+       0.9466666666666668
+      ],
+      [
+       78,
+       50,
+       0.9733333333333334
+      ],
+      [
+       80,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": true,
+     "size": 20.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_reveal": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "bg2": {
+    "color": [
+     0.8,
+     0.2,
+     0.1,
+     1.0
+    ]
+   },
+   "doc": "reveal the second background",
+   "items": [
+    {
+     "brush": "reveal",
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       50,
+       1.0
+      ],
+      [
+       22,
+       50,
+       1.0
+      ],
+      [
+       24,
+       50,
+       1.0
+      ],
+      [
+       26,
+       50,
+       1.0
+      ],
+      [
+       28,
+       50,
+       1.0
+      ],
+      [
+       30,
+       50,
+       1.0
+      ],
+      [
+       32,
+       50,
+       1.0
+      ],
+      [
+       34,
+       50,
+       1.0
+      ],
+      [
+       36,
+       50,
+       1.0
+      ],
+      [
+       38,
+       50,
+       1.0
+      ],
+      [
+       40,
+       50,
+       1.0
+      ],
+      [
+       42,
+       50,
+       1.0
+      ],
+      [
+       44,
+       50,
+       1.0
+      ],
+      [
+       46,
+       50,
+       1.0
+      ],
+      [
+       48,
+       50,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       52,
+       50,
+       1.0
+      ],
+      [
+       54,
+       50,
+       1.0
+      ],
+      [
+       56,
+       50,
+       1.0
+      ],
+      [
+       58,
+       50,
+       1.0
+      ],
+      [
+       60,
+       50,
+       1.0
+      ],
+      [
+       62,
+       50,
+       1.0
+      ],
+      [
+       64,
+       50,
+       1.0
+      ],
+      [
+       66,
+       50,
+       1.0
+      ],
+      [
+       68,
+       50,
+       1.0
+      ],
+      [
+       70,
+       50,
+       1.0
+      ],
+      [
+       72,
+       50,
+       1.0
+      ],
+      [
+       74,
+       50,
+       1.0
+      ],
+      [
+       76,
+       50,
+       1.0
+      ],
+      [
+       78,
+       50,
+       1.0
+      ],
+      [
+       80,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_sharpen": {
+   "bg": {
+    "color": [
+     0.1,
+     0.1,
+     0.1,
+     1.0
+    ],
+    "rect": {
+     "box": [
+      50,
+      0,
+      100,
+      100
+     ],
+     "color": [
+      0.9,
+      0.6,
+      0.3,
+      1.0
+     ]
+    }
+   },
+   "doc": "sharpen stroke on an edge, effect 20 (a stroke with no effect fails: mean 0.007)",
+   "items": [
+    {
+     "brush": "sharpen",
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "effect": 20.0,
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       50,
+       20,
+       1.0
+      ],
+      [
+       50,
+       22,
+       1.0
+      ],
+      [
+       50,
+       24,
+       1.0
+      ],
+      [
+       50,
+       26,
+       1.0
+      ],
+      [
+       50,
+       28,
+       1.0
+      ],
+      [
+       50,
+       30,
+       1.0
+      ],
+      [
+       50,
+       32,
+       1.0
+      ],
+      [
+       50,
+       34,
+       1.0
+      ],
+      [
+       50,
+       36,
+       1.0
+      ],
+      [
+       50,
+       38,
+       1.0
+      ],
+      [
+       50,
+       40,
+       1.0
+      ],
+      [
+       50,
+       42,
+       1.0
+      ],
+      [
+       50,
+       44,
+       1.0
+      ],
+      [
+       50,
+       46,
+       1.0
+      ],
+      [
+       50,
+       48,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       50,
+       52,
+       1.0
+      ],
+      [
+       50,
+       54,
+       1.0
+      ],
+      [
+       50,
+       56,
+       1.0
+      ],
+      [
+       50,
+       58,
+       1.0
+      ],
+      [
+       50,
+       60,
+       1.0
+      ],
+      [
+       50,
+       62,
+       1.0
+      ],
+      [
+       50,
+       64,
+       1.0
+      ],
+      [
+       50,
+       66,
+       1.0
+      ],
+      [
+       50,
+       68,
+       1.0
+      ],
+      [
+       50,
+       70,
+       1.0
+      ],
+      [
+       50,
+       72,
+       1.0
+      ],
+      [
+       50,
+       74,
+       1.0
+      ],
+      [
+       50,
+       76,
+       1.0
+      ],
+      [
+       50,
+       78,
+       1.0
+      ],
+      [
+       50,
+       80,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 20.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_size": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "size 30",
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       50,
+       1.0
+      ],
+      [
+       22,
+       50,
+       1.0
+      ],
+      [
+       24,
+       50,
+       1.0
+      ],
+      [
+       26,
+       50,
+       1.0
+      ],
+      [
+       28,
+       50,
+       1.0
+      ],
+      [
+       30,
+       50,
+       1.0
+      ],
+      [
+       32,
+       50,
+       1.0
+      ],
+      [
+       34,
+       50,
+       1.0
+      ],
+      [
+       36,
+       50,
+       1.0
+      ],
+      [
+       38,
+       50,
+       1.0
+      ],
+      [
+       40,
+       50,
+       1.0
+      ],
+      [
+       42,
+       50,
+       1.0
+      ],
+      [
+       44,
+       50,
+       1.0
+      ],
+      [
+       46,
+       50,
+       1.0
+      ],
+      [
+       48,
+       50,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       52,
+       50,
+       1.0
+      ],
+      [
+       54,
+       50,
+       1.0
+      ],
+      [
+       56,
+       50,
+       1.0
+      ],
+      [
+       58,
+       50,
+       1.0
+      ],
+      [
+       60,
+       50,
+       1.0
+      ],
+      [
+       62,
+       50,
+       1.0
+      ],
+      [
+       64,
+       50,
+       1.0
+      ],
+      [
+       66,
+       50,
+       1.0
+      ],
+      [
+       68,
+       50,
+       1.0
+      ],
+      [
+       70,
+       50,
+       1.0
+      ],
+      [
+       72,
+       50,
+       1.0
+      ],
+      [
+       74,
+       50,
+       1.0
+      ],
+      [
+       76,
+       50,
+       1.0
+      ],
+      [
+       78,
+       50,
+       1.0
+      ],
+      [
+       80,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 30.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_smear": {
+   "bg": {
+    "color": [
+     0.1,
+     0.1,
+     0.1,
+     1.0
+    ],
+    "rect": {
+     "box": [
+      50,
+      0,
+      100,
+      100
+     ],
+     "color": [
+      0.9,
+      0.6,
+      0.3,
+      1.0
+     ]
+    }
+   },
+   "doc": "smear across an edge",
+   "items": [
+    {
+     "brush": "smear",
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       30,
+       50,
+       1.0
+      ],
+      [
+       32,
+       50,
+       1.0
+      ],
+      [
+       34,
+       50,
+       1.0
+      ],
+      [
+       36,
+       50,
+       1.0
+      ],
+      [
+       38,
+       50,
+       1.0
+      ],
+      [
+       40,
+       50,
+       1.0
+      ],
+      [
+       42,
+       50,
+       1.0
+      ],
+      [
+       44,
+       50,
+       1.0
+      ],
+      [
+       46,
+       50,
+       1.0
+      ],
+      [
+       48,
+       50,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       52,
+       50,
+       1.0
+      ],
+      [
+       54,
+       50,
+       1.0
+      ],
+      [
+       56,
+       50,
+       1.0
+      ],
+      [
+       58,
+       50,
+       1.0
+      ],
+      [
+       60,
+       50,
+       1.0
+      ],
+      [
+       62,
+       50,
+       1.0
+      ],
+      [
+       64,
+       50,
+       1.0
+      ],
+      [
+       66,
+       50,
+       1.0
+      ],
+      [
+       68,
+       50,
+       1.0
+      ],
+      [
+       70,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_soft": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "hardness 0.5",
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 0.5,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       50,
+       1.0
+      ],
+      [
+       22,
+       50,
+       1.0
+      ],
+      [
+       24,
+       50,
+       1.0
+      ],
+      [
+       26,
+       50,
+       1.0
+      ],
+      [
+       28,
+       50,
+       1.0
+      ],
+      [
+       30,
+       50,
+       1.0
+      ],
+      [
+       32,
+       50,
+       1.0
+      ],
+      [
+       34,
+       50,
+       1.0
+      ],
+      [
+       36,
+       50,
+       1.0
+      ],
+      [
+       38,
+       50,
+       1.0
+      ],
+      [
+       40,
+       50,
+       1.0
+      ],
+      [
+       42,
+       50,
+       1.0
+      ],
+      [
+       44,
+       50,
+       1.0
+      ],
+      [
+       46,
+       50,
+       1.0
+      ],
+      [
+       48,
+       50,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       52,
+       50,
+       1.0
+      ],
+      [
+       54,
+       50,
+       1.0
+      ],
+      [
+       56,
+       50,
+       1.0
+      ],
+      [
+       58,
+       50,
+       1.0
+      ],
+      [
+       60,
+       50,
+       1.0
+      ],
+      [
+       62,
+       50,
+       1.0
+      ],
+      [
+       64,
+       50,
+       1.0
+      ],
+      [
+       66,
+       50,
+       1.0
+      ],
+      [
+       68,
+       50,
+       1.0
+      ],
+      [
+       70,
+       50,
+       1.0
+      ],
+      [
+       72,
+       50,
+       1.0
+      ],
+      [
+       74,
+       50,
+       1.0
+      ],
+      [
+       76,
+       50,
+       1.0
+      ],
+      [
+       78,
+       50,
+       1.0
+      ],
+      [
+       80,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "paint_softest": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "hardness 0",
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 0.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       50,
+       1.0
+      ],
+      [
+       22,
+       50,
+       1.0
+      ],
+      [
+       24,
+       50,
+       1.0
+      ],
+      [
+       26,
+       50,
+       1.0
+      ],
+      [
+       28,
+       50,
+       1.0
+      ],
+      [
+       30,
+       50,
+       1.0
+      ],
+      [
+       32,
+       50,
+       1.0
+      ],
+      [
+       34,
+       50,
+       1.0
+      ],
+      [
+       36,
+       50,
+       1.0
+      ],
+      [
+       38,
+       50,
+       1.0
+      ],
+      [
+       40,
+       50,
+       1.0
+      ],
+      [
+       42,
+       50,
+       1.0
+      ],
+      [
+       44,
+       50,
+       1.0
+      ],
+      [
+       46,
+       50,
+       1.0
+      ],
+      [
+       48,
+       50,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       52,
+       50,
+       1.0
+      ],
+      [
+       54,
+       50,
+       1.0
+      ],
+      [
+       56,
+       50,
+       1.0
+      ],
+      [
+       58,
+       50,
+       1.0
+      ],
+      [
+       60,
+       50,
+       1.0
+      ],
+      [
+       62,
+       50,
+       1.0
+      ],
+      [
+       64,
+       50,
+       1.0
+      ],
+      [
+       66,
+       50,
+       1.0
+      ],
+      [
+       68,
+       50,
+       1.0
+      ],
+      [
+       70,
+       50,
+       1.0
+      ],
+      [
+       72,
+       50,
+       1.0
+      ],
+      [
+       74,
+       50,
+       1.0
+      ],
+      [
+       76,
+       50,
+       1.0
+      ],
+      [
+       78,
+       50,
+       1.0
+      ],
+      [
+       80,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "proxy_shape": {
+   "doc": "feathered blob rendered at render scale 0.5 (proxy)",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 6.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       50,
+       20,
+       33.431,
+       20,
+       66.569,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha",
+   "render_scale": 0.5
+  },
+  "roto_bg_color-burn": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode color-burn",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "color-burn",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_bg_color-dodge": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode color-dodge",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "color-dodge",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_bg_difference": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode difference",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "difference",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_bg_exclusion": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode exclusion",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "exclusion",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_bg_from": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode from",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "from",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_bg_hard-light": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode hard-light",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "hard-light",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_bg_max": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode max",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "max",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_bg_min": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode min",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "min",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_bg_minus": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode minus",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "minus",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_bg_multiply": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode multiply",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "multiply",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_bg_over": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode over",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "over",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_bg_overlay": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode overlay",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "overlay",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_bg_plus": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode plus",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "plus",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_bg_screen": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode screen",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "screen",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_bg_soft-light": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "shape composited on a background with blending mode soft-light",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "soft-light",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_blob": {
+   "doc": "smooth closed Bezier, points and tangents (one asymmetric)",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_blob_cw": {
+   "doc": "the same shape drawn clockwise",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       50,
+       20,
+       33.431,
+       20,
+       66.569
+      ],
+      [
+       50,
+       80,
+       33.431,
+       80,
+       66.569,
+       80
+      ],
+      [
+       80,
+       50,
+       80,
+       66.569,
+       80,
+       33.431
+      ],
+      [
+       50,
+       20,
+       73.19659999999999,
+       20,
+       40.0586,
+       20
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_falloff_0p5": {
+   "doc": "feather 10, falloff 0.5",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 0.5,
+     "feather": 10.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_falloff_2p0": {
+   "doc": "feather 10, falloff 2",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 2.0,
+     "feather": 10.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_falloff_curve_easeIn": {
+   "doc": "feather 10, fall-off curve easeIn, fall-off 1",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "falloff_curve": "easeIn",
+     "feather": 10.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_falloff_curve_easeIn_2": {
+   "doc": "feather 10, fall-off curve easeIn, fall-off 2",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 2.0,
+     "falloff_curve": "easeIn",
+     "feather": 10.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_falloff_curve_easeOut": {
+   "doc": "feather 10, fall-off curve easeOut, fall-off 1",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "falloff_curve": "easeOut",
+     "feather": 10.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_falloff_curve_easeOut_2": {
+   "doc": "feather 10, fall-off curve easeOut, fall-off 2",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 2.0,
+     "falloff_curve": "easeOut",
+     "feather": 10.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_falloff_curve_smooth": {
+   "doc": "feather 10, fall-off curve smooth, fall-off 1",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "falloff_curve": "smooth",
+     "feather": 10.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_falloff_curve_smooth_2": {
+   "doc": "feather 10, fall-off curve smooth, fall-off 2",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 2.0,
+     "falloff_curve": "smooth",
+     "feather": 10.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_feather_10": {
+   "doc": "outward feather of 10 pixels, falloff 1",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 10.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_feather_20": {
+   "doc": "outward feather of 20 pixels, falloff 1",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 20.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_feather_3": {
+   "doc": "outward feather of 3 pixels, falloff 1",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 3.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_feather_blob_cw": {
+   "doc": "outward feather on a clockwise smooth shape",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 10.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       50,
+       20,
+       33.431,
+       20,
+       66.569
+      ],
+      [
+       50,
+       80,
+       33.431,
+       80,
+       66.569,
+       80
+      ],
+      [
+       80,
+       50,
+       80,
+       66.569,
+       80,
+       33.431
+      ],
+      [
+       50,
+       20,
+       73.19659999999999,
+       20,
+       40.0586,
+       20
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_feather_neg": {
+   "doc": "inward feather of 10 pixels",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": -10.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_inverted": {
+   "doc": "inverted shape",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "inverted": true,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_layers": {
+   "doc": "two overlapping shapes: the second one (red bottom-left first, blue on top)",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.7,
+     "operator": "over",
+     "points": [
+      [
+       15,
+       15,
+       15,
+       15,
+       15,
+       15
+      ],
+      [
+       65,
+       15,
+       65,
+       15,
+       65,
+       15
+      ],
+      [
+       65,
+       65,
+       65,
+       65,
+       65,
+       65
+      ],
+      [
+       15,
+       65,
+       15,
+       65,
+       15,
+       65
+      ]
+     ],
+     "type": "bezier"
+    },
+    {
+     "color": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.7,
+     "operator": "over",
+     "points": [
+      [
+       35,
+       35,
+       35,
+       35,
+       35,
+       35
+      ],
+      [
+       85,
+       35,
+       85,
+       35,
+       85,
+       35
+      ],
+      [
+       85,
+       85,
+       85,
+       85,
+       85,
+       85
+      ],
+      [
+       35,
+       85,
+       35,
+       85,
+       35,
+       85
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_layers_swapped": {
+   "doc": "the same shapes in the other order",
+   "items": [
+    {
+     "color": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.7,
+     "operator": "over",
+     "points": [
+      [
+       35,
+       35,
+       35,
+       35,
+       35,
+       35
+      ],
+      [
+       85,
+       35,
+       85,
+       35,
+       85,
+       35
+      ],
+      [
+       85,
+       85,
+       85,
+       85,
+       85,
+       85
+      ],
+      [
+       35,
+       85,
+       35,
+       85,
+       35,
+       85
+      ]
+     ],
+     "type": "bezier"
+    },
+    {
+     "color": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.7,
+     "operator": "over",
+     "points": [
+      [
+       15,
+       15,
+       15,
+       15,
+       15,
+       15
+      ],
+      [
+       65,
+       15,
+       65,
+       15,
+       65,
+       15
+      ],
+      [
+       65,
+       65,
+       65,
+       65,
+       65,
+       65
+      ],
+      [
+       15,
+       65,
+       15,
+       65,
+       15,
+       65
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_lifetime_from_start": {
+   "doc": "a square drawn up to frame 4",
+   "frames": [
+    1,
+    4,
+    5
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "lifetime": {
+      "frame": 4,
+      "type": "from_start"
+     },
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_lifetime_range": {
+   "doc": "a square drawn on frames 3 to 5",
+   "frames": [
+    2,
+    3,
+    5,
+    6
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "lifetime": {
+      "range": [
+       3,
+       5
+      ],
+      "type": "range"
+     },
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_lifetime_to_end": {
+   "doc": "a square drawn from frame 4 on",
+   "frames": [
+    3,
+    4,
+    8
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "lifetime": {
+      "frame": 4,
+      "type": "to_end"
+     },
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_motionblur": {
+   "doc": "square moving 20 px per frame, motion blur 1, shutter 0.5 centred",
+   "frames": [
+    2
+   ],
+   "items": [
+    {
+     "animate_dx": [
+      1,
+      0.0,
+      2,
+      20.0
+     ],
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "motionblur": 1.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "shutter": 0.5,
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_opacity": {
+   "doc": "shape opacity 0.5",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.5,
+     "operator": "over",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_premult": {
+   "bg": {
+    "color": [
+     0.6,
+     0.4,
+     0.2,
+     0.5
+    ]
+   },
+   "doc": "RGBA shape (opacity 0.5) over a background of alpha 0.5, with premultiply on",
+   "items": [
+    {
+     "color": [
+      0.2,
+      0.6,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.5,
+     "operator": "over",
+     "points": [
+      [
+       50,
+       20,
+       33.431,
+       20,
+       66.569,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba",
+   "premultiply": true
+  },
+  "roto_premult_two": {
+   "bg": {
+    "color": [
+     0.6,
+     0.4,
+     0.2,
+     0.5
+    ]
+   },
+   "doc": "two RGBA shapes, the top one minus, over a background of alpha 0.5, with premultiply on: the colour is multiplied by the alpha of both shapes",
+   "items": [
+    {
+     "color": [
+      0.2,
+      0.6,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.5,
+     "operator": "over",
+     "points": [
+      [
+       10,
+       10,
+       10,
+       10,
+       10,
+       10
+      ],
+      [
+       60,
+       10,
+       60,
+       10,
+       60,
+       10
+      ],
+      [
+       60,
+       60,
+       60,
+       60,
+       60,
+       60
+      ],
+      [
+       10,
+       60,
+       10,
+       60,
+       10,
+       60
+      ]
+     ],
+     "type": "bezier"
+    },
+    {
+     "color": [
+      1.0,
+      0.2,
+      0.4
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.8,
+     "operator": "minus",
+     "points": [
+      [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ],
+      [
+       90,
+       40,
+       90,
+       40,
+       90,
+       40
+      ],
+      [
+       90,
+       90,
+       90,
+       90,
+       90,
+       90
+      ],
+      [
+       40,
+       90,
+       40,
+       90,
+       40,
+       90
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba",
+   "premultiply": true
+  },
+  "roto_rgba": {
+   "doc": "RGBA output, shape colour, no background",
+   "items": [
+    {
+     "color": [
+      0.2,
+      0.5,
+      0.8
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       50,
+       20,
+       40.0586,
+       20,
+       73.19659999999999,
+       20
+      ],
+      [
+       80,
+       50,
+       80,
+       33.431,
+       80,
+       66.569
+      ],
+      [
+       50,
+       80,
+       66.569,
+       80,
+       33.431,
+       80
+      ],
+      [
+       20,
+       50,
+       20,
+       66.569,
+       20,
+       33.431
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_square": {
+   "doc": "closed polygon on pixel edges: no antialiasing",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_tilted": {
+   "doc": "polygon off the pixel grid: edge antialiasing",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30.3,
+       15.7,
+       30.3,
+       15.7,
+       30.3,
+       15.7
+      ],
+      [
+       85.2,
+       40.1,
+       85.2,
+       40.1,
+       85.2,
+       40.1
+      ],
+      [
+       60.6,
+       85.4,
+       60.6,
+       85.4,
+       60.6,
+       85.4
+      ],
+      [
+       14.9,
+       55.5,
+       14.9,
+       55.5,
+       14.9,
+       55.5
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "shape_transform": {
+   "doc": "shape transform: translate 8, -5, rotate 30, scale 1.2, 0.8 about 50, 50",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "transform": {
+      "center": [
+       50.0,
+       50.0
+      ],
+      "rotate": 30.0,
+      "scale": [
+       1.2,
+       0.8
+      ],
+      "translate": [
+       8.0,
+       -5.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "shape_transform_anim": {
+   "doc": "shape translation keyed 0 at 1, 30 at 9",
+   "frames": [
+    1,
+    5,
+    9
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "transform_keys": {
+      "1": [
+       0.0,
+       0.0
+      ],
+      "9": [
+       30.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "shapes_difference": {
+   "doc": "two overlapping shapes, the top one with the blending mode difference, no Bg",
+   "items": [
+    {
+     "color": [
+      0.8,
+      0.4,
+      0.2
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.7,
+     "operator": "over",
+     "points": [
+      [
+       15,
+       15,
+       15,
+       15,
+       15,
+       15
+      ],
+      [
+       65,
+       15,
+       65,
+       15,
+       65,
+       15
+      ],
+      [
+       65,
+       65,
+       65,
+       65,
+       65,
+       65
+      ],
+      [
+       15,
+       65,
+       15,
+       65,
+       15,
+       65
+      ]
+     ],
+     "type": "bezier"
+    },
+    {
+     "color": [
+      0.2,
+      0.5,
+      0.9
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.6,
+     "operator": "difference",
+     "points": [
+      [
+       35,
+       35,
+       35,
+       35,
+       35,
+       35
+      ],
+      [
+       85,
+       35,
+       85,
+       35,
+       85,
+       35
+      ],
+      [
+       85,
+       85,
+       85,
+       85,
+       85,
+       85
+      ],
+      [
+       35,
+       85,
+       35,
+       85,
+       35,
+       85
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "shapes_from": {
+   "doc": "two overlapping shapes, the top one with the blending mode from, no Bg",
+   "items": [
+    {
+     "color": [
+      0.8,
+      0.4,
+      0.2
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.7,
+     "operator": "over",
+     "points": [
+      [
+       15,
+       15,
+       15,
+       15,
+       15,
+       15
+      ],
+      [
+       65,
+       15,
+       65,
+       15,
+       65,
+       15
+      ],
+      [
+       65,
+       65,
+       65,
+       65,
+       65,
+       65
+      ],
+      [
+       15,
+       65,
+       15,
+       65,
+       15,
+       65
+      ]
+     ],
+     "type": "bezier"
+    },
+    {
+     "color": [
+      0.2,
+      0.5,
+      0.9
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.6,
+     "operator": "from",
+     "points": [
+      [
+       35,
+       35,
+       35,
+       35,
+       35,
+       35
+      ],
+      [
+       85,
+       35,
+       85,
+       35,
+       85,
+       35
+      ],
+      [
+       85,
+       85,
+       85,
+       85,
+       85,
+       85
+      ],
+      [
+       35,
+       85,
+       35,
+       85,
+       35,
+       85
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "shapes_max": {
+   "doc": "two overlapping shapes, the top one with the blending mode max, no Bg",
+   "items": [
+    {
+     "color": [
+      0.8,
+      0.4,
+      0.2
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.7,
+     "operator": "over",
+     "points": [
+      [
+       15,
+       15,
+       15,
+       15,
+       15,
+       15
+      ],
+      [
+       65,
+       15,
+       65,
+       15,
+       65,
+       15
+      ],
+      [
+       65,
+       65,
+       65,
+       65,
+       65,
+       65
+      ],
+      [
+       15,
+       65,
+       15,
+       65,
+       15,
+       65
+      ]
+     ],
+     "type": "bezier"
+    },
+    {
+     "color": [
+      0.2,
+      0.5,
+      0.9
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.6,
+     "operator": "max",
+     "points": [
+      [
+       35,
+       35,
+       35,
+       35,
+       35,
+       35
+      ],
+      [
+       85,
+       35,
+       85,
+       35,
+       85,
+       35
+      ],
+      [
+       85,
+       85,
+       85,
+       85,
+       85,
+       85
+      ],
+      [
+       35,
+       85,
+       35,
+       85,
+       35,
+       85
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "shapes_min": {
+   "doc": "two overlapping shapes, the top one with the blending mode min, no Bg",
+   "items": [
+    {
+     "color": [
+      0.8,
+      0.4,
+      0.2
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.7,
+     "operator": "over",
+     "points": [
+      [
+       15,
+       15,
+       15,
+       15,
+       15,
+       15
+      ],
+      [
+       65,
+       15,
+       65,
+       15,
+       65,
+       15
+      ],
+      [
+       65,
+       65,
+       65,
+       65,
+       65,
+       65
+      ],
+      [
+       15,
+       65,
+       15,
+       65,
+       15,
+       65
+      ]
+     ],
+     "type": "bezier"
+    },
+    {
+     "color": [
+      0.2,
+      0.5,
+      0.9
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.6,
+     "operator": "min",
+     "points": [
+      [
+       35,
+       35,
+       35,
+       35,
+       35,
+       35
+      ],
+      [
+       85,
+       35,
+       85,
+       35,
+       85,
+       35
+      ],
+      [
+       85,
+       85,
+       85,
+       85,
+       85,
+       85
+      ],
+      [
+       35,
+       85,
+       35,
+       85,
+       35,
+       85
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "shapes_minus": {
+   "doc": "two overlapping shapes, the top one with the blending mode minus, no Bg",
+   "items": [
+    {
+     "color": [
+      0.8,
+      0.4,
+      0.2
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.7,
+     "operator": "over",
+     "points": [
+      [
+       15,
+       15,
+       15,
+       15,
+       15,
+       15
+      ],
+      [
+       65,
+       15,
+       65,
+       15,
+       65,
+       15
+      ],
+      [
+       65,
+       65,
+       65,
+       65,
+       65,
+       65
+      ],
+      [
+       15,
+       65,
+       15,
+       65,
+       15,
+       65
+      ]
+     ],
+     "type": "bezier"
+    },
+    {
+     "color": [
+      0.2,
+      0.5,
+      0.9
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.6,
+     "operator": "minus",
+     "points": [
+      [
+       35,
+       35,
+       35,
+       35,
+       35,
+       35
+      ],
+      [
+       85,
+       35,
+       85,
+       35,
+       85,
+       35
+      ],
+      [
+       85,
+       85,
+       85,
+       85,
+       85,
+       85
+      ],
+      [
+       35,
+       85,
+       35,
+       85,
+       35,
+       85
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "shapes_multiply": {
+   "doc": "two overlapping shapes, the top one with the blending mode multiply, no Bg",
+   "items": [
+    {
+     "color": [
+      0.8,
+      0.4,
+      0.2
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.7,
+     "operator": "over",
+     "points": [
+      [
+       15,
+       15,
+       15,
+       15,
+       15,
+       15
+      ],
+      [
+       65,
+       15,
+       65,
+       15,
+       65,
+       15
+      ],
+      [
+       65,
+       65,
+       65,
+       65,
+       65,
+       65
+      ],
+      [
+       15,
+       65,
+       15,
+       65,
+       15,
+       65
+      ]
+     ],
+     "type": "bezier"
+    },
+    {
+     "color": [
+      0.2,
+      0.5,
+      0.9
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.6,
+     "operator": "multiply",
+     "points": [
+      [
+       35,
+       35,
+       35,
+       35,
+       35,
+       35
+      ],
+      [
+       85,
+       35,
+       85,
+       35,
+       85,
+       35
+      ],
+      [
+       85,
+       85,
+       85,
+       85,
+       85,
+       85
+      ],
+      [
+       35,
+       85,
+       35,
+       85,
+       35,
+       85
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "shapes_plus": {
+   "doc": "two overlapping shapes, the top one with the blending mode plus, no Bg",
+   "items": [
+    {
+     "color": [
+      0.8,
+      0.4,
+      0.2
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.7,
+     "operator": "over",
+     "points": [
+      [
+       15,
+       15,
+       15,
+       15,
+       15,
+       15
+      ],
+      [
+       65,
+       15,
+       65,
+       15,
+       65,
+       15
+      ],
+      [
+       65,
+       65,
+       65,
+       65,
+       65,
+       65
+      ],
+      [
+       15,
+       65,
+       15,
+       65,
+       15,
+       65
+      ]
+     ],
+     "type": "bezier"
+    },
+    {
+     "color": [
+      0.2,
+      0.5,
+      0.9
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.6,
+     "operator": "plus",
+     "points": [
+      [
+       35,
+       35,
+       35,
+       35,
+       35,
+       35
+      ],
+      [
+       85,
+       35,
+       85,
+       35,
+       85,
+       35
+      ],
+      [
+       85,
+       85,
+       85,
+       85,
+       85,
+       85
+      ],
+      [
+       35,
+       85,
+       35,
+       85,
+       35,
+       85
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "shapes_screen": {
+   "doc": "two overlapping shapes, the top one with the blending mode screen, no Bg",
+   "items": [
+    {
+     "color": [
+      0.8,
+      0.4,
+      0.2
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.7,
+     "operator": "over",
+     "points": [
+      [
+       15,
+       15,
+       15,
+       15,
+       15,
+       15
+      ],
+      [
+       65,
+       15,
+       65,
+       15,
+       65,
+       15
+      ],
+      [
+       65,
+       65,
+       65,
+       65,
+       65,
+       65
+      ],
+      [
+       15,
+       65,
+       15,
+       65,
+       15,
+       65
+      ]
+     ],
+     "type": "bezier"
+    },
+    {
+     "color": [
+      0.2,
+      0.5,
+      0.9
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.6,
+     "operator": "screen",
+     "points": [
+      [
+       35,
+       35,
+       35,
+       35,
+       35,
+       35
+      ],
+      [
+       85,
+       35,
+       85,
+       35,
+       85,
+       35
+      ],
+      [
+       85,
+       85,
+       85,
+       85,
+       85,
+       85
+      ],
+      [
+       35,
+       85,
+       35,
+       85,
+       35,
+       85
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "stroke_transform": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "paint stroke rotated 45 about 50, 50",
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       50,
+       1.0
+      ],
+      [
+       22,
+       50,
+       1.0
+      ],
+      [
+       24,
+       50,
+       1.0
+      ],
+      [
+       26,
+       50,
+       1.0
+      ],
+      [
+       28,
+       50,
+       1.0
+      ],
+      [
+       30,
+       50,
+       1.0
+      ],
+      [
+       32,
+       50,
+       1.0
+      ],
+      [
+       34,
+       50,
+       1.0
+      ],
+      [
+       36,
+       50,
+       1.0
+      ],
+      [
+       38,
+       50,
+       1.0
+      ],
+      [
+       40,
+       50,
+       1.0
+      ],
+      [
+       42,
+       50,
+       1.0
+      ],
+      [
+       44,
+       50,
+       1.0
+      ],
+      [
+       46,
+       50,
+       1.0
+      ],
+      [
+       48,
+       50,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       52,
+       50,
+       1.0
+      ],
+      [
+       54,
+       50,
+       1.0
+      ],
+      [
+       56,
+       50,
+       1.0
+      ],
+      [
+       58,
+       50,
+       1.0
+      ],
+      [
+       60,
+       50,
+       1.0
+      ],
+      [
+       62,
+       50,
+       1.0
+      ],
+      [
+       64,
+       50,
+       1.0
+      ],
+      [
+       66,
+       50,
+       1.0
+      ],
+      [
+       68,
+       50,
+       1.0
+      ],
+      [
+       70,
+       50,
+       1.0
+      ],
+      [
+       72,
+       50,
+       1.0
+      ],
+      [
+       74,
+       50,
+       1.0
+      ],
+      [
+       76,
+       50,
+       1.0
+      ],
+      [
+       78,
+       50,
+       1.0
+      ],
+      [
+       80,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "transform": {
+      "center": [
+       50.0,
+       50.0
+      ],
+      "rotate": 45.0,
+      "scale": [
+       1.0,
+       1.0
+      ],
+      "translate": [
+       0.0,
+       0.0
+      ]
+     },
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "tool_ellipse": {
+   "doc": "ellipse tool (centre 50, 50, diameter 90) against a 4-point circle",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       50,
+       5,
+       25.1465,
+       5,
+       74.8535,
+       5
+      ],
+      [
+       95,
+       50,
+       95,
+       25.1465,
+       95,
+       74.8535
+      ],
+      [
+       50,
+       95,
+       74.8535,
+       95,
+       25.1465,
+       95
+      ],
+      [
+       5,
+       50,
+       5,
+       74.8535,
+       5,
+       25.1465
+      ]
+     ],
+     "tool": [
+      "ellipse",
+      50.0,
+      50.0,
+      90.0,
+      true
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "tool_rectangle": {
+   "doc": "rectangle tool (top-left 20, 80, size 60) against a square",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ]
+     ],
+     "tool": [
+      "rectangle",
+      20.0,
+      80.0,
+      60.0
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  }
+ },
+ "format": [
+  100,
+  100
+ ],
+ "tolerance": {
+  "paint": {
+   "max": 0.01,
+   "mean": 0.002,
+   "signed": 0.002
+  },
+  "roto": {
+   "max": 0.01,
+   "mean": 0.003,
+   "signed": 0.002
+  }
+ }
+}

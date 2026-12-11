@@ -1,77 +1,23 @@
 # Natron-Tests
-Unit tests of Natron renders based on images diff using ImageMagick.
 
-The initial test suite was written by Alexandre Gauthier-Foichat.
+Test data and scripts for [Natron](https://github.com/NatronGitHub/Natron) and its OpenFX plug-ins, in two suites:
 
-The main-repository for Natron is [here](https://github.com/MrKepzie/Natron).
+- [`integration/`](integration/README.md): the render tests of Natron. Each test renders a Natron
+  project with NatronRenderer and compares the frames with its reference images; `runTests.sh` runs
+  them, and `known_failures/` lists the tests that are expected to fail. Natron's package, weekly and
+  release workflows run this suite on every package.
+- [`parity/`](parity/README.md): parity tests, which render the same scene in Natron (or in a
+  plug-in host) and in a reference host, and compare the pixels. `parity/common/` has the tools that
+  every parity suite shares (converting a Natron project into a reference-host script, comparing node
+  by node, cutting large images into tiles); `parity/nuke/<repository>/` and
+  `parity/resolve/<repository>/` hold the tests of each repository against each reference host.
+  These tests run the reference host, so they run locally, not in CI; the parity checks that
+  compare with stored reference-host renders (`TestRotoParity`, `TestRotoPaintParity`) stay in
+  `integration/`, where CI runs them.
 
-To successfully run the tests you should have a fully-featured version of Natron (+bundled plug-ins) working as well as ImageMagick installed on your system with the *compare* command in your path.
+Run the integration suite from its directory:
 
-Known failures are listed in `known_failures/` (see its README.md): `runTests.sh` reports them as `KNOWN FAIL`, a listed test that passes as `UNEXPECTED PASS`, writes the counts and `RESULT: PASS` or `RESULT: FAIL` to `summary.txt`, and exits with status 1 when a test that isn't listed fails or a listed test passes.
+    cd integration
+    ./runTests.sh /absolute/path/to/NatronRenderer
 
-`bash runTests_test.sh` checks this counting without Natron, on the results of a fake custom test written with CRLF line endings (as Python writes them on Windows).
-
-To run the tests, simply run:
-
-    ./runTests.sh <NATRON_RENDERER_BINARY_ABSOLUTE_FILE_PATH>
-
-Make sure that Natron is using the version of the plug-ins that you expect (whether they are system-wide or bundled) and that it can have access to the OpenColorIO configuration files. (Should be located in ../Resources relative to the NatronRenderer binary)
-
-Adding a new test
------------------
-
-Each test is a sub-directory which should contain the following:
-
-- A Natron project highlighting the feature to test. If any input images are to be used, place them next 
-to the .ntp file and refer to them correctly in the Reader node using relative paths. 
-
-- A configuration file named "conf" containing the following line:
-    - Line 1: the filename of the Natron project.
-    - Line 2: the frame-range to test against the reference images. For example if you want to test the project against all reference images going from 1 to 10 (included), use 1 10 
-    - Line 3: The script-name of the node in the project which has produced the reference frames.
-    - Line 4: The file-extension of the reference images. This should be something that the Write node of Natron can output.
-      It may be followed by the bit depth to write, as an option of WriteOIIO's "bitDepth" parameter: `png 16i` writes 16-bit PNGs (the FFmpeg reader tests, `TestRead*`, use it so that the comparison doesn't go through a lossy 8-bit JPEG). Without it, the writer chooses the bit depth (8 bits for jpg and png).
-    - Line 5: (optional) The quality level (0-100) of the image to write for compression methods that allow a variable amount of compression. The default value used will be 10.
-
-A correct configuration file could be as such:
-
-    test.ntp
-    1 1
-    Blur1
-    jpg
-    10
-
-- Reference output images must be in a lightweight file format (such as jpg) with bad quality compression. We do not really care about the quality since a compression applied on the similar image should yield the same result. Note that output images should tend to be relatively small. There should be exactly the same amount of reference images than specified in the frame-range of the configuration file. 
-    They should be named *reference* in sequence, that is the Write node that produced them should have a filename such as **/path/to/reference#.jpg**.
-    The Write node that produced them should have had its parameter named "Format type" set to the value "Project format" (the default).
-
-- Optional data can be added in the directory for debugging purposes, like similar projects made on other softwares so that the user can compare the result amongst softwares.
-
-You can submit new tests with a [pull-request](https://github.com/MrKepzie/Natron-Tests/pulls) containing the new test sub-directory. It will be accepted if it is respecting the points above.
-
-Finally in runTests.sh add the directory name of your test to the TEST_DIRS variable.
-
-
-FFmpeg reader tests
--------------------
-
-The `TestRead*` tests read one frame of a movie with ReadFFmpeg and write it as a 16-bit PNG (`png 16i` in `conf`), compared with a per-codec tolerance (the `case` before the comparison in `runTests.sh`): exact up to 1e-4 for the codecs that decode identically on every CPU, and up to 1% of the pixels, none over 0.08, for the IDCT codecs.
-
-- **References:** the Linux x86_64 outputs of the Natron Linux packages run 46003895608 (Natron RB-2.6, openfx-io 20907ce, FFmpeg 9.0.2), whose ReadFFmpeg makes exact swscale conversions (rounding, last column, 16-bit white).
-- **x86_64 against aarch64** (Linux, same run): PNG, QuickTime RLE, H.264 and SVQ1 are identical; ProRes differs by at most 1/65535. The IDCT codecs (MJPEG, FLV1/H.263, MPEG-1, MPEG-2, MPEG-4 part 2), whose IDCT isn't bit-exact across CPUs, differ in at most 0.31% of the pixels over 1e-4 (3.3 times under the 1% limit) and 0.07% over 0.008, with a max of 0.023 (MPEG-1). On arm64, idiff prints a WARNING for all 14 of them; on x86_64 they match the references.
-- **Regenerating:** with an FFmpeg of the same major version, run the tests on Linux x86_64, then `for t in TestRead*; do cp $t/output1.png $t/reference1.png; done`, and check the aarch64 outputs against the new references.
-
-Comparison
------------
-
-ImageMagick is used internally to count different pixels with the following command-line:
-
-    compare -metric AE reference.jpg output.jpg diff.jpg
-
-Generating test videos
-----------------------
-
-    ffmpeg -f lavfi  -i testsrc=size=512x512 -vframes 2 -vcodec mpeg2video input.avi
-    ffmpeg -f lavfi  -i testsrc=size=512x512 -vframes 2 -vcodec prores_ks -profile:v 4444 input.avi
-    ffmpeg -f lavfi  -i testsrc=size=512x512 -vframes 2 -vcodec dnxhd -profile:v dnxhr_lb out.mov
-    
+See each suite's README for its requirements, its options and how to add a test.
