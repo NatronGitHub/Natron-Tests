@@ -19,7 +19,6 @@ TestRotoParity/roto_motionblur # no shape motion blur, NatronGitHub/Natron#2657
 TestRotoParity/paint_sharpen # no Sharpen strokes, NatronGitHub/Natron#1909
 TestRotoParity/layer_transform # layers have no transform, NatronGitHub/Natron#2657
 TestRotoParity/proxy_shape # no render scale for a Write, NatronGitHub/Natron#2413
-TestRotoParity/cusp_broken_tangents # Python can't break a point's tangents, NatronGitHub/Natron#2414
 
 # TestRotoPaintParity (RotoPaint strokes against the reference host, NatronGitHub/Natron#2330): one line per case.
 TestRotoPaintParity/rp_proxy # NatronRenderer can't render at a render scale (proxy), NatronGitHub/Natron#2413

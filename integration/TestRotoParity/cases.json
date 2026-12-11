@@ -845,6 +845,10 @@
    "doc": "two points with broken (not aligned) tangents",
    "items": [
     {
+     "broken": [
+      0,
+      2
+     ],
      "color": [
       1.0,
       1.0,
