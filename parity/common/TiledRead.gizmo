@@ -6,7 +6,7 @@
 # tile_width x tile_height except those of the last column and of the last row, which get what is
 # left. The file pattern names them with %r (the row) and %c (the column), from 0, and with the
 # frame number (%04d) for a sequence, whose frame range is first to last (held before and after);
-# Tcl in it is evaluated, as in a Read. reference-host/make_tiles.py cuts the tiles and gives the
+# Tcl in it is evaluated, as in a Read. parity/common/make_tiles.py cuts the tiles and gives the
 # knob values. Each tile is read raw (with auto alpha when asked), moved to its place
 # by whole pixels (impulse filter) and added (Merge plus) to a black transparent Constant of the
 # output format, since the non-commercial edition refuses a format larger than 1920x1080; the
