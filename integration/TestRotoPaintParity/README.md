@@ -1,7 +1,8 @@
 # TestRotoPaintParity
 
 RotoPaint paint strokes against the reference compositing host, scene by scene, with the
-script and the measures of `../TestRotoParity` (see its README).
+script, the measures and the standard tolerances of `../TestRotoParity` (see its README: they are the
+`tolerance` of this folder's `cases.json`).
 
 - `cases.json`: small scenes (100x100), each a RotoPaint node with its paint strokes (and Bezier shapes), from the
   bottom up, its backgrounds, mask and frames. They add to the paint cases of `TestRotoParity`: brush spacing and
