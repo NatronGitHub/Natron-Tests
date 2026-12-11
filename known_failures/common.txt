@@ -14,10 +14,10 @@ TestRotoParity/feather_points_mixed # feather points inward at one end of a segm
 TestRotoParity/feather_points_mixed_falloff0p5 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
 TestRotoParity/feather_points_mixed_falloff2 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
 TestRotoParity/feather_points_mixed_distance # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
-TestRotoParity/roto_inverted # no inverted shapes, NatronGitHub/Natron#2399
-TestRotoParity/roto_motionblur # no shape motion blur, NatronGitHub/Natron#2400
+TestRotoParity/roto_inverted # no inverted shapes, NatronGitHub/Natron#2657
+TestRotoParity/roto_motionblur # no shape motion blur, NatronGitHub/Natron#2657
 TestRotoParity/paint_sharpen # no Sharpen strokes, NatronGitHub/Natron#1909
-TestRotoParity/layer_transform # layers have no transform, NatronGitHub/Natron#2412
+TestRotoParity/layer_transform # layers have no transform, NatronGitHub/Natron#2657
 TestRotoParity/proxy_shape # no render scale for a Write, NatronGitHub/Natron#2413
 TestRotoParity/cusp_broken_tangents # Python can't break a point's tangents, NatronGitHub/Natron#2414
 

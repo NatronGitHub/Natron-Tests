@@ -232,12 +232,12 @@ def add_bezier(roto, item, frame):
     if item.get("inverted"):
         param = bezier.getParam("inverted")
         if param is None:
-            raise Unsupported("shapes have no inverted parameter (NatronGitHub/Natron#2399)")
+            raise Unsupported("shapes have no inverted parameter (NatronGitHub/Natron#2657)")
         param.set(True)
     if item.get("motionblur"):
         amount, shutter = bezier.getParam("motionBlur"), bezier.getParam("motionBlurShutter")
         if amount is None or shutter is None:
-            raise Unsupported("shapes have no motionBlur parameter (NatronGitHub/Natron#2400)")
+            raise Unsupported("shapes have no motionBlur parameter (NatronGitHub/Natron#2657)")
         amount.set(item["motionblur"])
         shutter.set(item["shutter"])
     if "lifetime" in item:
@@ -349,7 +349,7 @@ def build(app, case):
     if case.get("layer_transform"):
         layer = roto.createLayer()  # selected: the items go into it
         if layer.getParam("translate") is None:
-            raise Unsupported("layers have no transform parameters (NatronGitHub/Natron#2412)")
+            raise Unsupported("layers have no transform parameters (NatronGitHub/Natron#2657)")
         set_transform(layer, case["layer_transform"])
     frame = case.get("frames", [1])[0]
     layers = {}
