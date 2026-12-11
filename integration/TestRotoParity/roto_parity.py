@@ -148,9 +148,12 @@ def set_choice(param, option):
 
 
 def make_background(app, bg):
-    """A Constant of bg["color"], with an optional rectangle (box x1 y1 x2 y2, color, keys frame: box) on it."""
+    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha"), with an optional rectangle on it (box x1 y1
+    x2 y2, color, keys frame: box)."""
     constant = app.createNode("net.sf.openfx.ConstantPlugin")
     constant.getParam("color").set(*bg["color"])
+    if bg.get("channels") == "alpha":  # an alpha-only image
+        set_choice(constant.getParam("outputComponents"), "Alpha")
     if "rect" not in bg:
         return constant
     rect = app.createNode("net.sf.openfx.Rectangle")
@@ -223,6 +226,8 @@ def add_bezier(roto, item, frame):
         if "color" in k:
             bezier.setColor(int(t), *k["color"])
     set_choice(bezier.getCompositingOperatorParam(), item["operator"])
+    if "falloff_curve" in item:
+        set_choice(bezier.getParam("featherFallOffCurve"), item["falloff_curve"])
     if "transform" in item:
         set_transform(bezier, item["transform"])
     for t, (tx, ty) in sorted(item.get("transform_keys", {}).items()):
@@ -326,7 +331,7 @@ def set_lifetime(item, lifetime):
 
 
 def build(app, case):
-    """Builds the scene of case; returns the node to render."""
+    """Builds the scene of case; returns the node to render (the Merge of case["merge"], or the Roto node)."""
     plugin = "fr.inria.built-in.Roto" if case["node"] == "Roto" else "fr.inria.built-in.RotoPaint"
     node = app.createNode(plugin)
     check(node is not None, "createNode(%s) failed" % plugin)
@@ -348,6 +353,13 @@ def build(app, case):
     node.getParam("NatronOfxParamProcessA").set(True)
     if case.get("premultiply"):
         node.getParam("premultiply").set(True)
+    out = node
+    if case.get("merge"):  # the node as the A input of a Merge over a plate
+        out = app.createNode("net.sf.openfx.MergePlugin")
+        check(out is not None, "createNode(Merge) failed")
+        set_choice(out.getParam("operation"), case["merge"]["operator"])
+        out.connectInput(0, make_background(app, case["merge"]["plate"]))  # B
+        out.connectInput(1, node)  # A
     roto = node.getRotoContext()
     if case.get("layer_transform"):
         layer = roto.createLayer()  # selected: the items go into it
@@ -365,7 +377,7 @@ def build(app, case):
                 layers[item["layer"]] = roto.createLayer()
                 roto.getBaseLayer().insertItem(0, layers[item["layer"]])
             layers[item["layer"]].insertItem(0, made)
-    return node
+    return out
 
 
 def render(app, node, outdir, stem, frame, scale=None):
@@ -403,7 +415,7 @@ def compare(case, mine, ref):
     w, h, a = mine
     rw, rh, b = ref
     check((w, h) == (rw, rh), "sizes %dx%d and %dx%d" % (w, h, rw, rh))
-    channels = (3,) if case["output"] == "alpha" else (0, 1, 2, 3)
+    channels = (3,) if case.get("compare", case["output"]) == "alpha" else (0, 1, 2, 3)
     flat_max, total, signed = 0., 0., 0.
     for y in range(h):
         for x in range(w):
