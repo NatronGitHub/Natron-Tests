@@ -208,6 +208,9 @@ def add_bezier(roto, item, frame):
                 set_points(bezier, int(t), k.get("points", points), k.get("feather_points", item.get("feather_points")))
         else:
             set_points(bezier, first, points, item.get("feather_points"))
+        for i in item.get("broken", []):  # points whose tangents aren't aligned (else they are realigned)
+            bezier.setPointBroken(i, True)
+            bezier.setFeatherPointBroken(i, True)
     bezier.setFeatherDistance(item["feather"], first)
     bezier.setFeatherFallOff(item["falloff"], first)
     bezier.setOpacity(item["opacity"], first)
