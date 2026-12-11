@@ -1,7 +1,7 @@
 {
  "cases": {
   "rp_alpha_out": {
-   "doc": "hard stroke, opacity 0.7, no background, alpha output (tolerance: one channel compared, as the Roto alpha cases)",
+   "doc": "hard stroke, opacity 0.7, no background, alpha output (only the alpha compared, as in the Roto alpha cases)",
    "extents": [
     {
      "channel": "a",
@@ -188,12 +188,7 @@
     }
    ],
    "node": "RotoPaint",
-   "output": "alpha",
-   "tolerance": {
-    "max": 0.01,
-    "mean": 0.008,
-    "signed": 0.002
-   }
+   "output": "alpha"
   },
   "rp_anim_color": {
    "bg": {
@@ -2645,7 +2640,7 @@
      1.0
     ]
    },
-   "doc": "a stroke crossing itself, opacity 0.5, build-up off (tolerance: a longer outline, not antialiased)",
+   "doc": "a stroke crossing itself, opacity 0.5, build-up off",
    "extents": [
     {
      "channel": "r",
@@ -3128,12 +3123,7 @@
     }
    ],
    "node": "RotoPaint",
-   "output": "rgba",
-   "tolerance": {
-    "max": 0.01,
-    "mean": 0.003,
-    "signed": 0.002
-   }
+   "output": "rgba"
   },
   "rp_buildup_on": {
    "bg": {
@@ -3144,7 +3134,7 @@
      1.0
     ]
    },
-   "doc": "a stroke crossing itself, opacity 0.5, build-up on (tolerance: a longer outline, not antialiased)",
+   "doc": "a stroke crossing itself, opacity 0.5, build-up on",
    "extents": [
     {
      "channel": "r",
@@ -3627,12 +3617,7 @@
     }
    ],
    "node": "RotoPaint",
-   "output": "rgba",
-   "tolerance": {
-    "max": 0.01,
-    "mean": 0.003,
-    "signed": 0.002
-   }
+   "output": "rgba"
   },
   "rp_clone_bg2": {
    "bg": {
@@ -4093,7 +4078,7 @@
      1.0
     ]
    },
-   "doc": "a closed stroke: a circle that ends where it starts (tolerance: a longer outline, not antialiased)",
+   "doc": "a closed stroke: a circle that ends where it starts",
    "extents": [
     {
      "channel": "r",
@@ -4370,12 +4355,7 @@
     }
    ],
    "node": "RotoPaint",
-   "output": "rgba",
-   "tolerance": {
-    "max": 0.01,
-    "mean": 0.003,
-    "signed": 0.002
-   }
+   "output": "rgba"
   },
   "rp_dodge_half": {
    "bg": {
@@ -8411,7 +8391,7 @@
      1.0
     ]
    },
-   "doc": "spacing 0.5 (dabs 6 px apart), size 12 (tolerance: a longer outline, not antialiased)",
+   "doc": "spacing 0.5 (dabs 6 px apart), size 12",
    "extents": [
     {
      "channel": "r",
@@ -8599,12 +8579,7 @@
     }
    ],
    "node": "RotoPaint",
-   "output": "rgba",
-   "tolerance": {
-    "max": 0.01,
-    "mean": 0.003,
-    "signed": 0.002
-   }
+   "output": "rgba"
   },
   "rp_spacing_1": {
    "bg": {
@@ -8615,7 +8590,7 @@
      1.0
     ]
    },
-   "doc": "spacing 1 (dabs touching), size 12 (tolerance: a longer outline, not antialiased)",
+   "doc": "spacing 1 (dabs touching), size 12",
    "extents": [
     {
      "channel": "r",
@@ -8803,12 +8778,7 @@
     }
    ],
    "node": "RotoPaint",
-   "output": "rgba",
-   "tolerance": {
-    "max": 0.01,
-    "mean": 0.003,
-    "signed": 0.002
-   }
+   "output": "rgba"
   },
   "rp_spacing_1_soft": {
    "bg": {
@@ -9318,7 +9288,7 @@
      1.0
     ]
    },
-   "doc": "spacing 1, size 20, a stroke 50 px long (not a multiple of the spacing): where it ends (tolerance: a longer outline, not antialiased)",
+   "doc": "spacing 1, size 20, a stroke 50 px long (not a multiple of the spacing): where it ends",
    "extents": [
     {
      "channel": "r",
@@ -9481,12 +9451,7 @@
     }
    ],
    "node": "RotoPaint",
-   "output": "rgba",
-   "tolerance": {
-    "max": 0.01,
-    "mean": 0.003,
-    "signed": 0.002
-   }
+   "output": "rgba"
   },
   "rp_stroke_end_multiple": {
    "bg": {
@@ -10141,11 +10106,6 @@
   "paint": {
    "max": 0.01,
    "mean": 0.002,
-   "signed": 0.002
-  },
-  "roto": {
-   "max": 0.01,
-   "mean": 0.008,
    "signed": 0.002
   }
  }
