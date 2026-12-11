@@ -1,18 +1,19 @@
-# Natron-Tests
-Unit tests of Natron renders based on images diff using ImageMagick.
+# Natron-Tests: integration suite
+Render tests of Natron: each test renders a Natron project with NatronRenderer and compares the frames with its reference images, using OpenImageIO's `idiff`.
 
 The initial test suite was written by Alexandre Gauthier-Foichat.
 
-The main-repository for Natron is [here](https://github.com/MrKepzie/Natron).
+The main repository of Natron is [here](https://github.com/NatronGitHub/Natron).
 
-To successfully run the tests you should have a fully-featured version of Natron (+bundled plug-ins) working as well as ImageMagick installed on your system with the *compare* command in your path.
+To run the tests, you need a fully-featured Natron (with its bundled plug-ins) and `idiff` on the `PATH` (or in `$COMPARE`).
 
 Known failures are listed in `known_failures/` (see its README.md): `runTests.sh` reports them as `KNOWN FAIL`, a listed test that passes as `UNEXPECTED PASS`, writes the counts and `RESULT: PASS` or `RESULT: FAIL` to `summary.txt`, and exits with status 1 when a test that isn't listed fails or a listed test passes.
 
 `bash runTests_test.sh` checks this counting without Natron, on the results of a fake custom test written with CRLF line endings (as Python writes them on Windows).
 
-To run the tests, simply run:
+`runTests.sh` works in the current directory: from the repository root, run
 
+    cd integration
     ./runTests.sh <NATRON_RENDERER_BINARY_ABSOLUTE_FILE_PATH>
 
 Make sure that Natron is using the version of the plug-ins that you expect (whether they are system-wide or bundled) and that it can have access to the OpenColorIO configuration files. (Should be located in ../Resources relative to the NatronRenderer binary)
@@ -47,7 +48,7 @@ A correct configuration file could be as such:
 
 - Optional data can be added in the directory for debugging purposes, like similar projects made on other softwares so that the user can compare the result amongst softwares.
 
-You can submit new tests with a [pull-request](https://github.com/MrKepzie/Natron-Tests/pulls) containing the new test sub-directory. It will be accepted if it is respecting the points above.
+You can submit new tests with a [pull-request](https://github.com/NatronGitHub/Natron-Tests/pulls) containing the new test sub-directory of `integration/`. It will be accepted if it is respecting the points above.
 
 Finally in runTests.sh add the directory name of your test to the TEST_DIRS variable.
 
@@ -64,9 +65,11 @@ The `TestRead*` tests read one frame of a movie with ReadFFmpeg and write it as 
 Comparison
 -----------
 
-ImageMagick is used internally to count different pixels with the following command-line:
+`runTests.sh` compares each frame with OpenImageIO's `idiff` (`$COMPARE`, default `idiff`):
 
-    compare -metric AE reference.jpg output.jpg diff.jpg
+    idiff referenceN.ext outputN.ext -o compN.ext <tolerance options>
+
+The tolerance options are `IDIFF_OPTS` in `runTests.sh` (tuned to pass BayMax and Spaceship), or, for a few tests, the per-test options in the `case` before the comparison. A frame fails when `idiff` reports `FAILURE`; its reference, output and difference images are then copied to `failed/`.
 
 Generating test videos
 ----------------------
