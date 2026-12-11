@@ -3,8 +3,8 @@
 Each case of cases.json is a small scene (100x100): a Roto or RotoPaint node, its shapes or paint strokes (from the
 bottom up), the background they are drawn on, and the frames to render. This script builds it, renders each frame
 at full resolution and compares every pixel with references/<case>_<frame>.png, the render of the same scene by the
-reference compositing host (see README.md). Three measures, each within the tolerance of the case (the default one
-for Roto, the "paint" one for RotoPaint, unless the case has its own):
+reference compositing host (see README.md). Three measures, each within the standard tolerance of the suite (the
+"roto" one of cases.json for a Roto, the "paint" one for a RotoPaint; a case never loosens it):
 
 - the largest difference over the flat regions of the reference (pixels whose 8 neighbours have the same value: the
   antialiasing of an edge may differ by a few percent between the two hosts);
@@ -17,11 +17,14 @@ region must match within 0.75 px (tolerance key "extent"): a stroke that ends a 
 changes the other measures too little to fail them. Natron's hard edges are not antialiased, so they are placed to
 +-0.5 px, hence 0.75.
 
-The alpha of a Roto with an alpha output, and R, G, B and A of the other cases, are compared, clipped to [0, 1].
+The alpha of a Roto with an alpha output (unless the case says "compare": "rgba"), and R, G, B and A of the other
+cases, are compared, clipped to [0, 1]. A case with a "merge" renders a Merge that takes the node as its A input, over
+a plate.
 
 A case whose scene uses a feature that Natron lacks fails with the reason; the script probes the Python API that the
 feature's issue would add, so that a fix shows as UNEXPECTED PASS. Known failures are listed in ../known_failures/
-with their issue, as for every test of this repository.
+with their issue, as for every test of this repository. A case that differs from the reference host also has a
+passing twin, "<case>_bound", at the looser tolerance of its "known" entry (see bound_line()).
 
 Env:
 - ROTO_PARITY_DIR: this folder (default: the current directory);
@@ -470,11 +473,17 @@ def extent_difference(case, mine, ref):
     return worst
 
 
+def within(measures, tol):
+    """Whether the measures of a frame are within the tolerance tol."""
+    return (measures["max"] <= tol["max"] and measures["mean"] <= tol["mean"] and measures["signed"] <= tol["signed"]
+            and measures.get("extent", 0.) <= tol.get("extent", 0.75))
+
+
 def run_case(app, name, case, spec, outdir, failed_dir):
-    """Renders and compares every frame of a case; returns (passed, measures)."""
-    # the case's own tolerance, completed by the default one (e.g. a case that sets no "signed" limit)
+    """Renders and compares every frame of a case; returns (passed, measures), and with measures["bound"] whether the
+    frames are within case["known"]["bound"] (a known difference: see bound_line())."""
+    # the standard tolerance; a known difference is a strict failure at it, plus a twin at its "known" bound
     tol = dict(spec["tolerance"]["paint" if case["node"] == "RotoPaint" else "roto"])
-    tol.update(case.get("tolerance") or {})
     measures = {"tolerance": tol}
     try:
         node = build(app, case)
@@ -493,16 +502,34 @@ def run_case(app, name, case, spec, outdir, failed_dir):
         reference_image = read_png16(reference)
         flat_max, mean, signed = compare(case, mine, reference_image)
         measures[str(frame)] = {"max": flat_max, "mean": mean, "signed": signed}
-        failed = flat_max > tol["max"] or mean > tol["mean"] or signed > tol["signed"]
         if case.get("extents"):  # optional: off unless the case lists its lines
             measures[str(frame)]["extent"] = extent_difference(case, mine, reference_image)
-            failed = failed or measures[str(frame)]["extent"] > tol.get("extent", 0.75)
+        failed = not within(measures[str(frame)], tol)
+        if "known" in case:
+            bound = dict(tol)
+            bound.update(case["known"]["bound"])
+            measures["bound"] = measures.get("bound", True) and within(measures[str(frame)], bound)
         if failed:
             passed = False
             if failed_dir:
                 write_png16(os.path.join(failed_dir, "%s-%s-output.png" % (NAME, stem)), *mine)
                 shutil.copy(reference, os.path.join(failed_dir, "%s-%s-reference.png" % (NAME, stem)))
     return passed, measures
+
+
+def bound_line(name, case, measures):
+    """The result of the passing twin of a known difference, or None.
+
+    A case that differs from the reference host is a strict expected failure (listed in ../known_failures/) at the
+    standard tolerance, and has a twin, "<case>_bound", which must pass: case["known"]["bound"] is a looser tolerance
+    (max, mean, signed, extent), set just above the measured difference, so that a difference that grows fails.
+    case["known"]["note"] says what differs, by how much, why, and its issue. A case that can't be built
+    ("unsupported") has no "known" entry, hence no twin: it has nothing to measure. A case with a "known" entry that
+    raises has no measures, so its twin fails.
+    """
+    if "known" not in case:
+        return None
+    return "%s/%s_bound : %s" % (NAME, name, "PASS" if measures.get("bound") else "FAIL")
 
 
 def main(app):
@@ -536,13 +563,18 @@ def main(app):
                 traceback.print_exc()
                 passed, measures[name] = False, {"error": traceback.format_exc()}
                 status = 1  # a case that raised fails the run, not only its line
-            line = "%s/%s : %s" % (NAME, name, "PASS" if passed else "FAIL")
-            print("%s %s" % (line, json.dumps(measures[name])))
+            lines = ["%s/%s : %s" % (NAME, name, "PASS" if passed else "FAIL")]
+            twin = bound_line(name, case, measures[name])
+            if twin:
+                lines.append(twin)
+            print("%s %s" % (lines[0], json.dumps(measures[name])))
+            if twin:
+                print(twin)
             sys.stdout.flush()
             if results_file:  # as each case ends: a crash in a later case keeps the earlier results
                 # LF, as the lines that runTests.sh writes (text mode would write CRLF on Windows)
                 with open(results_file, "a", newline="\n") as f:
-                    f.write(line + "\n")
+                    f.write("".join(line + "\n" for line in lines))
     if keep:
         with open(os.path.join(keep, "measures.json"), "w") as f:
             json.dump(measures, f, indent=1, sort_keys=True)

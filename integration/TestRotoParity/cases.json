@@ -1209,6 +1209,13 @@
      "type": "bezier"
     }
    ],
+   "known": {
+    "bound": {
+     "max": 0.042,
+     "mean": 0.0039
+    },
+    "note": "the feather points are inside the shape at one end of a segment and outside at the other: where the feather crosses the shape's edge, Natron's ramp differs from the reference host's (measured with Natron 2.6 on macOS arm64 and Linux x86_64, the same on both: largest difference 0.038, mean 0.0035, signed 0.0011), NatronGitHub/Natron#2428"
+   },
    "node": "Roto",
    "output": "alpha"
   },
@@ -1296,6 +1303,13 @@
      "type": "bezier"
     }
    ],
+   "known": {
+    "bound": {
+     "max": 0.036,
+     "mean": 0.0035
+    },
+    "note": "the feather points are inside the shape at one end of a segment and outside at the other: where the feather crosses the shape's edge, Natron's ramp differs from the reference host's (measured with Natron 2.6 on macOS arm64 and Linux x86_64, the same on both: largest difference 0.032, mean 0.0031, signed 0.0005), NatronGitHub/Natron#2428"
+   },
    "node": "Roto",
    "output": "alpha"
   },
@@ -1383,6 +1397,12 @@
      "type": "bezier"
     }
    ],
+   "known": {
+    "bound": {
+     "max": 0.022
+    },
+    "note": "the feather points are inside the shape at one end of a segment and outside at the other: where the feather crosses the shape's edge, Natron's ramp differs from the reference host's (measured with Natron 2.6 on macOS arm64 and Linux x86_64, the same on both: largest difference 0.019, mean 0.0026, signed 0.0003), NatronGitHub/Natron#2428"
+   },
    "node": "Roto",
    "output": "alpha"
   },
@@ -1470,6 +1490,14 @@
      "type": "bezier"
     }
    ],
+   "known": {
+    "bound": {
+     "max": 0.083,
+     "mean": 0.0048,
+     "signed": 0.0025
+    },
+    "note": "the feather points are inside the shape at one end of a segment and outside at the other: where the feather crosses the shape's edge, Natron's ramp differs from the reference host's (measured with Natron 2.6 on macOS arm64 and Linux x86_64, the same on both: largest difference 0.075, mean 0.0044, signed 0.0022), NatronGitHub/Natron#2428"
+   },
    "node": "Roto",
    "output": "alpha"
   },
