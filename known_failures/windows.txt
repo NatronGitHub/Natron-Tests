@@ -1,6 +1,5 @@
 # Known failures on Windows only (see README.md). Keep this list short: most known failures
 # should be in common.txt.
-# Checked against the Natron 2.6 weekly packages of 2026-12-06 (UCRT64 and CLANGARM64): the Windows
-# packages are published only if every test passes or is a known failure, as on Linux.
-
-TestTexture # fails on Windows only (2.5.0 and 2.6), NatronGitHub/Natron#1634
+# Checked against the Natron 2.6 Windows packages of 2026-12-11 (UCRT64 and CLANGARM64): the Windows
+# packages are published only if every test passes or is a known failure, as on Linux. No test fails
+# on Windows only.
