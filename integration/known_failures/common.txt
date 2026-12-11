@@ -9,7 +9,9 @@
 TestCMD/1 # PNG with alpha to JPEG: 2.6 writes premultiplied (by design, NatronGitHub/Natron#582), the 2.5 reference looks like the old bug; pending the maintainer's decision, NatronGitHub/Natron#1630
 TestCMD/2 # same as TestCMD/1, NatronGitHub/Natron#1630
 
-# TestRotoParity (Roto and RotoPaint against the reference host, NatronGitHub/Natron#2330): one line per case.
+# TestRotoParity (Roto and RotoPaint against the reference host, NatronGitHub/Natron#2330): one line per case. A case
+# that differs from the reference host also has a passing twin, TestRotoParity/<case>_bound, which is never listed here
+# (see TestRotoParity/README.md); a case that Natron can't build has none.
 TestRotoParity/feather_points_mixed # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
 TestRotoParity/feather_points_mixed_falloff0p5 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
 TestRotoParity/feather_points_mixed_falloff2 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
