@@ -119,6 +119,24 @@ class NatronContextTest(unittest.TestCase):
         # another project's node of the same name gets no note
         self.assertIsNone(param_ctx({}).note('TrackerPM4'))
 
+    def test_lightwrap_border_note(self):
+        # Natron labels the FG blur border 'Black'; the note is written for it, not for 'Nearest'
+        def rows(boundary):
+            params = {'diffuse': [{'v': 15.0}, {'v': 15.0}], 'intensity': [{'v': 50.0}],
+                      'fgblur': [{'v': 1.0}, {'v': 1.0}], 'bgblur': [{'v': 0.0}, {'v': 0.0}],
+                      'saturation': [{'v': 1.0}], 'lumaTolerance': [{'v': 0.0}],
+                      'highlightmerge': [{'v': 0, 'option': 'plus'}],
+                      'onlyWrap': [{'v': False}], 'enableGlow': [{'v': False}],
+                      'useConstant': [{'v': False}], 'disableLuma': [{'v': True}],
+                      'fgblurBoundary': [{'v': 0 if boundary == 'Black' else 1,
+                                          'option': boundary}]}
+            for name in ('Saturation', 'Contrast', 'Gamma', 'Gain'):
+                params['ColorCorrect1Master' + name] = [{'v': 1.0}] * 4
+            ctx = param_ctx(params)
+            return ' '.join(make_nk.conv_lightwrap(ctx, 'N')[3])
+        self.assertIn('FG blur border black', rows('Black'))
+        self.assertNotIn('FG blur border black', rows('Nearest'))
+
 
 if __name__ == '__main__':
     unittest.main()
