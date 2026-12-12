@@ -517,7 +517,8 @@ def conv_lightwrap(ctx, node):
                     'inverted; off (weight 1) is the closest where the background is dark')
     else:
         rows.append('luma key off (weight 1 in both)')
-    if boundary in ('black', 'dirichlet', None):
+    # Natron's label is 'Black' (the CImgBlur boundary the parameter is an alias of)
+    if (boundary or 'black').lower() in ('black', 'dirichlet'):
         rows.append('FG blur border black: Natron also wraps along the image borders where the '
                     'foreground touches them, the reference does not')
     return ('LightWrap', knobs, {0: 'A', 1: 'B'},
