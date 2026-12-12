@@ -6,14 +6,18 @@ Test data and scripts for [Natron](https://github.com/NatronGitHub/Natron) and i
   project with NatronRenderer and compares the frames with its reference images; `runTests.sh` runs
   them, and `known_failures/` lists the tests that are expected to fail. Natron's package, weekly and
   release workflows run this suite on every package.
-- [`parity/`](parity/README.md): parity tests, which render the same scene in Natron (or in a
-  plug-in host) and in a reference host, and compare the pixels. `parity/common/` has the tools that
-  every parity suite shares (converting a Natron project into a reference-host script, comparing node
-  by node, cutting large images into tiles); `parity/nuke/<repository>/` and
-  `parity/resolve/<repository>/` hold the tests of each repository against each reference host.
-  These tests run the reference host, so they run locally, not in CI; the parity checks that
-  compare with stored reference-host renders (`TestRotoParity`, `TestRotoPaintParity`) stay in
-  `integration/`, where CI runs them.
+- [`parity/`](parity/README.md): the parity tests that run through Natron, Natron's own and the
+  OpenFX plug-ins' alike, which render the same scene in Natron and in a reference host, and compare
+  the pixels: `parity/nuke/` and `parity/resolve/`, one directory per reference host, and
+  `parity/natron/`, the tools that read Natron projects or run Natron (converting a project into a
+  reference-host script, comparing node by node). The OpenFX plug-in repositories keep only the
+  parity tests that run without Natron (on the reference host, hostDemo or the Python host). The
+  Natron-independent tools (tiles for large images, the OCIO copy) are in openfx-supportext's
+  `parity/` directory, which this repository has as its `SupportExt` submodule (`git submodule
+  update --init SupportExt`; the integration suite doesn't need it): Natron-Tests depends on
+  SupportExt, never the reverse. These tests run the reference host, so they run locally, not in CI;
+  the parity checks that compare with stored reference-host renders (`TestRotoParity`,
+  `TestRotoPaintParity`) stay in `integration/`, where CI runs them.
 - `plugins/<repository>/`: tests of a plug-in repository's plug-ins in Natron, for what a minimal
   OpenFX host can't test (viewer interacts, undo, dynamic choices). Each has its own `run_tests.sh`,
   run by the plug-in repository's CI on the plug-in it has just built:

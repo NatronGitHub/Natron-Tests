@@ -1,5 +1,6 @@
-# The parity suites: the work directories of the tools of common/ (tiles cut by make_tiles.py, the OCIO
-# copy written by ref_ocio.py) and Python caches. Everything else, notes and lists (*.txt) included, is tracked.
+# The parity suites: the work directories of the parity tools (tiles cut by make_tiles.py, the
+# OCIO copy written by natron_ocio.py) and Python caches. Everything else, notes and lists (*.txt)
+# included, is tracked.
 tiles/
 ocio/
 __pycache__/

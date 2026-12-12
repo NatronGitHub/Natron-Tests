@@ -9,7 +9,9 @@ the same result. Every mapping and every approximation is listed in `MAPPING.md`
 node, with the differences measured on frames 1 to 9.
 
 The comparison renders every node of the graph in both hosts, frame by frame, and reports where
-the first difference appears in the graph:
+the first difference appears in the graph. Its Natron tools are in `../../../parity/natron/`, and
+the Natron-independent ones in the `SupportExt` submodule (`git submodule update --init
+SupportExt` once, see `../../../parity/README.md`):
 
 ```sh
 export OFX_PLUGIN_PATH=/path/to/Plugins
@@ -33,15 +35,15 @@ reference host's copy of the OCIO configuration (below) into its work directory,
 `BayMax_reference.nk` opens directly in the reference host, and `BayMax_reference.nknc` is the
 same script saved by the non-commercial edition, which only opens its own format: open the
 `.nknc` there, the `.nk` in the other editions. Both use the `TiledRead` gizmo
-(`../../../parity/common/TiledRead.gizmo`): add the `parity/common/` directory of this repository
-to the reference host's plug-in path before opening them (the directory of the script is not
-searched). Before opening them, cut the tiles of the attic picture into `tiles/` next to the
-script, and write the copy of Natron's OCIO configuration into `ocio/` next to it (from `$OCIO`,
-or from the Natron of `--natron-renderer`):
+(`../../../SupportExt/parity/TiledRead.gizmo`): add the `SupportExt/parity/` directory of
+this repository to the reference host's plug-in path before opening them (the directory of the
+script is not searched). Before opening them, cut the tiles of the attic picture into `tiles/`
+next to the script, and write the copy of Natron's OCIO configuration into `ocio/` next to it
+(from `$OCIO`, or from the Natron of `--natron-renderer`):
 
 ```sh
-python3 ../../../parity/common/make_tiles.py ../Attic_By_JtMiller.jpg --name Read3 --out tiles
-python3 ../../../parity/common/ref_ocio.py --natron-renderer /path/to/NatronRenderer
+python3 ../../../SupportExt/parity/make_tiles.py ../Attic_By_JtMiller.jpg --name Read3 --out tiles
+python3 ../../../parity/natron/natron_ocio.py --natron-renderer /path/to/NatronRenderer
 ```
 
 `make_tiles.py` (see `../../Spaceship/reference-host/README.md`) uses `oiiotool`, else Pillow.
@@ -50,7 +52,7 @@ Both hold the whole comp:
 
 - the root: the 960x540 project format, frames 1 to 50, and the OCIO configuration
   `ocio/config.ocio`: the blender configuration of OpenColorIO-Configs, the one Natron renders
-  the project with, as `ref_ocio.py` copies it for the reference host (without its
+  the project with, as `natron_ocio.py` copies it for the reference host (without its
   `active_displays` and `active_views` lines, which the reference host's OCIO 2 rejects; the
   same colour spaces and LUTs);
 - the Reads, with paths relative to the script
@@ -71,20 +73,20 @@ Both hold the whole comp:
 The `Robot/` images are not in this repository: `runTests.sh` downloads them next to it. The
 tiles are not in it either: `make_tiles.py` makes them from `../Attic_By_JtMiller.jpg`.
 
-The script is generated, then completed in the reference host. `../../../parity/common/make_nk.py`
+The script is generated, then completed in the reference host. `../../../parity/natron/make_nk.py`
 writes `BayMax_reference.nk`, the Roto and tile lists and the `MAPPING.md` template from the
 project dumps of `ntpdump.py` (the graph, with the node positions) and `natron_dump.py` (the
 parameter values, loaded by NatronRenderer); then:
 
 ```sh
-python3 ../../../parity/common/ntpdump.py ../Natron2_BayMaxProject_20_fixed.ntp > /tmp/bm.json
+python3 ../../../parity/natron/ntpdump.py ../Natron2_BayMaxProject_20_fixed.ntp > /tmp/bm.json
 # NatronRenderer saves the project it loads: dump a copy, next to the original; the project has
 # no writer, so NatronRenderer stops (exit status 1) after the dump
 cp ../Natron2_BayMaxProject_20_fixed.ntp ../dump.ntp
-NATRON_DUMP_JSON=/tmp/bm_natron.json NatronRenderer -l ../../../parity/common/natron_dump.py \
+NATRON_DUMP_JSON=/tmp/bm_natron.json NatronRenderer -l ../../../parity/natron/natron_dump.py \
     ../dump.ntp </dev/null
 rm -f ../dump.ntp ../dump.ntp.lock
-python3 ../../../parity/common/make_nk.py /tmp/bm.json /tmp/bm_natron.json --non-commercial \
+python3 ../../../parity/natron/make_nk.py /tmp/bm.json /tmp/bm_natron.json --non-commercial \
     --frame-range 1-50 --nk BayMax_reference.nk --roto BayMax_reference_roto.json \
     --tiles BayMax_reference_tiles.json --mapping /tmp/MAPPING.md --project-dir .. \
     --ntp ../Natron2_BayMaxProject_20_fixed.ntp
@@ -104,7 +106,7 @@ A Natron node that the converter does not know becomes a NoOp of the same name, 
 OFX gives 2D positions and sizes in canonical coordinates, the reference host in pixels: x is
 divided by the pixel aspect ratio of the format of the `--ntp` project (1 here) and always
 written; a project with another ratio and a Roto node is refused, since the Roto shapes are not
-scaled (`python3 -I ../../../parity/common/test_make_nk.py` checks a PAL case).
+scaled (`python3 -I ../../../parity/natron/test_make_nk.py` checks a PAL case).
 
 The `bake` step makes the Roto shapes through the reference's Python roto API from the Natron
 shapes (`BayMax_reference_roto.json`) and writes their curves into the `.nk`, saves the `.nknc`
@@ -152,7 +154,7 @@ the dust itself).
   onto SeNoise's value at the same rank: 26 ranks, from 4 standard deviations below the mean to 4
   above, measured on both noises for these octaves, gain, lacunarity and X/Y Rotate (27 degrees,
   the only rotation the reference was measured at; another value keeps a Grade that matches the
-  mean and the standard deviation only) with `../../../parity/common/noise_quantiles.py`; the
+  mean and the standard deviation only) with `../../../SupportExt/parity/noise_quantiles.py`; the
   size, z and translation do not change them. So the histograms are the same (mean 0.500 in
   both, standard deviation 0.100), the pattern is not.
   Neither moves (no shift from frame to frame); both change with z at nearly the same rate, the
