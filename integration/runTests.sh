@@ -453,7 +453,11 @@ if [ -z "${NATRON_DISK_CACHE_PATH:-}" ]; then
     rm -rf "$NATRON_DISK_CACHE_PATH"
 fi
 
-TMP_SCRIPT="tmpScript.py"
+# The render script goes into a private temporary directory, removed on exit: the test directories
+# stay clean.
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/natron-tests.XXXXXX")"
+trap 'rm -rf "$TMP_DIR"' EXIT
+TMP_SCRIPT="$TMP_DIR/tmpScript.py"
 WRITER_PLUGINID="fr.inria.openfx.WriteOIIO"
 WRITER_NODE_NAME="__script_write_node__"
 DEFAULT_QUALITY="85"
@@ -496,7 +500,7 @@ for t in $TEST_DIRS; do
 
     rm res &> /dev/null || true
 
-    touch $TMP_SCRIPT
+    touch "$TMP_SCRIPT"
     {
     echo "import sys"
     echo "import NatronEngine"
@@ -540,19 +544,14 @@ for t in $TEST_DIRS; do
     echo "print('ocioInputSpace=',writer.ocioInputSpaceIndex.getOption(writer.ocioInputSpaceIndex.getValue()))"
     echo "print('ocioOutputSpace=',writer.ocioOutputSpaceIndex.getOption(writer.ocioOutputSpaceIndex.getValue()))"
     #echo "app.saveTempProject('tmpScript.ntp')"
-    } >> $TMP_SCRIPT
-    cat $TMP_SCRIPT     
+    } >> "$TMP_SCRIPT"
+    cat "$TMP_SCRIPT"
 
     #Start rendering, silent stdout
-    #Note that we append the current directory to the NATRON_PLUGIN_PATH so it finds any PyPlug or script in there
-    if [ "$PKGOS" = "Windows" ]; then
-        plugin_path="${CWD};${NATRON_PLUGIN_PATH:-}"
-    else
-        plugin_path="${CWD}:${NATRON_PLUGIN_PATH:-}"
-    fi
+    #NATRON_PLUGIN_PATH is passed through unchanged: the projects only use the PyPlugs that ship with Natron
     echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** START render $t/$CONFFILE"
     renderfail=0
-    env NATRON_PLUGIN_PATH="${plugin_path}" $TIMEOUT -s KILL 3600 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} -w "$WRITER_NODE_NAME" -l "$CWD/$TMP_SCRIPT" "$NATRONPROJ" || renderfail=1
+    $TIMEOUT -s KILL 3600 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} -w "$WRITER_NODE_NAME" -l "$TMP_SCRIPT" "$NATRONPROJ" || renderfail=1
     if [ "$renderfail" != "1" ]; then
         echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END render $t/$CONFFILE"
     else
@@ -641,8 +640,7 @@ for t in $TEST_DIRS; do
         failseq=1
     fi
  
-    rm $TMP_SCRIPT || exit 1
-    rm -rf __pycache__ &> /dev/null
+    rm "$TMP_SCRIPT" || exit 1
 
     done # for CONFFILE in conf conf2 conf3
     #############################################

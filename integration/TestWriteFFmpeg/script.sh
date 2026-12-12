@@ -102,11 +102,6 @@ if [ -n "${OFX_PLUGIN_PATH:-}" ]; then
     echo "OFX_PLUGIN_PATH=${OFX_PLUGIN_PATH:-}, setting useStdOFXPluginsLocation=False"
     OPTS=(${OPTS[@]+"${OPTS[@]}"} "--setting" "useStdOFXPluginsLocation=False")
 fi
-if [ "$uname" = "Msys" ] || [[ "$uname" == *_NT-* ]]; then
-    plugin_path="${CWD};${NATRON_PLUGIN_PATH:-}"
-else
-    plugin_path="${CWD}:${NATRON_PLUGIN_PATH:-}"
-fi
 
 echo "===================$NAME========================"
 for x in $FORMATS/*; do
@@ -125,7 +120,7 @@ for x in $FORMATS/*; do
   FORMAT="$(cat format)"
   rm -f output* res comp*
   renderfail=0
-  env NATRON_PLUGIN_PATH="${plugin_path}" $TIMEOUT -s KILL 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} test.ntp  || renderfail=1
+  $TIMEOUT -s KILL 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} test.ntp  || renderfail=1
   if [ "$renderfail" != "1" ]; then
       echo "$(date '+%Y-%m-%d %H:%M:%S') *** END render $f"
   else
