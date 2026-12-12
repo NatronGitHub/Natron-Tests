@@ -26,6 +26,9 @@ if [ -z "${NATRON_BIN_DIR:-}" ] || [ ! -x "${NATRON_BIN_DIR}/NatronRenderer" ]; 
   exit 77
 fi
 renderer=$(cd "$NATRON_BIN_DIR" && pwd)/NatronRenderer
+# Windows (Git Bash, MSYS2): NatronRenderer.exe. Git Bash's tests also accept the name without .exe,
+# but the Python that runs pytest needs the real file name
+[ ! -f "$renderer.exe" ] || renderer=$renderer.exe
 # the plug-ins under test: exactly one Misc.ofx.bundle and one CImg.ofx.bundle in the plug-in
 # directories, so that no other copy is loaded instead (Natron skips its bundled plug-ins and the
 # default OpenFX locations, see conftest.py's NATRON_SETTINGS)
