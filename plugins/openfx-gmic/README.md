@@ -72,10 +72,15 @@ NATRON_BIN_DIR=/path/to/natron OFX_PLUGIN_PATH=/path/to/gmic/OFX/Plugins:/path/t
   directory here.
 - `NATRON_TEST_WRAPPER`: a command to run Natron and NatronRenderer with (e.g. a debugger script).
 - `NATRON_TESTS_NO_SKIP=1`: a skipped test is a failure (CI sets it).
+- `KNOWN_FAILURES_ARCH` (`arm64` or `x86_64`): the architecture of the Natron under test, which
+  picks a list of `known_failures/`, if the shell's isn't the same (an x86_64 Natron under Rosetta,
+  or Git Bash on Windows ARM64).
 - `OUT` (default `./natron-tests`): one directory per test, with its log (`log.txt`), screenshots and
   user filter file; Natron's caches go there too.
 
-Each test prints PASS, FAIL or SKIP. The GUI tests need a display with OpenGL: on Linux, run
+Each test prints PASS, FAIL or SKIP; a test listed in `known_failures/` (see its README) prints
+KNOWN FAIL instead of FAIL, which doesn't fail the run, and UNEXPECTED PASS instead of PASS, which
+does. The GUI tests need a display with OpenGL: on Linux, run
 `run_tests.sh` under `xvfb-run -a -s "-screen 0 1920x1200x24"` (Mesa llvmpipe works). Without
 `NatronRenderer`, the script exits with status 77 (skipped); without a display, the GUI tests are
 skipped. A missing G'MIC plug-in fails the tests.

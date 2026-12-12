@@ -44,17 +44,20 @@ directory of `Natron` and `NatronRenderer`, `Natron.exe` and `NatronRenderer.exe
 `OFX_PLUGIN_PATH` (colon-separated directories, which hold the plug-ins under test; Natron loads no
 other OpenFX plug-ins), `NATRON_COMMIT` (the Natron commit whose `Tests/gui` helpers it uses),
 `NATRON_TESTS_NO_SKIP=1` (a skipped test fails; openfx-misc's suite always fails a skipped test),
-`OUT` (its work directory, where it writes `summary.txt`, its results) and `TEST_TIMEOUT` (seconds
-per test). It exits with status 0 when every test passed, 77 when nothing could run (no Natron in
+`OUT` (its work directory, where it writes `summary.txt`, its results), `TEST_TIMEOUT` (seconds
+per test) and `KNOWN_FAILURES_ARCH` (the architecture of the Natron under test, `arm64` or
+`x86_64`, for a suite's `known_failures/`, which has the format and the platform and architecture
+lists of `integration/known_failures/`; `plugins/known_failures.sh` reads them). It exits with
+status 0 when every test passed or failed as listed, 77 when nothing could run (no Natron in
 `NATRON_BIN_DIR`, or every test skipped), and another non-zero status (1, or pytest's) when a test
-failed (or skipped, with `NATRON_TESTS_NO_SKIP=1`) or the plug-in under test is missing. It may
-count only on bash, the POSIX tools, `timeout` (with `-s` and `-k`; on macOS, the one that Natron's
-scripts provide), `curl` and `tar`, on Linux, macOS and Windows (Git Bash), and on two Pythons: the
-one bundled with Natron, which runs the tests (`NatronRenderer -t`, `Natron --test`), and the one
-that `PYTEST` names (default `python3 -m pytest`), for a suite that pytest drives; Natron's
-workflows provide pytest: in the system `python3` on Linux, and in a virtual environment that
-`PYTEST` names on macOS and Windows. The GUI tests get a display (`xvfb-run` on Linux), but no
-OpenGL on Windows ARM64, where they may skip. Natron's `tools/utils/run_plugin_suites.sh` runs them
-all on a package.
+failed (or skipped, with `NATRON_TESTS_NO_SKIP=1`), a listed test passed, or the plug-in under test
+is missing. It may count only on bash, the POSIX tools, `timeout` (with `-s` and `-k`; on macOS,
+the one that Natron's scripts provide), `curl` and `tar`, on Linux, macOS and Windows (Git Bash),
+and on two Pythons: the one bundled with Natron, which runs the tests (`NatronRenderer -t`,
+`Natron --test`), and the one that `PYTEST` names (default `python3 -m pytest`), for a suite that
+pytest drives; Natron's workflows provide pytest: in the system `python3` on Linux, and in a
+virtual environment that `PYTEST` names on macOS and Windows. The GUI tests get a display
+(`xvfb-run` on Linux), but no OpenGL on the Windows runners of Natron's workflows, where they
+may skip. Natron's `tools/utils/run_plugin_suites.sh` runs them all on a package.
 
 See each suite's README for its requirements, its options and how to add a test.

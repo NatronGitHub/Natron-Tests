@@ -16,7 +16,12 @@
 #   OUT                  the work directory (default ./natron-tests): logs, screenshots, caches
 #   TEST_TIMEOUT         seconds per test (default 600)
 #   NATRON_TESTS_NO_SKIP 1: a skipped test (exit status 77) is a failure, as in CI
-# Exit status: 1 if a test failed, 77 if Natron is missing or every test was skipped, else 0.
+#   KNOWN_FAILURES_ARCH  the architecture of the Natron under test, arm64 or x86_64 (default: the
+#                        shell's, see ../known_failures.sh)
+# A test listed in known_failures/ (see its README.md) that fails is a KNOWN FAIL, which doesn't fail
+# the run; one that passes is an UNEXPECTED PASS, which does.
+# Exit status: 1 if a test failed or passed unexpectedly, 77 if Natron is missing or no test ran
+# (every test was skipped), else 0.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 out=${OUT:-$PWD/natron-tests}
@@ -58,6 +63,8 @@ wrapper=(${NATRON_TEST_WRAPPER:-})
 # GMICn.ofx.bundle, in ../Plugins/OFX/Natron from the directory of the Natron binary with its
 # symbolic links resolved (openfx-gmic#298)
 natron_settings=(--setting useStdOFXPluginsLocation=False --setting useBundledPlugins=False)
+# shellcheck source-path=SCRIPTDIR source=../known_failures.sh
+. "$here/../known_failures.sh" && known_failures_load "$here/known_failures" || exit 1
 
 # the tests and Natron's helpers in one directory, which Natron puts on sys.path
 scripts=$out/scripts
@@ -85,7 +92,7 @@ esac
 for t in "$@"; do
   [ -f "$t" ] || { echo "FAIL: no test $t (give the path of a test of functional/ or regression/)"; exit 1; }
 done
-pass=0 fail=0 skip=0 summary=""
+pass=0 fail=0 skip=0 known=0 summary=""
 for t in "$@"; do
   name=$(basename "$t" .py)
   dir=$(cd "$(dirname "$t")" && pwd)
@@ -118,10 +125,12 @@ for t in "$@"; do
     rc=$?
   fi
   case $rc in
-    0) r=PASS; pass=$((pass + 1)) ;;
+    0) if known_failure "$name"; then r="UNEXPECTED PASS (listed in known_failures/)"; fail=$((fail + 1))
+       else r=PASS; pass=$((pass + 1)); fi ;;
     77) if [ "$no_skip" = 1 ]; then r="FAIL (skipped, NATRON_TESTS_NO_SKIP=1)"; fail=$((fail + 1))
         else r=SKIP; skip=$((skip + 1)); fi ;;
-    *) r="FAIL (exit status $rc)"; fail=$((fail + 1)) ;;
+    *) if known_failure "$name"; then r="KNOWN FAIL (exit status $rc)"; known=$((known + 1))
+       else r="FAIL (exit status $rc)"; fail=$((fail + 1)); fi ;;
   esac
   line="$name: $r, $(($(date +%s) - start)) s"
   echo "$line"
@@ -132,8 +141,8 @@ for t in "$@"; do
     *) tail -n 40 "$o/log.txt" | sed 's/^/    /' ;;
   esac
 done
-echo "--- $pass passed, $fail failed, $skip skipped (logs and screenshots in $out)"
+echo "--- $pass passed, $fail failed, $known failed as known, $skip skipped (logs and screenshots in $out)"
 printf '%s' "$summary" > "$out/summary.txt"
 [ $fail = 0 ] || exit 1
-[ $pass -gt 0 ] || exit 77
+[ $((pass + known)) -gt 0 ] || exit 77
 exit 0
