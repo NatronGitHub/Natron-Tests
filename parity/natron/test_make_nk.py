@@ -64,5 +64,61 @@ class CanonicalXYTest(unittest.TestCase):
         self.assertEqual(ntpdump.format_from_label(' 960 x 540 1'), (960, 540, 1.0))
 
 
+def param_ctx(params, graph_knobs=None, notes=None):
+    """A context with one node N of the given effective parameters and saved knobs."""
+    eff = {'N': {'plugin': 'net.sf.openfx.GradePlugin', 'params': params}}
+    graph = {'N': {'plugin': 'net.sf.openfx.GradePlugin', 'knobs': graph_knobs or {}}}
+    return make_nk.Ctx(graph, eff, '/nonexistent', notes=notes)
+
+
+def mask_params(label):
+    """The parameters of a node with its mask on, on the channel of the given label."""
+    params = {'enableMask_Mask': [{'v': True}]}
+    if label is not None:
+        params['maskChannel_Mask'] = [{'v': 0, 'option': label}]
+    return params
+
+
+class NatronContextTest(unittest.TestCase):
+
+    def test_mask_off(self):
+        self.assertIsNone(param_ctx({'enableMask_Mask': [{'v': False}]}).mask('N'))
+        self.assertIsNone(param_ctx({}).mask('N'))
+
+    def test_mask_channel_by_label(self):
+        self.assertEqual(param_ctx(mask_params('uk.co.thefoundry.OfxImagePlaneColour.R'))
+                         .mask('N'), 'R')
+        self.assertEqual(param_ctx(mask_params('Color.A')).mask('N'), 'A')
+        self.assertEqual(param_ctx(mask_params('RGBA.G')).mask('N'), 'G')
+        # no channel choice: the mask is the alpha
+        self.assertEqual(param_ctx(mask_params(None)).mask('N'), 'A')
+
+    def test_mask_channel_refused(self):
+        for label in ('', 'Depth.Z', 'RenderLayer.DiffCol.R'):
+            with self.subTest(label=label), self.assertRaises(ValueError):
+                param_ctx(mask_params(label)).mask('N')
+
+    def test_plane(self):
+        ctx = param_ctx({'Source_channels': [{'v': 0, 'option': 'Color.RGBA'}],
+                         'channels': [{'v': 1, 'option': 'RenderLayer.DiffCol'}]})
+        self.assertIsNone(ctx.plane('N', 'Source'))
+        self.assertEqual(ctx.plane('N', None), 'RenderLayer.DiffCol')
+        self.assertIsNone(ctx.plane('N', 'A'))
+        self.assertEqual(ctx.layer('RenderLayer.DiffCol'), 'RenderLayer_DiffCol')
+        self.assertEqual(ctx.layer(None), 'rgba')
+
+    def test_curves_key_types(self):
+        saved = {'lut': {'curves': [[[0.0, 0.0, 4, 1.0, 1.0], [1.0, 1.0, 5, 0.0, 0.0]]]}}
+        self.assertEqual(param_ctx({}, saved).curves('N', 'lut'),
+                         [[(0.0, 0.0, 'cubic', 1.0, 1.0), (1.0, 1.0, 'horizontal', 0.0, 0.0)]])
+        self.assertIsNone(param_ctx({}).curves('N', 'lut'))
+
+    def test_notes_per_project(self):
+        notes = make_nk.NOTES['Spaceship_Natron_20_fixed.ntp']
+        self.assertEqual(param_ctx({}, notes=notes).note('TrackerPM4'), notes['TrackerPM4'])
+        # another project's node of the same name gets no note
+        self.assertIsNone(param_ctx({}).note('TrackerPM4'))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -8,13 +8,14 @@ SupportExt submodule) renders the reference side and compares them.
 For every node on the rendered path, both hosts write the node's output for each frame as a
 32-bit float, linear (no colour conversion) OpenEXR file cropped to the project format. The
 images are then compared per node and per frame (mean and max absolute difference per channel,
-with idiff for the final node), and the first node of the graph where a difference appears is
-reported.
+with idiff for the nodes of --idiff-nodes), and the first node of the graph where a difference
+appears is reported.
 
 The reference host runs through a program named by $REFHOST_RUN (required for the reference steps),
 called as `$REFHOST_RUN SCRIPT.py LOG`: it runs SCRIPT.py headless in the reference host's Python,
 writes its output to LOG, stops it after $REFHOST_TIMEOUT seconds and exits with the host's status.
-This script writes that loader script. Each probe Write is preceded by a Crop to the project format.
+refhost_diff.py writes that loader script. Each probe Write is preceded by a Crop to the project
+format.
 With --non-commercial (the free edition, which limits every output to 1920x1080, opens only its own
 .nknc format and gives Python 10 nodes per session), the loader pastes the .nk and the probes as
 text, and --steps bake also saves the .nknc; otherwise it opens the .nk and makes the probes in
@@ -22,7 +23,8 @@ Python.
 
 Usage:
   node_diff.py --project-dir DIR --ntp PROJECT.ntp --nk REFERENCE.nk --roto ROTO.json
-             --natron-renderer PATH --work /tmp/DIR [--frames 1-9] [--steps natron,ref,cmp]
+             --tiles TILES.json --natron-renderer PATH --work /tmp/DIR [--frames 1-9]
+             [--steps bake,natron,ref,cmp] [--non-commercial]
 """
 
 import argparse
@@ -37,6 +39,9 @@ import supportext  # pylint: disable=wrong-import-position
 
 supportext.add_to_path()  # refhost_diff.py: one of SupportExt's Natron-independent parity tools
 import refhost_diff  # pylint: disable=wrong-import-position
+
+# the steps of --steps, run in this order by refhost_diff.run_steps()
+STEPS = {'bake', 'natron', 'ref', 'cmp'}
 
 
 # NatronRenderer runs through the program named by $NATRON_WRAPPER when it is set (for example
@@ -163,18 +168,26 @@ def main():
         args.ocio = natron_ocio.natron_config(None, args.natron_renderer)
     except ValueError as e:
         sys.exit(str(e))
-    os.makedirs(args.work, exist_ok=True)
-    frames = refhost_diff.parse_frames(args.frames)
-    nodes = refhost_diff.probe_list(args)
     steps = args.steps.split(',')
-    if 'bake' in steps:
-        refhost_diff.bake(args, frames)
-    if 'natron' in steps:
-        run_natron(args, nodes, frames)
-    if 'ref' in steps:
-        refhost_diff.run_ref(args, nodes, frames)
-    if 'cmp' in steps:
-        refhost_diff.compare(args, nodes, frames, 'natron')
+    unknown = set(steps) - STEPS
+    if unknown:
+        sys.exit('--steps: unknown step(s) %s (steps: %s)'
+                 % (', '.join(sorted(unknown)), ', '.join(sorted(STEPS))))
+    if 'natron' in steps and not args.natron_renderer:
+        sys.exit('--steps natron needs --natron-renderer')
+    try:
+        frames = refhost_diff.parse_frames(args.frames)
+    except ValueError as e:
+        sys.exit('--frames %s: %s' % (args.frames, e))
+    os.makedirs(args.work, exist_ok=True)
+    nodes = refhost_diff.probe_list(args)
+    try:
+        failed = refhost_diff.run_steps(args, steps, nodes, frames, 'natron',
+                                        render_test=run_natron)
+    except refhost_diff.RefhostError as e:
+        sys.exit('node_diff.py: %s' % e)
+    if failed:
+        sys.exit('node_diff.py: %d run(s) failed, see the logs in %s' % (failed, args.work))
 
 
 if __name__ == '__main__':
