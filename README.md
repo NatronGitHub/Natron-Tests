@@ -19,9 +19,12 @@ Test data and scripts for [Natron](https://github.com/NatronGitHub/Natron) and i
   the parity checks that compare with stored reference-host renders (`TestRotoParity`,
   `TestRotoPaintParity`) stay in `integration/`, where CI runs them.
 - `plugins/<repository>/`: tests of a plug-in repository's plug-ins in Natron, for what a minimal
-  OpenFX host can't test (viewer interacts, undo, dynamic choices). Each has its own `run_tests.sh`,
-  run by the plug-in repository's CI on the plug-in it has just built:
-  [`plugins/openfx-gmic/`](plugins/openfx-gmic/README.md) for the G'MIC plug-in.
+  OpenFX host can't test (viewer interacts, undo, dynamic choices, project loads, layers). Each has
+  its own `run_tests.sh`, given a Natron and the plug-ins under test:
+  [`plugins/openfx-gmic/`](plugins/openfx-gmic/README.md) for the G'MIC plug-in, which
+  openfx-gmic's CI runs on the plug-in it has just built, and
+  [`plugins/openfx-misc/`](plugins/openfx-misc/README.md) for openfx-misc's plug-ins, which run on
+  the plug-ins bundled with Natron.
 
 Run the integration suite from its directory:
 

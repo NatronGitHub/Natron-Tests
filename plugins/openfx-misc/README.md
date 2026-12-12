@@ -1,0 +1,128 @@
+# openfx-misc tests in Natron
+
+**TL;DR:** these tests check, in Natron, what openfx-misc's plug-ins
+([openfx-misc](https://github.com/NatronGitHub/openfx-misc)) do that a minimal OpenFX host can't
+show: a clip connected after the params of a project are restored, parametric params (curves),
+layers other than the color layer, and an input offset inside the project format. Run them with
+`plugins/openfx-misc/run_tests.sh`, given a Natron and the plug-ins under test, e.g. those bundled
+with it.
+
+openfx-misc tests its plug-ins with openfx's small host (hostDemo), which renders and describes
+them but restores no projects, has parametric params only on request, has only hard-coded layers,
+and gives inputs that start at the origin. The tests here drive a real Natron, headless
+(`NatronRenderer -t`), one process per case, and read the pixel values with ImageStatistics
+(Analyze Frame), so that they need no writer plug-in and no OpenColorIO configuration. They run on
+the plug-ins that a Natron package bundles: they need no openfx-misc build.
+
+This document lists the tests, then says how to run them and what they need, and when a plug-in
+change should run them. Issue numbers (#NNN) in the code are those of
+[openfx-misc's issues](https://github.com/NatronGitHub/openfx-misc/issues).
+
+## The tests
+
+The cases of a contract are in `functional/cases.py`, those of one past bug in
+`regression/cases.py`.
+
+- `regression/cases.py`:
+  - a restored Premult, and the restored R, G, B, A of Clamp and ClipTest, are kept when Source is
+    connected later (some hosts connect the clips after restoring a project's params, and report
+    the connection as a user edit);
+  - the output frame range of Retime 2 at constant and animated speeds, with Reverse input and for
+    a one-frame input, and of Retime 1;
+  - ColorLookup with A unchecked premultiplies the colour by the source's alpha;
+  - HistEQCImg's Mode Input Range equalizes over the range of the finite values, with a NaN or
+    infinite value in the image (hostDemo's inputs are finite);
+  - STMap and IDistort read U and V from a layer other than the color layer.
+- `functional/cases.py`:
+  - a new node still takes Premult and R, G, B, A from its first input;
+  - each of the R, G, B, A checkboxes of ColorLookup, and of the R, G, B checkboxes of HueCorrect,
+    changes only its channel;
+  - the curves of ColorLookup, HueCorrect and HueKeyer;
+  - Retime 2, Timing set to Input frame: Input frame, if never set, is keyed to the identity over
+    the input frame range (the project's for a one-frame or disconnected input), and one already
+    set is kept;
+  - CopyOFX with layers: a channel of another layer of A into the alpha, Layer Copy Layer, a
+    channel of A into another layer of B, Inject into mask.a, and the mask channel picked by
+    Natron's channel selector of the Mask input;
+  - HueShiftOFX: Inject into mask.a (from the Mask input, from Mask From Input, and without a
+    mask), and Mask From Input by a channel of another layer of the input;
+  - VectorBlur next to a Source offset inside the format (a Crop, with pixels of the format left of
+    it and below it): the still black pixels of the format left of the Source and below it, and
+    the cut of the segments at the format's edges.
+
+A case that a known Natron bug breaks is a strict expected failure on a Natron that has the bug,
+found by a probe of the behaviour, and a plain test otherwise: `functional/channels_fresh` before
+Natron's fix of 2026-12-03 (https://github.com/NatronGitHub/Natron/pull/2320).
+
+The driver:
+
+- `run_tests.sh`: checks the plug-in directories and runs the pytest suite.
+- `natronlib.py`: the helpers of the cases, and the list of all the cases.
+- `natronrun.py`: the `-t` script; it runs the case named by `$NATRON_MISC_CASE` and exits with 0
+  (pass), 77 (skip), 78 (an expected failure) or 1 (fail).
+- `test_natron.py`, `conftest.py`, `pytest.ini`: the pytest suite, one NatronRenderer process per
+  case.
+
+## Running
+
+```sh
+NATRON_BIN_DIR=/path/to/natron OFX_PLUGIN_PATH=/path/to/natron/Plugins/OFX/Natron \
+  plugins/openfx-misc/run_tests.sh [-k Clamp]
+```
+
+- `NATRON_BIN_DIR`: the directory of the `NatronRenderer` launcher of a Natron RB-2.6 (2.6 or
+  later), e.g. the extracted `Natron-RB-2.6-Linux-x86_64.tar.xz` of Natron's `natron_testing`
+  pre-release, `Natron.app/Contents/MacOS` on macOS, or a Natron build.
+- `OFX_PLUGIN_PATH`: the plug-in directories (colon-separated). Exactly one of them holds a
+  `Misc.ofx.bundle` and exactly one a `CImg.ofx.bundle`, the plug-ins under test; the script fails
+  if there is none or more than one. For the plug-ins bundled with Natron, give its
+  `Plugins/OFX/Natron` directory (`Natron.app/Contents/Plugins/OFX/Natron` on macOS); for an
+  openfx-misc build, its install's `OFX/Plugins` (`cmake --install build --prefix PREFIX`). Natron
+  gets only these directories: it runs with its default settings (not yours), with its "Enable
+  default OpenFX plugins location" and "Use bundled plug-ins" preferences off
+  (`--setting useStdOFXPluginsLocation=False --setting useBundledPlugins=False`), so that no other
+  copy of the plug-ins is loaded.
+- `NATRON_TEST_WRAPPER`: a command to run NatronRenderer with, e.g. a debugger script that prints a
+  backtrace on a crash.
+- `OUT` (default `./natron-tests`): pytest's temporary directories, Natron's caches, the log
+  (`log.txt`) and the last line of pytest's report (`summary.txt`).
+- `TEST_TIMEOUT` (default 60): seconds per case (a case takes 2 to 4 s); a case that takes longer
+  is stopped with SIGTERM.
+- `PYTEST` (default `python3 -m pytest`): the pytest command. Arguments go to pytest.
+
+A case whose plug-in Natron does not load fails: `run_tests.sh` passes `--no-skip`. Without
+`NatronRenderer`, the script exits with status 77 (skipped). Test ids are the case names, e.g.
+`regression/premult_restored/net.sf.openfx.Quantize`.
+
+pytest can also run the suite directly, `pytest plugins/openfx-misc --natron NATRONRENDERER
+--ofx-plugin-path DIRS [--no-skip]` (`--natron` defaults to `$NATRON_RENDERER`, and
+`--ofx-plugin-path` to `$OFX_PLUGIN_PATH`; without them, every test is skipped), and so can one
+case by hand:
+
+    NATRON_MISC_CASE=functional/hue_keyer_amount OFX_PLUGIN_PATH=DIRS \
+      NatronRenderer --no-settings --setting useStdOFXPluginsLocation=False \
+      --setting useBundledPlugins=False -t plugins/openfx-misc/natronrun.py < /dev/null
+
+## When to run them
+
+Natron's package and weekly workflows run the `integration/` suite; the step that also runs
+`plugins/*/run_tests.sh` on the plug-ins bundled in each package is tracked in
+https://github.com/NatronGitHub/Natron/issues/2834. Natron's packages build openfx-misc's `master`,
+so each package tests the openfx-misc fixes merged before it was built.
+
+openfx-misc's own CI doesn't run these tests. A plug-in fix that needs a test in Natron gets its
+case here in a Natron-Tests pull request of its own, linked from the fix's pull request. The case
+lands only after the fix is on openfx-misc's `master`, so that the next package passes it; it is
+never marked as an expected failure because its fix is not packaged yet. Before the fix is pushed,
+the case is run locally against the fix's build, once without the fix (it fails) and once with it
+(it passes), and both results go in the fix's final review. With an openfx-misc build installed by
+`cmake --install build --prefix PREFIX` (its `PREFIX/OFX/Plugins` holds the one `Misc.ofx.bundle`
+and the one `CImg.ofx.bundle` that the script needs):
+
+```sh
+NATRON_BIN_DIR=/path/to/natron OFX_PLUGIN_PATH=PREFIX/OFX/Plugins \
+  plugins/openfx-misc/run_tests.sh -k <case or plug-in>
+```
+
+Natron loads no other copy of the plug-ins (its bundled ones and the default OpenFX locations are
+off), so a Natron package whose bundled openfx-misc is older still tests the build given.
