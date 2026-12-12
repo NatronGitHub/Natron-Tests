@@ -26,6 +26,9 @@ if [ -z "${NATRON_BIN_DIR:-}" ] || [ ! -x "${NATRON_BIN_DIR}/NatronRenderer" ]; 
   exit 77
 fi
 renderer=$(cd "$NATRON_BIN_DIR" && pwd)/NatronRenderer
+# Windows (Git Bash, MSYS2): NatronRenderer.exe. Git Bash's tests also accept the name without .exe,
+# but the Python that runs pytest needs the real file name
+[ ! -f "$renderer.exe" ] || renderer=$renderer.exe
 # the plug-ins under test: exactly one Misc.ofx.bundle and one CImg.ofx.bundle in the plug-in
 # directories, so that no other copy is loaded instead (Natron skips its bundled plug-ins and the
 # default OpenFX locations, see conftest.py's NATRON_SETTINGS)
@@ -50,11 +53,14 @@ done
 mkdir -p "$out" || exit 1
 # shellcheck disable=SC2206  # a command and its arguments
 pytest=(${PYTEST:-python3 -m pytest})
-# no __pycache__ in the source tree: Natron imports the case modules from it
+# no __pycache__ in the source tree: Natron imports the case modules from it. The options that
+# conftest.py defines go in the --option=value form (extra arguments too): pytest 8 pre-parses the
+# arguments before it loads conftest.py, takes the value of "--natron PATH" for the only test path,
+# drops the rest, and so looks for conftest.py from the renderer's directory and never loads it
 ( cd "$here" && PYTHONDONTWRITEBYTECODE=1 NATRON_WRAPPER="${NATRON_TEST_WRAPPER:-}" \
     NATRON_MISC_CASE_TIMEOUT="${TEST_TIMEOUT:-60}" \
     "${pytest[@]}" -c "$here/pytest.ini" --rootdir "$here" -v -rsx --no-skip \
-      --basetemp "$out/pytest" --natron "$renderer" --ofx-plugin-path "$plugin_path" \
+      --basetemp="$out/pytest" --natron="$renderer" --ofx-plugin-path="$plugin_path" \
       "$here" "$@" ) 2>&1 | tee "$out/log.txt"
 rc=${PIPESTATUS[0]}
 tail -n 1 "$out/log.txt" > "$out/summary.txt"

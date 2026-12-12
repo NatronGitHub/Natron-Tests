@@ -94,10 +94,10 @@ A case whose plug-in Natron does not load fails: `run_tests.sh` passes `--no-ski
 `NatronRenderer`, the script exits with status 77 (skipped). Test ids are the case names, e.g.
 `regression/premult_restored/net.sf.openfx.Quantize`.
 
-pytest can also run the suite directly, `pytest plugins/openfx-misc --natron NATRONRENDERER
---ofx-plugin-path DIRS [--no-skip]` (`--natron` defaults to `$NATRON_RENDERER`, and
-`--ofx-plugin-path` to `$OFX_PLUGIN_PATH`; without them, every test is skipped), and so can one
-case by hand:
+pytest can also run the suite directly, `pytest plugins/openfx-misc --natron=NATRONRENDERER
+--ofx-plugin-path=DIRS [--no-skip]` (the `=` form, since pytest 8 reads a spaced value as a test
+path; `--natron` defaults to `$NATRON_RENDERER`, and `--ofx-plugin-path` to `$OFX_PLUGIN_PATH`;
+without them, every test is skipped), and so can one case by hand:
 
     NATRON_MISC_CASE=functional/hue_keyer_amount OFX_PLUGIN_PATH=DIRS \
       NatronRenderer --no-settings --setting useStdOFXPluginsLocation=False \
@@ -105,10 +105,10 @@ case by hand:
 
 ## When to run them
 
-Natron's package and weekly workflows run the `integration/` suite; the step that also runs
-`plugins/*/run_tests.sh` on the plug-ins bundled in each package is tracked in
-https://github.com/NatronGitHub/Natron/issues/2834. Natron's packages build openfx-misc's `master`,
-so each package tests the openfx-misc fixes merged before it was built.
+Natron's package and weekly workflows run these tests after the `integration/` suite, on each
+package's Natron and the plug-ins bundled with it (Natron's `tools/utils/run_plugin_suites.sh` runs
+every `plugins/*/run_tests.sh`), and a failing case fails the package. Natron's packages build
+openfx-misc's `master`, so each package tests the openfx-misc fixes merged before it was built.
 
 openfx-misc's own CI doesn't run these tests. A plug-in fix that needs a test in Natron gets its
 case here in a Natron-Tests pull request of its own, linked from the fix's pull request. The case

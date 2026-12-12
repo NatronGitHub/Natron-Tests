@@ -4,7 +4,8 @@
 # Usage: run_tests.sh [test.py ...]   (default: every headless_*.py and test_*.py of functional/ and
 #        regression/; a test's .gmic and .json files are next to it)
 # Environment:
-#   NATRON_BIN_DIR       the directory of the Natron and NatronRenderer launchers (required)
+#   NATRON_BIN_DIR       the directory of the Natron and NatronRenderer launchers (required; on
+#                        Windows, Natron.exe and NatronRenderer.exe)
 #   OFX_PLUGIN_PATH      the plug-in directories (colon-separated, required): exactly one of them
 #                        holds a GMICn.ofx.bundle, the plug-in under test; the others add plug-ins,
 #                        e.g. openfx-misc's, for its Constant generator. Natron gets only these (not
@@ -22,6 +23,9 @@ out=${OUT:-$PWD/natron-tests}
 tmo=${TEST_TIMEOUT:-600}
 natron=${NATRON_BIN_DIR:-}/Natron
 renderer=${NATRON_BIN_DIR:-}/NatronRenderer
+# Windows (Git Bash, MSYS2): the executables have a .exe suffix
+[ -x "$renderer" ] || [ ! -x "$renderer.exe" ] || renderer=$renderer.exe
+[ -x "$natron" ] || [ ! -x "$natron.exe" ] || natron=$natron.exe
 if [ -z "${NATRON_BIN_DIR:-}" ] || [ ! -x "$renderer" ]; then
   echo "SKIP: no NatronRenderer in NATRON_BIN_DIR (${NATRON_BIN_DIR:-unset})"
   exit 77
@@ -87,7 +91,8 @@ for t in "$@"; do
   dir=$(cd "$(dirname "$t")" && pwd)
   o=$out/$name
   rm -rf "$o" && mkdir -p "$o/home/.config/gmic"
-  # no user filter file but the test's own (the user's would change the plug-ins)
+  # no user filter file but the test's own (the user's would change the plug-ins), in G'MIC's folder
+  # $XDG_CONFIG_HOME/gmic, on Windows too (where it would otherwise be %APPDATA%\gmic)
   [ -f "$dir/$name.gmic" ] && cp "$dir/$name.gmic" "$o/home/.config/gmic/gmic_ofx.gmic"
   # and the test's G'MIC-Qt faves, if any
   [ -f "$dir/$name.json" ] && cp "$dir/$name.json" "$o/home/.config/gmic/gmic_qt_faves.json"
@@ -107,7 +112,7 @@ for t in "$@"; do
   if [ ${#cmd[@]} = 0 ]; then
     rc=77; echo "no display or no Natron GUI: skipped" > "$o/log.txt"
   else
-    ( cd "$o" && unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME GMIC_PATH && HOME="$o/home" OFX_PLUGIN_PATH="$plugin_path" NATRON_PLUGIN_PATH="$out/empty-natron-path" \
+    ( cd "$o" && unset XDG_CACHE_HOME XDG_DATA_HOME GMIC_PATH && HOME="$o/home" XDG_CONFIG_HOME="$o/home/.config" OFX_PLUGIN_PATH="$plugin_path" NATRON_PLUGIN_PATH="$out/empty-natron-path" \
         NATRON_DISK_CACHE_PATH="$cache" GMIC_TEST_OUT="$o" NATRON_GUI_TESTS=1 NATRON_TEST_TIMEOUT="$tmo" \
         timeout -s TERM -k 60 $((tmo + 60)) ${wrapper[@]+"${wrapper[@]}"} "${cmd[@]}" < /dev/null > "$o/log.txt" 2>&1 )
     rc=$?
