@@ -24,3 +24,7 @@ TestRotoParity/proxy_shape # no render scale for a Write, NatronGitHub/Natron#24
 
 # TestRotoPaintParity (RotoPaint strokes against the reference host, NatronGitHub/Natron#2330): one line per case.
 TestRotoPaintParity/rp_proxy # NatronRenderer can't render at a render scale (proxy), NatronGitHub/Natron#2413
+
+# Render differences from openfx-misc master after e7b2e4c5a7, seen on macOS arm64 (NatronGitHub/Natron#2872, NatronGitHub/openfx-misc#662).
+BayMax # renders slightly differently with openfx-misc master after e7b2e4c5a7, NatronGitHub/Natron#2872 (NatronGitHub/openfx-misc#662)
+Spaceship # renders slightly differently with openfx-misc master after e7b2e4c5a7, NatronGitHub/Natron#2872 (NatronGitHub/openfx-misc#662)
