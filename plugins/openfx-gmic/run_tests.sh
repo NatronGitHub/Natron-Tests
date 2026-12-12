@@ -40,7 +40,7 @@ for d in ${dirs[@]+"${dirs[@]}"}; do
   done
 done
 if [ ${#bundles[@]} != 1 ]; then
-  echo "FAIL: not one GMICn.ofx.bundle in OFX_PLUGIN_PATH (${OFX_PLUGIN_PATH:-unset}): ${bundles[*]:-none}"
+  echo "FAIL: not one GMICn.ofx.bundle in OFX_PLUGIN_PATH (${OFX_PLUGIN_PATH-unset}): ${bundles[*]:-none}"
   exit 1
 fi
 # shellcheck disable=SC2206  # a command and its arguments
