@@ -2,16 +2,14 @@
 """Writes the copy of Natron's OCIO configuration that the reference host reads.
 
 The reference scripts use the configuration that Natron renders the projects with: the blender
-configuration of OpenColorIO-Configs. That configuration lists an unknown display (DCIP3) in
-active_displays, which the reference host's OCIO v2 rejects. The copy leaves out the
-active_displays and active_views lines (all the displays stay available) and makes its search
-path absolute, so it works from any directory. No colour space or look changes.
-
-The configuration is --config, else $OCIO, else the one bundled with the Natron of
---natron-renderer (Resources/OpenColorIO-Configs/blender/config.ocio in its installation).
+configuration of OpenColorIO-Configs. This finds it (--config, else $OCIO, else the one bundled
+with the Natron of --natron-renderer, Resources/OpenColorIO-Configs/blender/config.ocio in its
+installation) and writes the copy that the reference host accepts with SupportExt's ref_ocio.py
+(see SupportExt/parity/README.md): without the active_displays and active_views lines, which the
+reference host's OCIO v2 rejects, and with an absolute search path.
 
 Usage:
-  ref_ocio.py [--config CONFIG] [--natron-renderer PATH] [--out FILE]
+  natron_ocio.py [--config CONFIG] [--natron-renderer PATH] [--out FILE]
 
 FILE defaults to ocio/config.ocio, where the reference scripts look for it (next to them).
 """
@@ -19,6 +17,12 @@ FILE defaults to ocio/config.ocio, where the reference scripts look for it (next
 import argparse
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import supportext  # pylint: disable=wrong-import-position
+
+supportext.add_to_path()
+import ref_ocio  # pylint: disable=wrong-import-position
 
 BUNDLED = os.path.join('Resources', 'OpenColorIO-Configs', 'blender', 'config.ocio')
 
@@ -46,29 +50,8 @@ def natron_config(config=None, natron_renderer=None):
     raise ValueError('set OCIO, or give the NatronRenderer of an installed Natron')
 
 
-def write_reference_config(src, dst):
-    """Writes the copy of the configuration src that the reference host accepts, as dst.
-
-    Returns:
-        dst.
-    """
-    base = os.path.dirname(os.path.abspath(src))
-    out = []
-    with open(src) as f:
-        for line in f:
-            if line.startswith(('active_displays:', 'active_views:')):
-                continue
-            if line.startswith('search_path:'):
-                paths = line.split(':', 1)[1].strip().strip('"').split(':')
-                line = 'search_path: "%s"\n' % ':'.join(os.path.join(base, p) for p in paths)
-            out.append(line)
-    os.makedirs(os.path.dirname(os.path.abspath(dst)), exist_ok=True)
-    with open(dst, 'w') as f:
-        f.writelines(out)
-    return dst
-
-
 def main(argv=None):
+    """Writes the copy of Natron's configuration as --out and prints its path."""
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--config', help='the OCIO configuration (default: $OCIO, else Natron\'s)')
@@ -78,9 +61,10 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         src = natron_config(args.config, args.natron_renderer)
-    except ValueError as e:
-        sys.exit('ref_ocio.py: %s' % e)
-    print(write_reference_config(src, args.out))
+        # a missing file, and the forms ref_ocio does not rewrite (block or flow lists), are refused
+        print(ref_ocio.write_reference_config(src, args.out))
+    except (OSError, ValueError) as e:
+        sys.exit('natron_ocio.py: %s' % e)
 
 
 if __name__ == '__main__':

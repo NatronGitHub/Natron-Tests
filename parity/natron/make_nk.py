@@ -16,8 +16,11 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import make_tiles  # pylint: disable=wrong-import-position
 import ntpdump  # pylint: disable=wrong-import-position
+import supportext  # pylint: disable=wrong-import-position
+
+supportext.add_to_path()  # make_tiles.py: one of SupportExt's Natron-independent parity tools
+import make_tiles  # pylint: disable=wrong-import-position
 
 FORMAT_NAME = 'ProjectFormat'
 
@@ -355,9 +358,10 @@ def conv_read(ctx, node):
         read['_premult'] = prem == 'unpremult'
         rows.append('the file is %dx%d, larger than the 1920x1080 the non-commercial reference '
                     'host accepts: it is cut into %d tiles (%dx%d, exact copies) at run time '
-                    '(parity/common/make_tiles.py), which the TiledRead gizmo '
-                    '(parity/common/TiledRead.gizmo) reads and puts back in place (Transform by '
-                    'whole pixels, impulse filter, Merge plus of disjoint tiles, then the '
+                    '(SupportExt/parity/make_tiles.py), which the TiledRead gizmo '
+                    '(SupportExt/parity/TiledRead.gizmo) reads and puts back in place '
+                    '(Transform by whole pixels, impulse filter, Merge plus of disjoint tiles, '
+                    'then the '
                     'colourspace conversion); its output format is %dx%d, since the '
                     'non-commercial edition refuses the format of the file'
                     % ((tiling.width, tiling.height, tiling.columns * tiling.rows, tiling.columns,
@@ -1331,12 +1335,12 @@ FBM_AMPLITUDE = 1.2099
 TURBULENCE_SCALE, TURBULENCE_OFFSET = 1.2866, 0.0180
 # The whole histogram, where it is measured: for (type, octaves, gain, lacunarity, X Rotate,
 # Y Rotate), the values of the reference's Noise and of SeNoise at the same 26 ranks (spread as a
-# normal distribution's, -4 to 4 standard deviations), from noise_quantiles.py (1920x1080, two
-# sizes and 16 z slices each). The size, z and translation do not change them: a size of 40
-# against one of 9.1 moves the quantiles by about 0.006 at the ends (4 standard deviations),
-# 0.003 against the pooled entry, which is the sampling spread there. The reference is measured
-# only at the rotations of the key; on Natron's side, X/Y Rotate 2 to 80 moves the quantiles by
-# at most 0.005. A ColorLookup maps the first onto the second instead of the Grade. For other
+# normal distribution's, -4 to 4 standard deviations), from SupportExt/parity/noise_quantiles.py
+# (its 'ref' and 'senoise' lists; 1920x1080, two sizes and 16 z slices each). The size, z and
+# translation do not change them: a size of 40 against one of 9.1 moves the quantiles by about
+# 0.006 at the ends (4 standard deviations), 0.003 against the pooled entry, which is the
+# sampling spread there. The reference is measured only at the rotations of the key; on Natron's
+# side, X/Y Rotate 2 to 80 moves the quantiles by at most 0.005. A ColorLookup maps the first onto the second instead of the Grade. For other
 # parameters, the Grade (below) matches the mean and the standard deviation only.
 SENOISE_QUANTILES = {
     ('fbm', 10, 0.32, 2.0, 27.0, 27.0): (
@@ -1945,7 +1949,7 @@ def main():
     root = {'format': '"%d %d 0 0 %d %d %s %s"' % (width, height, width, height, fmt(par),
                                                     FORMAT_NAME),
             'first_frame': str(first), 'last_frame': str(last)}
-    # the copy of Natron's OCIO configuration that ref_ocio.py writes next to the script
+    # the copy of Natron's OCIO configuration that natron_ocio.py writes next to the script
     root.update({'colorManagement': 'OCIO', 'OCIO_config': 'custom',
                  'customOCIOConfigPath': '"@NK_DIR@/ocio/config.ocio"'})
     out.append('Root {\n inputs 0\n%s}\n' % knob_lines(root))

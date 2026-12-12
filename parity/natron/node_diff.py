@@ -30,6 +30,11 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import natron_ocio  # pylint: disable=wrong-import-position
+import supportext  # pylint: disable=wrong-import-position
+
+# make_tiles.py, ref_ocio.py and TiledRead.gizmo: SupportExt's Natron-independent parity tools
+GIZMO_DIR = supportext.add_to_path()
 import make_tiles  # pylint: disable=wrong-import-position
 import ref_ocio  # pylint: disable=wrong-import-position
 
@@ -496,8 +501,11 @@ def ref_ocio_config(args):
 
     The copy is made by ref_ocio.py; returns its path.
     """
-    return ref_ocio.write_reference_config(args.ocio,
-                                           os.path.join(args.work, 'ocio', 'config.ocio'))
+    try:
+        return ref_ocio.write_reference_config(args.ocio,
+                                               os.path.join(args.work, 'ocio', 'config.ocio'))
+    except (OSError, ValueError) as e:  # a missing file, or a form ref_ocio does not rewrite
+        sys.exit('node_diff.py: %s' % e)
 
 
 def cut_tiles(args):
@@ -570,7 +578,7 @@ def run_loader(args, mode, nodes, frames, log, check_nodes=None):
     os.makedirs(outdir, exist_ok=True)
     text = open(args.nk).read()
     cfg = {'PROJECT_DIR': args.project_dir, 'NK': os.path.realpath(args.nk),
-           'GIZMO_DIR': os.path.dirname(os.path.abspath(__file__)),
+           'GIZMO_DIR': GIZMO_DIR,
            'NKNC': os.path.realpath(args.nknc) if args.nknc else None, 'ROTO': args.roto,
            'TILES_DIR': cut_tiles(args),
            'TILED': [n for n, c in node_classes(text).items() if c == 'TiledRead'],
@@ -837,7 +845,7 @@ def main():
         sys.exit('set OFX_PLUGIN_PATH')
     try:
         # $OCIO, else the configuration of the Natron of --natron-renderer
-        args.ocio = ref_ocio.natron_config(None, args.natron_renderer)
+        args.ocio = natron_ocio.natron_config(None, args.natron_renderer)
     except ValueError as e:
         sys.exit(str(e))
     os.makedirs(args.work, exist_ok=True)

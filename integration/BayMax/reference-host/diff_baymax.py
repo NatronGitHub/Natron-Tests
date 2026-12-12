@@ -5,7 +5,7 @@ Usage:
   OFX_PLUGIN_PATH=... OCIO=.../blender/config.ocio \\
       python3 diff_baymax.py --natron-renderer PATH --work /tmp/DIR [--frames 1-9]
 
-See README.md; the work is done by ../../../parity/common/node_diff.py.
+See README.md; the work is done by ../../../parity/natron/node_diff.py.
 """
 
 import os
@@ -13,7 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT_DIR = os.path.dirname(HERE)
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(PROJECT_DIR)), 'parity', 'common'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(PROJECT_DIR)), 'parity', 'natron'))
 
 import node_diff  # pylint: disable=wrong-import-position
 
