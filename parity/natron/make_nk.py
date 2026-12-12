@@ -24,8 +24,39 @@ import supportext  # pylint: disable=wrong-import-position
 # make_tiles.py and nk.py: SupportExt's Natron-independent parity tools
 supportext.add_to_path()
 import make_tiles  # pylint: disable=wrong-import-position
-from nk import (CANONICAL_XY, FORMAT_NAME, NK_CHANNEL, G,  # pylint: disable=wrong-import-position
-                backdrop_text, emit, expr_knobs, fmt, is_colour, knob_lines, layout, plane_exprs)
+from nk import (CANONICAL_XY, FORMAT_NAME, NK_CHANNEL,  # pylint: disable=wrong-import-position
+                GroupBody, backdrop_text, emit, expr_knobs, fmt, knob_lines, layout,
+                mapping_table, plane_exprs, tcl_quote, PSEUDO_NAMES)
+
+# Natron's default node width in the node graph, the scale of its positions
+NODE_WIDTH = 104
+
+# Natron's names of the colour plane
+COLOUR_PLANES = (None, '', 'uk.co.thefoundry.OfxImagePlaneColour', 'Color', 'Color.RGBA',
+                 'Color.RGB')
+
+# Natron's KeyframeTypeEnum, as nk.py names the key interpolations
+KEY_TYPES = {0: 'constant', 1: 'linear', 2: 'smooth', 3: 'catmull-rom', 4: 'cubic',
+             5: 'horizontal', 6: 'free', 7: 'broken'}
+
+# Natron's layer selectors of a node: the plane read from an input, or written ('channels')
+PLANE_KNOBS = {'Source': 'Source_channels', 'A': 'A_channels', 'B': 'B_channels',
+               None: 'channels'}
+
+# Notes on the nodes of a project (the --ntp file name), for their mapping rows
+NOTES = {
+    'Spaceship_Natron_20_fixed.ntp': {
+        'Merge15': ('A channels "Color.RGB" in the 2.0 project is only the plane name of an RGB '
+                    'input: all channels are merged'),
+        'TrackerPM4': 'its track is baked into CornerPin4 "to1"',
+    },
+}
+
+
+def is_colour(plane):
+    """True if the Natron plane name is the colour plane's."""
+    return plane in COLOUR_PLANES
+
 
 # the saved parameters that don't change the image (labels, interface pages and toggles, the
 # helpers of choice parameters)
@@ -40,7 +71,8 @@ UNREAD_OK = {'label', 'Label', 'userTextArea', 'hideInputs', 'enableMask_Mask', 
 class Ctx:
     """Holds the dumps and helpers to read effective values."""
 
-    def __init__(self, graph, eff, project_dir, non_commercial=False, parent=None, par=1.0):
+    def __init__(self, graph, eff, project_dir, non_commercial=False, parent=None, par=1.0,
+                 notes=None):
         self.graph = graph
         self.eff = eff
         self.project_dir = project_dir
@@ -48,6 +80,8 @@ class Ctx:
         self.par = parent.par if parent else par
         # the free non-commercial edition: tiled large inputs, Keymix groups for the masks
         self.non_commercial = parent.non_commercial if parent else non_commercial
+        # the project's notes on its nodes ({node: note}, NOTES)
+        self.notes = parent.notes if parent else (notes or {})
         # the inputs cut in tiles, the layers of the multi-layer inputs ({layer: [channels]}) and
         # the placeholders of the nodes without a conversion
         self.tiles = parent.tiles if parent else []
@@ -191,6 +225,51 @@ class Ctx:
         """The parameter as the project saves it (ntpdump.py's dump: its curves), or None."""
         return self.graph.get(node, {}).get('knobs', {}).get(name)
 
+    def curves(self, node, name):
+        """The saved curves of a parameter as nk.py reads them, or None.
+
+        Each curve is a list of keys (time, value, interpolation name, left slope, right slope).
+        """
+        saved = self.saved(node, name)
+        if not saved:
+            return None
+        return [[(k[0], k[1], KEY_TYPES.get(k[2], str(k[2])), k[3], k[4]) for k in keys]
+                for keys in saved['curves']]
+
+    def mask(self, node):
+        """The mask channel ('R', 'G', 'B' or 'A' of the colour plane), or None without a mask.
+
+        Natron's mask is on when enableMask_Mask is set. It reads the channel choice by its
+        label: a node without the parameter masks with alpha, and an empty label (an index
+        without its option) is refused.
+        """
+        if not self.v(node, 'enableMask_Mask'):
+            return None
+        if self.p(node, 'maskChannel_Mask') is None:
+            return 'A'
+        choice = self.opt(node, 'maskChannel_Mask')
+        if not choice:
+            raise ValueError('mask channel without a label: %s' % node)
+        plane, _, chan = choice.rpartition('.')
+        if chan not in NK_CHANNEL or not (is_colour(plane) or plane == 'RGBA'):
+            raise ValueError('mask channel %s: %s' % (choice, node))
+        return chan
+
+    def plane(self, node, label):
+        """The plane read from input label (written, for None), or None for the colour plane."""
+        knob = PLANE_KNOBS[label]
+        plane = self.opt(node, knob) if self.p(node, knob) else None
+        return None if is_colour(plane) else plane
+
+    @staticmethod
+    def layer(plane):
+        """The reference layer of a plane: 'RenderLayer.DiffCol' -> 'RenderLayer_DiffCol'."""
+        return 'rgba' if is_colour(plane) else plane.replace('.', '_')
+
+    def note(self, node):
+        """The project's note on the node for its mapping row, or None."""
+        return self.notes.get(node)
+
     @staticmethod
     def one_channel_note(plane):
         """The mapping note of a one-channel plane read as RGBA."""
@@ -225,7 +304,8 @@ def conv_read(ctx, node):
     if before not in outside or after not in outside or on_missing not in missing:
         raise ValueError('Read before %s, after %s, on missing frame %s: %s' % (
             before, after, on_missing, node))
-    read = {'file': '"%s"' % fn, 'colorspace': cs_in, 'first': fmt(first), 'last': fmt(last),
+    read = {'file': tcl_quote(fn, always=True), 'colorspace': tcl_quote(cs_in),
+            'first': fmt(first), 'last': fmt(last),
             'origfirst': fmt(first), 'origlast': fmt(last), 'before': outside[before],
             'after': outside[after], 'on_error': missing[on_missing]}
     rows = ['file, frame range %s-%s (frame t reads file t: starting time %s = first frame), '
@@ -265,7 +345,7 @@ def conv_read(ctx, node):
     if layer and not is_colour(layer.rsplit('.', 1)[0]):
         # a multi-layer file: the colour plane is one of its layers, the others pass through
         plane = layer.rsplit('.', 1)[0]
-        g = G(0)
+        g = GroupBody(0)
         g.add('read', 'Read', read, [])
         exprs, _ = plane_exprs(ctx, plane)
         g.add('colour', 'Expression', expr_knobs(exprs), ['read'])
@@ -273,12 +353,12 @@ def conv_read(ctx, node):
             g.add('premult', 'Premult', {}, ['colour'])
         rows.append('multi-layer file: the output layer %s is copied into rgba (Expression), the '
                     'other layers pass through, as Natron gives them to the nodes below' % plane)
-        return ('G', {'_g': g}, {}, rows + ['exact'])
+        return ('GroupBody', {'_g': g}, {}, rows + ['exact'])
     if prem == 'unpremult':
         rows.append('file premult "UnPremultiplied": the reference Read converts the '
                     'unpremultiplied values, then a Premult inside the group premultiplies, as '
                     'Natron does')
-        return ('Group', {'read': read}, {}, rows + ['exact'])
+        return ('ReadPremult', {'read': read}, {}, rows + ['exact'])
     return ('Read', read, {}, rows + ['exact'])
 
 
@@ -346,7 +426,8 @@ def conv_viewer(ctx, node):
 def conv_write(ctx, node):
     fn = ctx.v(node, 'filename').replace('[Project]/', '@PROJECT_DIR@/')
     fn = fn.replace('####', '%04d')
-    knobs = {'file': '"%s"' % fn, 'file_type': 'png', 'colorspace': ctx.v(node, 'ocioOutputSpace'),
+    knobs = {'file': tcl_quote(fn, always=True), 'file_type': 'png',
+             'colorspace': tcl_quote(ctx.v(node, 'ocioOutputSpace')),
              'datatype': '"8 bit"', 'channels': 'rgb'}
     return ('Write', knobs, {0: 'Source'},
             ['the test renders through its own writers; PNG 8-bit, Linear to %s' %
@@ -378,7 +459,8 @@ def conv_group(ctx, node):
         sub.input_numbers[k] = labels.get(lab, len(sub.input_numbers))
     text, conv, order = emit(sub, kids, prefix=node + '__')
     rows = ['the Natron group\'s nodes, each converted as at the top level: ' + '; '.join(
-        '%s -> %s (%s)' % (k, conv[k][0], '; '.join(conv[k][3][:-1])) for k in order
+        '%s -> %s (%s)' % (k, PSEUDO_NAMES.get(conv[k][0], conv[k][0]), '; '.join(conv[k][3][:-1]))
+        for k in order
         if conv[k][0] not in ('Input', 'Output', 'Dot'))]
     exact = 'exact' if all(conv[k][3][-1] == 'exact' for k in order) else 'approximate'
     return ('RawGroup', {'_text': text, '_n': len(inputs)},
@@ -488,13 +570,16 @@ def main():
                     'through the TiledRead gizmo, and a Keymix group for every masked node')
     args = ap.parse_args()
     nk_dir = os.path.dirname(os.path.realpath(args.nk))
-    graph = json.load(open(args.graph))
-    eff = json.load(open(args.effective))
+    with open(args.graph, encoding='utf-8') as f:
+        graph = json.load(f)
+    with open(args.effective, encoding='utf-8') as f:
+        eff = json.load(f)
     width, height, par = ntpdump.project_format(args.ntp)
     if par != 1 and any(p in ('fr.inria.built-in.Roto', 'fr.inria.built-in.RotoPaint')
                         for p in plugins(graph)):
         sys.exit('pixel aspect ratio %s with Roto nodes: the Roto shapes are not scaled' % par)
-    ctx = Ctx(graph, eff, args.project_dir, args.non_commercial, par=par)
+    ctx = Ctx(graph, eff, args.project_dir, args.non_commercial, par=par,
+              notes=NOTES.get(os.path.basename(args.ntp)))
     nodes = [n for n, v in graph.items() if v['plugin'] != 'fr.inria.built-in.BackDrop']
     for n in nodes:
         if n not in eff:
@@ -539,27 +624,22 @@ def main():
                 layer, ' '.join('%s.%s' % (layer, c) for c in chans)))
     for n, v in graph.items():
         if v['plugin'] == 'fr.inria.built-in.BackDrop' and 'gui' in v:
-            out.append(backdrop_text(n, v['gui']))
+            out.append(backdrop_text(n, v['gui'], NODE_WIDTH))
     out.append(layout(text, {n: v['gui'] for n, v in graph.items() if 'gui' in v},
-                      {n: v['child_gui'] for n, v in graph.items() if 'child_gui' in v}))
+                      {n: v['child_gui'] for n, v in graph.items() if 'child_gui' in v},
+                      NODE_WIDTH))
     rel = os.path.relpath(os.path.realpath(args.project_dir), nk_dir)
     text = ''.join(out).replace('@PROJECT_DIR@', '@NK_DIR@/' + rel).replace(
         '@NK_DIR@', '[file dirname [value root.name]]')
-    open(args.nk, 'w').write(text)
+    with open(args.nk, 'w', encoding='utf-8') as f:
+        f.write(text)
     roto = {n: graph[n]['roto'] for n in nodes if 'roto' in graph[n]}
-    json.dump(roto, open(args.roto, 'w'), indent=1)
-    json.dump(ctx.tiles, open(args.tiles, 'w'), indent=1)
-    lines = ['| Natron node | plug-in | reference node | parameter mapping | exact/approximate |'
-             ' per-node difference |\n', '|---|---|---|---|---|---|\n']
-    for n in order:
-        cls, knobs, inmap, rows = conv[n]
-        mapping = '; '.join(rows[:-1]).replace('|', '\\|')
-        ref = {'Group': 'Group (Read + Premult)',
-               'TiledRead': 'TiledRead gizmo (Read tiles + Transform + Merge)',
-               'G': 'Group', 'RawGroup': 'Group'}.get(cls, cls)
-        lines.append('| %s | %s | %s | %s | %s | {diff:%s} |\n' % (
-            n, eff[n]['plugin'], ref, mapping, rows[-1], n))
-    open(args.mapping, 'w').write(''.join(lines))
+    with open(args.roto, 'w', encoding='utf-8') as f:
+        json.dump(roto, f, indent=1)
+    with open(args.tiles, 'w', encoding='utf-8') as f:
+        json.dump(ctx.tiles, f, indent=1)
+    with open(args.mapping, 'w', encoding='utf-8') as f:
+        f.write(mapping_table(ctx, conv, order, 'Natron node'))
     for node, plugin in ctx.placeholders:
         print('PLACEHOLDER %s: no conversion of %s (a NoOp)' % (node, plugin))
     # to read by hand: a non-zero default looks the same as a value set in the project

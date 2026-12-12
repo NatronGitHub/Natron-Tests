@@ -97,10 +97,11 @@ python3 diff_baymax.py --natron-renderer /path/to/NatronRenderer --work /tmp/bay
 `--non-commercial` makes a script for the free non-commercial edition, the one these scripts are
 made with: it reads the inputs larger than 1920x1080 through the `TiledRead` gizmo, makes every
 masked node a group with a Keymix (below), and the `bake` step saves the `.nknc`. The comparison
-scripts pass the same option to `node_diff.py`, whose loader then pastes the script and its probe
-nodes as text, since this edition gives Python only 10 nodes per session. Without the option, the
-converter writes plain Reads and connects the mask inputs, and the comparison opens the baked
-`.nk` (before the bake, it pastes it and adds the Roto shapes).
+scripts pass the same option to `node_diff.py`, and the reference-host loader (written by
+SupportExt's `refhost_diff.py`) then pastes the script and its probe nodes as text, since this
+edition gives Python only 10 nodes per session. Without the option, the converter writes plain
+Reads and connects the mask inputs, and the comparison opens the baked `.nk` (before the bake, it
+pastes it and adds the Roto shapes).
 A Natron node that the converter does not know becomes a NoOp of the same name, labelled
 `PLACEHOLDER` and listed by `make_nk.py` and in `MAPPING.md`.
 OFX gives 2D positions and sizes in canonical coordinates, the reference host in pixels: x is
