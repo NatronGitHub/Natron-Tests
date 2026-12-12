@@ -1,6 +1,6 @@
 # Natron-Tests
 
-Test data and scripts for [Natron](https://github.com/NatronGitHub/Natron) and its OpenFX plug-ins, in two suites:
+Test data and scripts for [Natron](https://github.com/NatronGitHub/Natron) and its OpenFX plug-ins, in three suites:
 
 - [`integration/`](integration/README.md): the render tests of Natron. Each test renders a Natron
   project with NatronRenderer and compares the frames with its reference images; `runTests.sh` runs
@@ -14,6 +14,10 @@ Test data and scripts for [Natron](https://github.com/NatronGitHub/Natron) and i
   These tests run the reference host, so they run locally, not in CI; the parity checks that
   compare with stored reference-host renders (`TestRotoParity`, `TestRotoPaintParity`) stay in
   `integration/`, where CI runs them.
+- `plugins/<repository>/`: tests of a plug-in repository's plug-ins in Natron, for what a minimal
+  OpenFX host can't test (viewer interacts, undo, dynamic choices). Each has its own `run_tests.sh`,
+  run by the plug-in repository's CI on the plug-in it has just built:
+  [`plugins/openfx-gmic/`](plugins/openfx-gmic/README.md) for the G'MIC plug-in.
 
 Run the integration suite from its directory:
 
