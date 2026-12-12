@@ -10,9 +10,10 @@ The G'MIC plug-in turns each G'MIC filter into an OpenFX effect. Its own reposit
 openfx's small host (hostDemo), which renders and describes the plug-ins but has no viewer, no
 undo and no dynamic choices. The tests here drive a real Natron: the GUI tests (`test_*.py`) run
 `Natron --test`, which sends synthetic pen and key events to the viewer and reads its pixels; the
-headless tests (`headless_*.py`) run `NatronRenderer -t`. openfx-gmic's weekly CI runs them on the
-plug-in it has just built; a Natron package can run them on its bundled plug-in, with
-`OFX_PLUGIN_PATH` set to its `Plugins/OFX/Natron` directory.
+headless tests (`headless_*.py`) run `NatronRenderer -t`. openfx-gmic's CI doesn't run them:
+Natron's package and weekly workflows do, on each package's bundled G'MIC plug-in, with
+`OFX_PLUGIN_PATH` set to its `Plugins/OFX/Natron` directory. A change to the plug-in that needs one
+of these tests runs them locally, on the plug-in built from the change, with and without the fix.
 
 This document lists the tests, then says how to run them and what they need, then gives a few
 notes for writing new ones.
@@ -53,19 +54,22 @@ NATRON_BIN_DIR=/path/to/natron OFX_PLUGIN_PATH=/path/to/gmic/OFX/Plugins:/path/t
 
 - `NATRON_BIN_DIR`: the directory of the `Natron` and `NatronRenderer` launchers, e.g. the extracted
   `Natron-RB-2.6-Linux-x86_64.tar.xz` of Natron's `natron_testing` pre-release, or a Natron build
-  with symbolic links to them.
+  with symbolic links to them; on Windows, `Natron.exe` and `NatronRenderer.exe` (the `bin`
+  folder of the portable zip), with the script run by Git Bash and `OFX_PLUGIN_PATH` given as
+  POSIX paths (`/c/...`).
 - `OFX_PLUGIN_PATH`: the plug-in directories (colon-separated). Exactly one of them holds a
   `GMICn.ofx.bundle`, the plug-in under test; the script fails if there is none or more than one.
-  Another one must hold a generator for the tests' source, openfx-misc's Constant (preferred) or
-  Natron's test generator (`Tests/OfxTestPlugin`); without one, the tests are skipped. Natron gets
-  only these directories. It runs with its default settings (not yours),
-  `--setting useStdOFXPluginsLocation=False` (its "Enable default OpenFX plugins location"
-  preference off), so that it skips the plug-ins of the default OpenFX locations
-  (`/usr/OFX/Plugins`, `/Library/OFX/Plugins`, `Common Files\OFX\Plugins`, and `/usr/OFX/Natron`,
-  `/usr/OFX/Nuke` and their equivalents), and `--setting useBundledPlugins=False` (its "Use bundled
-  plug-ins" preference off), so that it skips the plug-ins bundled with it (its
-  `Plugins/OFX/Natron`, with the G'MIC plug-in of a Natron release): an openfx-misc installed or
-  bundled there is not used, give its directory here.
+  One of them must also hold a generator for the tests' source, openfx-misc's Constant (preferred)
+  or Natron's test generator (`Tests/OfxTestPlugin`); without one, the tests are skipped. A Natron
+  package's `Plugins/OFX/Natron` holds both the G'MIC plug-in and openfx-misc. Natron gets only
+  these directories. It runs with its default settings (not yours), `--setting
+  useStdOFXPluginsLocation=False` (its "Enable default OpenFX plugins location" preference off), so
+  that it skips the plug-ins of the default OpenFX locations (`/usr/OFX/Plugins`,
+  `/Library/OFX/Plugins`, `Common Files\OFX\Plugins`, and `/usr/OFX/Natron`, `/usr/OFX/Nuke` and
+  their equivalents), and `--setting useBundledPlugins=False` (its "Use bundled plug-ins" preference
+  off), so that it skips the plug-ins bundled with it (its `Plugins/OFX/Natron`, with the G'MIC
+  plug-in of a Natron release): an openfx-misc installed or bundled there is not used, give its
+  directory here.
 - `NATRON_TEST_WRAPPER`: a command to run Natron and NatronRenderer with (e.g. a debugger script).
 - `NATRON_TESTS_NO_SKIP=1`: a skipped test is a failure (CI sets it).
 - `OUT` (default `./natron-tests`): one directory per test, with its log (`log.txt`), screenshots and
@@ -76,8 +80,13 @@ Each test prints PASS, FAIL or SKIP. The GUI tests need a display with OpenGL: o
 `NatronRenderer`, the script exits with status 77 (skipped); without a display, the GUI tests are
 skipped. A missing G'MIC plug-in fails the tests.
 
-openfx-gmic's CI runs them weekly and on demand, in the `natron` job of its
-`.github/workflows/ci.yml`, with a Natron built from the head of RB-2.6 and `NATRON_TESTS_NO_SKIP=1`.
+Natron's package workflows (`linux_packages.yml`, `macos_dmg_tests.yml`, `build_installer.yml`)
+run them on every weekly run, release and manual dispatch, after the integration suite, through
+Natron's `tools/utils/run_plugin_suites.sh`: on each package's Natron, with only its bundled
+plug-ins (`Plugins/OFX/Natron`, which has openfx-misc's Constant too) in `OFX_PLUGIN_PATH`, under
+`xvfb-run` on Linux, and with `NATRON_TESTS_NO_SKIP=1`. On Windows x86_64, the GUI tests use the
+zip's software OpenGL (`bin/mesa/opengl32.dll`, copied to `bin/`); the Windows ARM64 zip has none
+yet, so there the GUI tests skip, and skips are allowed.
 
 ## Writing tests
 
