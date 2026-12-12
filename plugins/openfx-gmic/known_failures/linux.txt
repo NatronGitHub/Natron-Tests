@@ -1,0 +1,2 @@
+# Known failures of openfx-gmic's Natron tests on Linux only (see README.md): one test name per line, as in
+# summary.txt, with the reason and the issue.
