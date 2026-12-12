@@ -11,8 +11,8 @@ openfx's small host (hostDemo), which renders and describes the plug-ins but has
 undo and no dynamic choices. The tests here drive a real Natron: the GUI tests (`test_*.py`) run
 `Natron --test`, which sends synthetic pen and key events to the viewer and reads its pixels; the
 headless tests (`headless_*.py`) run `NatronRenderer -t`. openfx-gmic's weekly CI runs them on the
-plug-in it has just built, and Natron's package workflows run them on the plug-in bundled with
-Natron.
+plug-in it has just built; a Natron package can run them on its bundled plug-in, with
+`OFX_PLUGIN_PATH` set to its `Plugins/OFX/Natron` directory.
 
 This document lists the tests, then says how to run them and what they need, then gives a few
 notes for writing new ones.
