@@ -52,7 +52,12 @@ The cases of a contract are in `functional/cases.py`, those of one past bug in
   - VectorBlur next to a Source offset inside the format (a Crop, with pixels of the format left of
     it and below it): the still black pixels of the format left of the Source and below it, and
     the cut of the segments at the format's edges;
-  - DirBlur2 Linear reads black outside of a Source smaller than the format.
+  - DirBlur2 Linear reads black outside of a Source smaller than the format;
+  - PIKColor 3 (a PyPlug, which hostDemo cannot run), as changed in openfx-misc without a new
+    PyPlug version: its Erode1 is ErodeBlur 5 and its FilterErode1 and FilterErode2 are
+    FilterErodeCImg; on a blue screen, Erode 2 keeps the screen and its full matte in the image's
+    corners (ErodeBlur 4 eroded the matte from the image's borders); Patch Black 1 fills the black
+    hole that a subject leaves in the clean plate, as far as its centre.
 
 A case that a known Natron bug breaks is a strict expected failure on a Natron that has the bug,
 found by a probe of the behaviour, and a plain test otherwise: `functional/channels_fresh` before

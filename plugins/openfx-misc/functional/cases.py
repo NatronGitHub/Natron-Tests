@@ -23,6 +23,10 @@
 - DirBlur2 Linear on a Source smaller than the format, which hostDemo cannot
   give either: it gives every input the project as its format, or a file input
   its own box.
+- PIKColor 3, a PyPlug (a node group) that hostDemo cannot run: since openfx-misc
+  pull request 677 (the PyPlug kept its version), its erodes are ErodeBlur 5 and
+  FilterErodeCImg and Erode keeps the matte at the image's corners; Patch Black
+  fills the hole of a subject.
 
 Issue numbers (#NNN) are those of https://github.com/NatronGitHub/openfx-misc/issues.
 """
@@ -30,8 +34,8 @@ Issue numbers (#NNN) are those of https://github.com/NatronGitHub/openfx-misc/is
 from natronlib import (CHANNEL_PLUGINS, CONSTANT, DIRBLUR2, LAYER_RENAME, PREMULT_PLUGINS,
                        SHUFFLE, STATISTICS, TOLERANCE, check, check_rgba, connect, constant,
                        create, ExpectedFailure, layer_source, natron_bug_2286, param, per_plugin,
-                       pixel_rgba, process_param, require_plugins, rgba_mean, set_curve,
-                       set_option, UnexpectedPass)
+                       pixel_rgba, process_param, region_rgba, require_plugins, rgba_mean,
+                       set_curve, set_option, UnexpectedPass)
 
 # the saturation curve (dimension) of HueCorrect's "hue" param (x from 0 to 6)
 HUE_CORRECT_SAT = 1
@@ -601,3 +605,97 @@ def dirblur2_linear_outside_source(app):
 
 
 CASES[dirblur2_linear_outside_source.__name__] = (dirblur2_linear_outside_source, ())
+
+
+# ---------------------------------------------------------------------------
+# PIKColor 3, a PyPlug (a node group) that hostDemo cannot run: its erodes, changed by
+# https://github.com/NatronGitHub/openfx-misc/pull/677 without a new PyPlug version (PIKColor 3 was
+# not released yet). Erode erodes the screen matte with ErodeBlur 5, which repeats the edge pixels
+# outside the image (ErodeBlur 4 took them as black, and so eroded the matte from every border of
+# the image), and Patch Black grows the mask of the black holes with FilterErodeCImg (Gaussian,
+# alpha only) instead of the obsolete ErodeSmooth.
+
+PIKCOLOR = "fr.inria.PIKColor"
+ERODE_BLUR = "eu.cimg.ErodeBlur"
+FILTER_ERODE = "net.sf.cimg.CImgFilterErode"
+MERGE = "net.sf.openfx.MergePlugin"
+RECTANGLE = "net.sf.openfx.Rectangle"
+# a blue screen
+SCREEN = (0.1, 0.2, 0.7, 1.)
+
+
+def _pikcolor(app, source):
+    """A PIKColor 3 node (Screen Type Blue, the default) whose Source is source."""
+    node = create(app, PIKCOLOR, 3)
+    connect(node, source)
+    return node
+
+
+def pikcolor_erodes_nodes(app):
+    """PIKColor 3: Erode1 is ErodeBlur 5, FilterErode1 and FilterErode2 are FilterErodeCImg.
+
+    Natron's Python API does not give a node's plug-in version: ErodeBlur 5 is told from
+    version 4 by its own params, a Size with two dimensions and a Quality.
+    """
+    require_plugins(PIKCOLOR, ERODE_BLUR, FILTER_ERODE)
+    node = create(app, PIKCOLOR, 3)
+    erode = node.getNode("Erode1")
+    check(erode is not None and erode.getPluginID() == ERODE_BLUR,
+          "PIKColor's Erode1 is not %s" % ERODE_BLUR)
+    check(param(erode, "size").getNumDimensions() == 2 and erode.getParam("quality") is not None,
+          "PIKColor's Erode1 is not ErodeBlur 5 (no two-dimensional Size and Quality)")
+    for name in ("FilterErode1", "FilterErode2"):
+        child = node.getNode(name)
+        check(child is not None and child.getPluginID() == FILTER_ERODE,
+              "PIKColor's %s is not %s" % (name, FILTER_ERODE))
+
+
+def pikcolor_erodes_border(app):
+    """PIKColor 3 on a full-frame blue screen, Erode 2: the image's corners keep the screen.
+
+    The clean plate of a pure screen is the screen, with a full matte. ErodeBlur 4 eroded the
+    matte from every border of the image too: the mean alpha of the bottom-left 8x8 corner was
+    0.54. The bottom-left and top-right corners (of the 1920x1080 project format) are where
+    ErodeBlur 5's lines start and end.
+    """
+    require_plugins(PIKCOLOR, CONSTANT, STATISTICS)
+    node = _pikcolor(app, constant(app, SCREEN))
+    param(node, "erode").set(2.)
+    stats = create(app, STATISTICS, 1)
+    connect(stats, node)
+    for x, y in ((0, 0), (1912, 1072)):
+        check_rgba(region_rgba(stats, x, y, 8, 8), SCREEN,
+                   "PIKColor Erode 2, the 8x8 corner at (%d, %d)" % (x, y))
+
+
+def pikcolor_erodes_patch_black(app):
+    """PIKColor 3, Patch Black 1: the hole of a 60x60 subject on a blue screen is filled.
+
+    Without Patch Black, the colour of the clean plate is black where the subject is (the hole);
+    Patch Black 1 fills the hole with the screen colour around it, as far as its centre, 30
+    pixels from its edge. The alpha of the hole stays 0 (the subject's matte), so only R, G and
+    B are compared. ErodeSmooth, before FilterErodeCImg, filled it too: this case checks Patch
+    Black, and pikcolor_erodes_nodes the switch of plug-ins.
+    """
+    require_plugins(PIKCOLOR, CONSTANT, RECTANGLE, MERGE, STATISTICS)
+    subject = create(app, RECTANGLE, 3)
+    param(subject, "bottomLeft").set(930., 510.)
+    param(subject, "size").set(60., 60.)
+    param(subject, "color1").set(0.8, 0.55, 0.45, 1.)  # a skin colour
+    merge = create(app, MERGE, 3)
+    check(merge.connectInput(0, constant(app, SCREEN)), "cannot connect Merge's B")
+    check(merge.connectInput(1, subject), "cannot connect Merge's A")
+    node = _pikcolor(app, merge)
+    stats = create(app, STATISTICS, 1)
+    connect(stats, node)
+    check_rgba(pixel_rgba(stats, 960, 540)[:3], (0., 0., 0.),
+               "PIKColor without Patch Black, the RGB of the subject's centre")
+    param(node, "multi").set(1.)  # Patch Black
+    check_rgba(pixel_rgba(stats, 960, 540)[:3], SCREEN[:3],
+               "PIKColor Patch Black 1, the RGB of the subject's centre")
+
+
+CASES.update(("pikcolor_erodes/" + name, (f, ()))
+             for name, f in (("nodes", pikcolor_erodes_nodes),
+                             ("border", pikcolor_erodes_border),
+                             ("patch_black", pikcolor_erodes_patch_black)))
