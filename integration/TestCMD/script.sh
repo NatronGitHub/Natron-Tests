@@ -68,6 +68,10 @@ else
 fi
 
 
+# TestCMD/1 and /2: the PNG inputs have straight alpha, and test.ntp keeps the readers' File Premult
+# (UnPreMultiplied) when -i sets their files; WriteOIIO then writes the premultiplied colour to the
+# JPEG, as over black (NatronGitHub/Natron#582). Read as premultiplied, as Natron 2.5 did, the
+# anti-aliased edge gets a bright rim (NatronGitHub/Natron#1630).
 for i in 1 2; do
     # idiff's "WARNING" gives a non-zero return status
     "$IDIFF_BIN" "reference$i.$IMAGES_FILE_EXT" "output$i.$IMAGES_FILE_EXT" -o "comp$i.$IMAGES_FILE_EXT" $IDIFF_OPTS &> res || true
