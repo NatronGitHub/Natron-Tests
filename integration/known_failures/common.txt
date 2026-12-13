@@ -6,9 +6,6 @@
 # Never list TestWriteFFmpeg/mov_AVdn: it is the regression test of NatronGitHub/Natron#1601.
 # TestMultiPlanePSD/TestMultiPlaneXCF pass again with openfx-arena >= 62f9f46 (NatronGitHub/Natron#1632, fixed).
 
-TestCMD/1 # PNG with alpha to JPEG: 2.6 writes premultiplied (by design, NatronGitHub/Natron#582), the 2.5 reference looks like the old bug; pending the maintainer's decision, NatronGitHub/Natron#1630
-TestCMD/2 # same as TestCMD/1, NatronGitHub/Natron#1630
-
 # TestRotoParity (Roto and RotoPaint against the reference host, NatronGitHub/Natron#2330): one line per case. A case
 # that differs from the reference host also has a passing twin, TestRotoParity/<case>_bound, which is never listed here
 # (see TestRotoParity/README.md); a case that Natron can't build has none.
