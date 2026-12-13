@@ -11,6 +11,7 @@ Issue numbers (#NNN) are those of https://github.com/NatronGitHub/openfx-misc/is
 """
 
 CONSTANT = "net.sf.openfx.ConstantPlugin"
+DIRBLUR2 = "net.sf.openfx.DirBlur2"
 STATISTICS = "net.sf.openfx.ImageStatistics"
 SHUFFLE = "net.sf.openfx.ShufflePlugin"
 LAYER_RENAME = "net.sf.openfx.LayerRename"
@@ -111,6 +112,16 @@ def rgba_mean(app, node):
     """The mean RGBA of node's output at the current frame, by ImageStatistics."""
     stats = create(app, STATISTICS, 1)
     connect(stats, node)
+    param(stats, "analyzeFrame").trigger()
+    mean = param(stats, "statMean")
+    return tuple(mean.getValue(i) for i in range(4))
+
+
+def pixel_rgba(stats, x, y):
+    """The RGBA of the pixel (x, y) of the input of the ImageStatistics node stats."""
+    param(stats, "restrictToRectangle").set(True)
+    param(stats, "bottomLeft").set(float(x), float(y))
+    param(stats, "size").set(1., 1.)
     param(stats, "analyzeFrame").trigger()
     mean = param(stats, "statMean")
     return tuple(mean.getValue(i) for i in range(4))

@@ -3,16 +3,17 @@
 **TL;DR:** these tests check, in Natron, what openfx-misc's plug-ins
 ([openfx-misc](https://github.com/NatronGitHub/openfx-misc)) do that a minimal OpenFX host can't
 show: a clip connected after the params of a project are restored, parametric params (curves),
-layers other than the color layer, and an input offset inside the project format. Run them with
-`plugins/openfx-misc/run_tests.sh`, given a Natron and the plug-ins under test, e.g. those bundled
-with it.
+layers other than the color layer, and an input whose box is not the project format (offset inside
+it, smaller than it, or reaching past it). Run them with `plugins/openfx-misc/run_tests.sh`, given a
+Natron and the plug-ins under test, e.g. those bundled with it.
 
-openfx-misc tests its plug-ins with openfx's small host (hostDemo), which renders and describes
-them but restores no projects, has parametric params only on request, has only hard-coded layers,
-and gives inputs that start at the origin. The tests here drive a real Natron, headless
-(`NatronRenderer -t`), one process per case, and read the pixel values with ImageStatistics
-(Analyze Frame), so that they need no writer plug-in and no OpenColorIO configuration. They run on
-the plug-ins that a Natron package bundles: they need no openfx-misc build.
+openfx-misc tests its plug-ins with openfx's small host (hostDemo), which renders and describes them
+but restores no projects, has parametric params only on request, has only hard-coded layers, and
+gives inputs that start at the origin, with the project as their format (a file input, its own box).
+The tests here drive a real Natron, headless (`NatronRenderer -t`), one process per case, and read
+the pixel values with ImageStatistics (Analyze Frame), so that they need no writer plug-in and no
+OpenColorIO configuration. They run on the plug-ins that a Natron package bundles: they need no
+openfx-misc build.
 
 This document lists the tests, then says how to run them and what they need, and when a plug-in
 change should run them. Issue numbers (#NNN) in the code are those of
@@ -32,7 +33,9 @@ The cases of a contract are in `functional/cases.py`, those of one past bug in
   - ColorLookup with A unchecked premultiplies the colour by the source's alpha;
   - HistEQCImg's Mode Input Range equalizes over the range of the finite values, with a NaN or
     infinite value in the image (hostDemo's inputs are finite);
-  - STMap and IDistort read U and V from a layer other than the color layer.
+  - STMap and IDistort read U and V from a layer other than the color layer;
+  - DirBlur2 Linear, outside of the format, keeps the Source under the pixel: mixed in at Mix 0.5,
+    and in its alpha (not blurred) at Mix 1.
 - `functional/cases.py`:
   - a new node still takes Premult and R, G, B, A from its first input;
   - each of the R, G, B, A checkboxes of ColorLookup, and of the R, G, B checkboxes of HueCorrect,
@@ -48,7 +51,8 @@ The cases of a contract are in `functional/cases.py`, those of one past bug in
     mask), and Mask From Input by a channel of another layer of the input;
   - VectorBlur next to a Source offset inside the format (a Crop, with pixels of the format left of
     it and below it): the still black pixels of the format left of the Source and below it, and
-    the cut of the segments at the format's edges.
+    the cut of the segments at the format's edges;
+  - DirBlur2 Linear reads black outside of a Source smaller than the format.
 
 A case that a known Natron bug breaks is a strict expected failure on a Natron that has the bug,
 found by a probe of the behaviour, and a plain test otherwise: `functional/channels_fresh` before

@@ -20,15 +20,18 @@
 - VectorBlur next to a Source offset inside the format (a Crop, with pixels of the
   format left of it and below it), which hostDemo cannot give: its view-size inputs
   start at 0, 0, and its file inputs are their own format.
+- DirBlur2 Linear on a Source smaller than the format, which hostDemo cannot
+  give either: it gives every input the project as its format, or a file input
+  its own box.
 
 Issue numbers (#NNN) are those of https://github.com/NatronGitHub/openfx-misc/issues.
 """
 
-from natronlib import (CHANNEL_PLUGINS, CONSTANT, LAYER_RENAME, PREMULT_PLUGINS, SHUFFLE,
-                       STATISTICS, TOLERANCE, check, check_rgba, connect, constant, create,
-                       ExpectedFailure, layer_source, natron_bug_2286, param, per_plugin,
-                       process_param, require_plugins, rgba_mean, set_curve, set_option,
-                       UnexpectedPass)
+from natronlib import (CHANNEL_PLUGINS, CONSTANT, DIRBLUR2, LAYER_RENAME, PREMULT_PLUGINS,
+                       SHUFFLE, STATISTICS, TOLERANCE, check, check_rgba, connect, constant,
+                       create, ExpectedFailure, layer_source, natron_bug_2286, param, per_plugin,
+                       pixel_rgba, process_param, require_plugins, rgba_mean, set_curve,
+                       set_option, UnexpectedPass)
 
 # the saturation curve (dimension) of HueCorrect's "hue" param (x from 0 to 6)
 HUE_CORRECT_SAT = 1
@@ -522,16 +525,6 @@ VECTOR_BLUR = "net.sf.openfx.VectorBlur"
 CROP = "net.sf.openfx.CropPlugin"
 
 
-def pixel_rgba(stats, x, y):
-    """The RGBA of the pixel (x, y) of the input of the ImageStatistics node stats."""
-    param(stats, "restrictToRectangle").set(True)
-    param(stats, "bottomLeft").set(float(x), float(y))
-    param(stats, "size").set(1., 1.)
-    param(stats, "analyzeFrame").trigger()
-    mean = param(stats, "statMean")
-    return tuple(mean.getValue(i) for i in range(4))
-
-
 def vector_blur_source_inside_format(app):
     """VectorBlur (uniform) next to a Source offset inside the format.
 
@@ -573,3 +566,38 @@ def vector_blur_source_inside_format(app):
 
 
 CASES[vector_blur_source_inside_format.__name__] = (vector_blur_source_inside_format, ())
+
+
+# ---------------------------------------------------------------------------
+# DirBlur2 Linear on a Source smaller than the format, which hostDemo cannot give: it gives every
+# input the project as its format, or a file input its own box.
+
+def dirblur2_linear_outside_source(app):
+    """DirBlur2 Linear: outside the Source but inside the format, the samples are black.
+
+    Only outside the format do they read its nearest pixel. A white Constant is cropped to
+    x < 960 (Reformat off: the format stays the project's, 1920 wide; Black Outside off: no black
+    pixel at x = 960, so the black is DirBlur2's); Linear, Length 100, Angle 270, takes 100
+    samples from each pixel to the right: at x = 950, 10 inside the Source. With the Source's
+    edge pixels read beyond it, the pixel would be 1. Alpha is not blurred: it is the Source's, 1.
+    """
+    require_plugins(DIRBLUR2, CROP, CONSTANT, STATISTICS)
+    crop = create(app, CROP, 2)
+    connect(crop, constant(app, (1., 1., 1., 1.)))
+    set_option(crop, "extent", "size")
+    param(crop, "bottomLeft").set(0., 0.)
+    param(crop, "size").set(960., 1080.)
+    param(crop, "reformat").set(False)
+    param(crop, "blackOutside").set(False)
+    node = create(app, DIRBLUR2, 1)
+    connect(node, crop)
+    set_option(node, "type", "linear")
+    param(node, "length").set(100.)
+    param(node, "angle").set(270.)
+    stats = create(app, STATISTICS, 1)
+    connect(stats, node)
+    check_rgba(pixel_rgba(stats, 950, 500), (0.1, 0.1, 0.1, 1.),
+               "DirBlur2 Linear at x = 950, 10 of its 100 samples on the Source")
+
+
+CASES[dirblur2_linear_outside_source.__name__] = (dirblur2_linear_outside_source, ())
