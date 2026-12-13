@@ -117,14 +117,19 @@ def rgba_mean(app, node):
     return tuple(mean.getValue(i) for i in range(4))
 
 
-def pixel_rgba(stats, x, y):
-    """The RGBA of the pixel (x, y) of the input of the ImageStatistics node stats."""
+def region_rgba(stats, x, y, width, height):
+    """The mean RGBA of the input of the ImageStatistics node stats over a rectangle of pixels."""
     param(stats, "restrictToRectangle").set(True)
     param(stats, "bottomLeft").set(float(x), float(y))
-    param(stats, "size").set(1., 1.)
+    param(stats, "size").set(float(width), float(height))
     param(stats, "analyzeFrame").trigger()
     mean = param(stats, "statMean")
     return tuple(mean.getValue(i) for i in range(4))
+
+
+def pixel_rgba(stats, x, y):
+    """The RGBA of the pixel (x, y) of the input of the ImageStatistics node stats."""
+    return region_rgba(stats, x, y, 1, 1)
 
 
 def process_param(node, channel):
