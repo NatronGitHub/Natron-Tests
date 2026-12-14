@@ -3,8 +3,8 @@
 **TL;DR:** these tests check, in Natron, what the G'MIC OpenFX plug-in
 ([openfx-gmic](https://github.com/NatronGitHub/openfx-gmic)) does that a minimal OpenFX host can't
 show: its point handles in the viewer, the parameters that a filter's status shows or hides, the
-G'MIC-Qt faves, and the Output Layer "Frame" result cache. Run them with
-`plugins/openfx-gmic/run_tests.sh`, given a Natron and the plug-in under test.
+G'MIC-Qt faves, the Output Layer "Frame" result cache, and the projects that use renamed filters.
+Run them with `plugins/openfx-gmic/run_tests.sh`, given a Natron and the plug-in under test.
 
 The G'MIC plug-in turns each G'MIC filter into an OpenFX effect. Its own repository tests it with
 openfx's small host (hostDemo), which renders and describes the plug-ins but has no viewer, no
@@ -40,6 +40,11 @@ them to the plug-in as `gmic_ofx.gmic` and `gmic_qt_faves.json`.
   inputs stay at their place: a layer moved between two frames, its pixels the same, makes the
   filter run again; on the filter of `headless_gmic_frame_cache.gmic`, rendered through a DiskCache
   node.
+- `regression/headless_gmic_renamed_ids.py`: a project saved with the identifier that an earlier
+  G'MIC release gave a renamed filter (Flip & Rotate Blocs, as Natron 2.5 saved it, version 1.0)
+  loads, with a node of that identifier and its saved value: the plug-in registers the old
+  identifiers as hidden plug-ins of the renamed filters. The test saves the project with the new
+  identifier, then writes the old one and the old version into it.
 
 `gmictest.py` holds the helpers of the GUI tests. They also use Natron's `Tests/gui/natrontest.py`
 and `natronheadless.py` (see Natron's `Documentation/source/devel/guitesting.rst`), which
