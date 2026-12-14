@@ -35,7 +35,10 @@ The cases of a contract are in `functional/cases.py`, those of one past bug in
     infinite value in the image (hostDemo's inputs are finite);
   - STMap and IDistort read U and V from a layer other than the color layer;
   - DirBlur 2 Linear, outside of the format, keeps the Source under the pixel: mixed in at Mix 0.5,
-    and in its alpha (not blurred) at Mix 1.
+    and in its alpha (not blurred) at Mix 1;
+  - Dissolve 2, with 1, 2 or 3 of its 64 inputs connected: a Which past the last connected input
+    renders that input (it used to fade to black); with one input, a Which between 0 and 1 fades it
+    to black, and a Which of 1 or more renders black.
 - `functional/cases.py`:
   - a new node still takes Premult and R, G, B, A from its first input;
   - each of the R, G, B, A checkboxes of ColorLookup, and of the R, G, B checkboxes of HueCorrect,
