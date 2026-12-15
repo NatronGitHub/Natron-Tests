@@ -20,7 +20,7 @@
 - VectorBlur next to a Source offset inside the format (a Crop, with pixels of the
   format left of it and below it), which hostDemo cannot give: its view-size inputs
   start at 0, 0, and its file inputs are their own format.
-- DirBlur2 Linear on a Source smaller than the format, which hostDemo cannot
+- DirBlur 2 Linear on a Source smaller than the format, which hostDemo cannot
   give either: it gives every input the project as its format, or a file input
   its own box.
 - PIKColor 3, a PyPlug (a node group) that hostDemo cannot run: since openfx-misc
@@ -31,11 +31,11 @@
 Issue numbers (#NNN) are those of https://github.com/NatronGitHub/openfx-misc/issues.
 """
 
-from natronlib import (CHANNEL_PLUGINS, CONSTANT, DIRBLUR2, LAYER_RENAME, PREMULT_PLUGINS,
-                       SHUFFLE, STATISTICS, TOLERANCE, check, check_rgba, connect, constant,
-                       create, ExpectedFailure, layer_source, natron_bug_2286, param, per_plugin,
-                       pixel_rgba, process_param, region_rgba, require_plugins, rgba_mean,
-                       set_curve, set_option, UnexpectedPass)
+from natronlib import (CHANNEL_PLUGINS, CONSTANT, DIRBLUR, DIRBLUR_MAJOR, DIRBLUR_MAJOR_PARAM,
+                       LAYER_RENAME, PREMULT_PLUGINS, SHUFFLE, STATISTICS, TOLERANCE, check,
+                       check_rgba, connect, constant, create, ExpectedFailure, layer_source,
+                       natron_bug_2286, param, per_plugin, pixel_rgba, process_param, region_rgba,
+                       require_plugins, rgba_mean, set_curve, set_option, UnexpectedPass)
 
 # the saturation curve (dimension) of HueCorrect's "hue" param (x from 0 to 6)
 HUE_CORRECT_SAT = 1
@@ -573,19 +573,19 @@ CASES[vector_blur_source_inside_format.__name__] = (vector_blur_source_inside_fo
 
 
 # ---------------------------------------------------------------------------
-# DirBlur2 Linear on a Source smaller than the format, which hostDemo cannot give: it gives every
+# DirBlur 2 Linear on a Source smaller than the format, which hostDemo cannot give: it gives every
 # input the project as its format, or a file input its own box.
 
-def dirblur2_linear_outside_source(app):
-    """DirBlur2 Linear: outside the Source but inside the format, the samples are black.
+def dirblur_linear_outside_source(app):
+    """DirBlur 2 Linear: outside the Source but inside the format, the samples are black.
 
     Only outside the format do they read its nearest pixel. A white Constant is cropped to
     x < 960 (Reformat off: the format stays the project's, 1920 wide; Black Outside off: no black
-    pixel at x = 960, so the black is DirBlur2's); Linear, Length 100, Angle 270, takes 100
+    pixel at x = 960, so the black is DirBlur's); Linear, Length 100, Angle 270, takes 100
     samples from each pixel to the right: at x = 950, 10 inside the Source. With the Source's
     edge pixels read beyond it, the pixel would be 1. Alpha is not blurred: it is the Source's, 1.
     """
-    require_plugins(DIRBLUR2, CROP, CONSTANT, STATISTICS)
+    require_plugins(DIRBLUR, CROP, CONSTANT, STATISTICS)
     crop = create(app, CROP, 2)
     connect(crop, constant(app, (1., 1., 1., 1.)))
     set_option(crop, "extent", "size")
@@ -593,7 +593,7 @@ def dirblur2_linear_outside_source(app):
     param(crop, "size").set(960., 1080.)
     param(crop, "reformat").set(False)
     param(crop, "blackOutside").set(False)
-    node = create(app, DIRBLUR2, 1)
+    node = create(app, DIRBLUR, DIRBLUR_MAJOR, major_param=DIRBLUR_MAJOR_PARAM)
     connect(node, crop)
     set_option(node, "type", "linear")
     param(node, "length").set(100.)
@@ -601,10 +601,10 @@ def dirblur2_linear_outside_source(app):
     stats = create(app, STATISTICS, 1)
     connect(stats, node)
     check_rgba(pixel_rgba(stats, 950, 500), (0.1, 0.1, 0.1, 1.),
-               "DirBlur2 Linear at x = 950, 10 of its 100 samples on the Source")
+               "DirBlur 2 Linear at x = 950, 10 of its 100 samples on the Source")
 
 
-CASES[dirblur2_linear_outside_source.__name__] = (dirblur2_linear_outside_source, ())
+CASES[dirblur_linear_outside_source.__name__] = (dirblur_linear_outside_source, ())
 
 
 # ---------------------------------------------------------------------------

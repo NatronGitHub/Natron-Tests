@@ -11,7 +11,10 @@ Issue numbers (#NNN) are those of https://github.com/NatronGitHub/openfx-misc/is
 """
 
 CONSTANT = "net.sf.openfx.ConstantPlugin"
-DIRBLUR2 = "net.sf.openfx.DirBlur2"
+# DirBlur version 2 (openfx-misc's DirBlur/DirBlur.cpp); version 1, obsolete, is Transform-based
+DIRBLUR = "net.sf.openfx.DirBlur"
+DIRBLUR_MAJOR = 2
+DIRBLUR_MAJOR_PARAM = "type"  # only DirBlur 2 has it
 STATISTICS = "net.sf.openfx.ImageStatistics"
 SHUFFLE = "net.sf.openfx.ShufflePlugin"
 LAYER_RENAME = "net.sf.openfx.LayerRename"
@@ -49,10 +52,18 @@ def require_plugins(*plugin_ids):
                       % ", ".join(missing))
 
 
-def create(app, plugin_id, major):
-    """Creates a node of plugin_id, version major; fails if Natron cannot create it."""
+def create(app, plugin_id, major, major_param=None):
+    """Creates a node of plugin_id, version major; fails if Natron cannot create it.
+
+    Without that major version, Natron creates the node at another one, and its Python API
+    does not tell which: major_param, the name of a param that only that major version
+    has, makes it a failure instead.
+    """
     node = app.createNode(plugin_id, major)
     check(node is not None, "createNode(%s, %d) failed" % (plugin_id, major))
+    check(major_param is None or node.getParam(major_param) is not None,
+          "%s version %d is not loaded: Natron created another version, without the param %s"
+          " (an older plug-in in OFX_PLUGIN_PATH?)" % (plugin_id, major, major_param))
     return node
 
 

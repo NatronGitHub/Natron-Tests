@@ -23,11 +23,11 @@ layer by its name instead of its OFX plane string
 (https://github.com/NatronGitHub/openfx-misc/issues/603). hostDemo's
 multiplane host has only the hard-coded layers.
 
-DirBlur2 Linear, on a Source that reaches past the format, outside of the format:
+DirBlur 2 Linear, on a Source that reaches past the format, outside of the format:
 its region of interest covered only the samples, which there are the format's
 nearest pixels, and not the Source under the pixel, so that the Source was
 black in the mix with Mix below 1, and in the channels that are not blurred
-(a version of DirBlur2 before its release, in
+(a version of DirBlur 2 before its release, in
 https://github.com/NatronGitHub/openfx-misc/pull/544). hostDemo gives every
 input the project as its format, or a file input its own box, so it cannot
 build that Source.
@@ -35,10 +35,10 @@ build that Source.
 Issue numbers (#NNN) are those of https://github.com/NatronGitHub/openfx-misc/issues.
 """
 
-from natronlib import (CHANNEL_PLUGINS, CONSTANT, DIRBLUR2, LAYER_RENAME, PREMULT_PLUGINS,
-                       SHUFFLE, STATISTICS, check, check_rgba, connect, constant, create,
-                       layer_source, param, per_plugin, pixel_rgba, process_param,
-                       require_plugins, rgba_mean, set_curve, set_option)
+from natronlib import (CHANNEL_PLUGINS, CONSTANT, DIRBLUR, DIRBLUR_MAJOR, DIRBLUR_MAJOR_PARAM,
+                       LAYER_RENAME, PREMULT_PLUGINS, SHUFFLE, STATISTICS, check, check_rgba,
+                       connect, constant, create, layer_source, param, per_plugin, pixel_rgba,
+                       process_param, require_plugins, rgba_mean, set_curve, set_option)
 
 
 def premult_restored(app, plugin_id, major):
@@ -300,19 +300,19 @@ CASES.update(("uv_layer/%s/%d" % (plugin_id, major), (uv_layer, (plugin_id, majo
 TRANSFORM = "net.sf.openfx.TransformPlugin"
 
 
-def dirblur2_linear_outside_format(app, mix):
-    """DirBlur2 Linear outside of the format: the Source under the pixel is in the output.
+def dirblur_linear_outside_format(app, mix):
+    """DirBlur 2 Linear outside of the format: the Source under the pixel is in the output.
 
     A white Constant moved 200 pixels right (its box ends at x = 2120, the format at 1920);
     Linear, Length 10, Angle 90: the samples of x = 2000 read the format's nearest pixel, white.
     At Mix 0.5, the Source there, white, is mixed in: R, G, B are 1 (0.5 with the Source left
     out). Alpha is not blurred: it is the Source's, 1, at any Mix (0 with the Source left out).
     """
-    require_plugins(DIRBLUR2, TRANSFORM, CONSTANT, STATISTICS)
+    require_plugins(DIRBLUR, TRANSFORM, CONSTANT, STATISTICS)
     move = create(app, TRANSFORM, 1)
     connect(move, constant(app, (1., 1., 1., 1.)))
     param(move, "translate").set(200., 0.)
-    node = create(app, DIRBLUR2, 1)
+    node = create(app, DIRBLUR, DIRBLUR_MAJOR, major_param=DIRBLUR_MAJOR_PARAM)
     connect(node, move)
     set_option(node, "type", "linear")
     param(node, "length").set(10.)
@@ -321,8 +321,8 @@ def dirblur2_linear_outside_format(app, mix):
     stats = create(app, STATISTICS, 1)
     connect(stats, node)
     check_rgba(pixel_rgba(stats, 2000, 500), (1., 1., 1., 1.),
-               "DirBlur2 Linear, Mix %g, at x = 2000, outside the format" % mix)
+               "DirBlur 2 Linear, Mix %g, at x = 2000, outside the format" % mix)
 
 
-CASES["dirblur2_linear_outside_format/mix_0.5"] = (dirblur2_linear_outside_format, (0.5,))
-CASES["dirblur2_linear_outside_format/mix_1"] = (dirblur2_linear_outside_format, (1.,))
+CASES["dirblur_linear_outside_format/mix_0.5"] = (dirblur_linear_outside_format, (0.5,))
+CASES["dirblur_linear_outside_format/mix_1"] = (dirblur_linear_outside_format, (1.,))
