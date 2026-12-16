@@ -156,22 +156,53 @@ def drag_point(x0, y0, x1, y1, steps=10, between=None):
     NatronGuiTest.penEvent(VIEWER, "release", x1, y1, "left")
 
 
-def save_viewer(name):
-    """Save what the viewer displays (its framebuffer, overlays included) to OUT_DIR/name.png; returns the path."""
-    try:
-        from PySide2 import QtWidgets
-    except ImportError:
-        from PySide6 import QtWidgets
+def viewer_widget():
+    """The widget that displays the viewer, or None.
+
+    The largest visible Natron::ViewerGL, else the largest visible widget with a framebuffer.
+    """
+    widgets = all_widgets()
     best = None
-    for w in QtWidgets.QApplication.allWidgets():
+    for w in widgets:
         if w.isVisible() and hasattr(w, "grabFramebuffer") and w.metaObject().className() == "Natron::ViewerGL":
             if best is None or w.width() * w.height() > best.width() * best.height():
                 best = w
     if best is None:
-        for w in QtWidgets.QApplication.allWidgets():
+        for w in widgets:
             if w.isVisible() and hasattr(w, "grabFramebuffer"):
                 if best is None or w.width() * w.height() > best.width() * best.height():
                     best = w
+    return best
+
+
+def displayed_pixels(app):
+    """What the viewer displays now, from one grab of its framebuffer.
+
+    Args:
+        app: the test's app (its viewer VIEWER).
+
+    Returns:
+        A function of the canvas coordinates (x, y) that returns the 8-bit (r, g, b) displayed there, as
+        pixel() does with one grab (a redraw) for each pixel.
+    """
+    v = viewer_with_coordinates(app)
+    w = viewer_widget()
+    check(w is not None, "no viewer widget")
+    image = w.grabFramebuffer()
+    ratio = w.devicePixelRatioF()
+
+    def at(x, y):
+        p = v.canvasToWidget(x, y)
+        fx, fy = p[0] * ratio, p[1] * ratio  # as NatronGuiTest.getDisplayedPixel()
+        check(0 <= fx < image.width() and 0 <= fy < image.height(), "(%g, %g) is not visible in the viewer" % (x, y))
+        c = image.pixelColor(int(fx), int(fy))
+        return (c.red(), c.green(), c.blue())
+    return at
+
+
+def save_viewer(name):
+    """Save what the viewer displays (its framebuffer, overlays included) to OUT_DIR/name.png; returns the path."""
+    best = viewer_widget()
     if best is None:
         print("save_viewer: no viewer widget")
         return None
