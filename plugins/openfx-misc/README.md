@@ -34,7 +34,7 @@ The cases of a contract are in `functional/cases.py`, those of one past bug in
   - HistEQCImg's Mode Input Range equalizes over the range of the finite values, with a NaN or
     infinite value in the image (hostDemo's inputs are finite);
   - STMap and IDistort read U and V from a layer other than the color layer;
-  - DirBlur2 Linear, outside of the format, keeps the Source under the pixel: mixed in at Mix 0.5,
+  - DirBlur 2 Linear, outside of the format, keeps the Source under the pixel: mixed in at Mix 0.5,
     and in its alpha (not blurred) at Mix 1.
 - `functional/cases.py`:
   - a new node still takes Premult and R, G, B, A from its first input;
@@ -52,7 +52,7 @@ The cases of a contract are in `functional/cases.py`, those of one past bug in
   - VectorBlur next to a Source offset inside the format (a Crop, with pixels of the format left of
     it and below it): the still black pixels of the format left of the Source and below it, and
     the cut of the segments at the format's edges;
-  - DirBlur2 Linear reads black outside of a Source smaller than the format;
+  - DirBlur 2 Linear reads black outside of a Source smaller than the format;
   - PIKColor 3 (a PyPlug, which hostDemo cannot run), as changed in openfx-misc without a new
     PyPlug version: its Erode1 is ErodeBlur 5 and its FilterErode1 and FilterErode2 are
     FilterErodeCImg; on a blue screen, Erode 2 keeps the screen and its full matte in the image's
