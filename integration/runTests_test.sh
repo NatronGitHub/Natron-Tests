@@ -11,7 +11,8 @@
 # - a test that exits with status 1 without a FAIL line, or with another status (a crash), fails
 #   itself, and so does a test that writes no result (it tested nothing);
 # - the example data of Spaceship and BayMax is downloaded only for a run that renders them, never
-#   by "runTests.sh clean".
+#   by "runTests.sh clean";
+# - the log lists only the environment variables that the tests read (no token).
 # Needs timeout (gtimeout on macOS) and seq, as runTests.sh does.
 # Usage: bash runTests_test.sh (exit status 0 if every check passed)
 
@@ -55,7 +56,7 @@ printf '#!/bin/sh\necho "$*" >> "%s/curl.log"\nexit 1\n' "$WORK" > "$WORK/bin/cu
 chmod +x "$WORK/renderer" "$WORK/bin/fc-cache" "$WORK/bin/curl"
 
 status=0
-(cd "$WORK" && unset SRCDIR TEST && PATH="$WORK/bin:$PATH" TESTCUSTOM="FakeCRLF FakeKnown FakeNoFailLine FakeCrash FakeNoResult" \
+(cd "$WORK" && unset SRCDIR TEST && PATH="$WORK/bin:$PATH" GH_TOKEN=runTests-test-not-logged TESTCUSTOM="FakeCRLF FakeKnown FakeNoFailLine FakeCrash FakeNoResult" \
     bash runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log" 2>&1) || status=$?
 
 errors=0
@@ -75,6 +76,8 @@ check "result.txt: FakeCRLF/known : KNOWN FAIL" grep -qx 'FakeCRLF/known : KNOWN
 check "result.txt: no line for FakeCRLF or FakeKnown themselves" \
     eval "! grep -E -q '^Fake(CRLF|Known) : ' '$WORK/result.txt'"
 check "result.txt: FakeNoResult : FAIL" grep -qx 'FakeNoResult : FAIL' "$WORK/result.txt"
+check "the log has the variables that the tests read, not the others (GH_TOKEN)" \
+    eval "grep -q '^TESTCUSTOM=FakeCRLF' '$WORK/log' && ! grep -q runTests-test-not-logged '$WORK/log'"
 check "no download for the custom tests" [ ! -e "$WORK/curl.log" ]
 # "runTests.sh clean" downloads nothing
 (cd "$WORK" && unset SRCDIR TEST TESTCUSTOM && PATH="$WORK/bin:$PATH" \
