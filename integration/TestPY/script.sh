@@ -46,6 +46,8 @@ fi
 rm -f *output* res &> /dev/null || true
 
 echo "===================$NAME========================"
+# the results of this script start after line nbefore of $RESULTS
+nbefore=$(wc -l < "$RESULTS")
 for i in "$CWD"/test___*.py; do
     SCRIPT=`echo $i | sed 's/___/ /g;s/.py//g' | awk '{print $2}'`
     if [ "$SCRIPT" != "" ]; then
@@ -57,21 +59,25 @@ for i in "$CWD"/test___*.py; do
 	if [ ! -f "$CWD/test___$SCRIPT-output.txt" ]; then
 	    DIFF1="Failed (no output)"
 	else
-	    DIFF1="$(diff -w $CWD/test___$SCRIPT-reference.txt $CWD/test___$SCRIPT-output.txt || true)"
+	    DIFF1="$(diff -w "$CWD/test___$SCRIPT-reference.txt" "$CWD/test___$SCRIPT-output.txt" || true)"
 	fi
 	if [ "$FAIL" != 0 ]; then
 	    DIFF1="$DIFF1 $(cat res)"
 	fi
 	if [ "$DIFF1" != "" ]; then
-	    echo "$(date '+%Y-%m-%d %H:%M:%S') *** FAIL $x: $DIFF1"
-	    echo "$x : FAIL" >> $RESULTS
+	    echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** FAIL $x:"
 	    echo "$DIFF1"
+	    echo "$x : FAIL" >> "$RESULTS"
 	else
-	    echo "$(date '+%Y-%m-%d %H:%M:%S') *** PASS $x"
-	    echo "$x : PASS" >> $RESULTS
+	    echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** PASS $x"
+	    echo "$x : PASS" >> "$RESULTS"
 	fi
     fi
 done
 
 rm -f *output* res &> /dev/null || true
 
+# exit status 1 if a sub-test failed (see runTests.sh)
+if tail -n +$((nbefore + 1)) "$RESULTS" | grep -q ' : FAIL$'; then
+    exit 1
+fi

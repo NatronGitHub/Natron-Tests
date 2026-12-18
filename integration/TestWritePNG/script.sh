@@ -49,13 +49,15 @@ if [ -n "${OFX_PLUGIN_PATH:-}" ]; then
 fi
 
 echo "===================$NAME========================"
-echo "$(date '+%Y-%m-%d %H:%M:%S') *** START $NAME"
+# the results of this script start after line nbefore of $RESULTS
+nbefore=$(wc -l < "$RESULTS")
+echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** START $NAME"
 renderfail=0
 $TIMEOUT -s KILL 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} test.ntp || renderfail=1
 if [ "$renderfail" != "1" ]; then
-    echo "$(date '+%Y-%m-%d %H:%M:%S') *** END render $NAME"
+    echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END render $NAME"
 else
-    echo "$(date '+%Y-%m-%d %H:%M:%S') *** END render $NAME (WARNING: render failed)"
+    echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END render $NAME (WARNING: render failed)"
     # ignore failure, but check the output images
 fi
 for i in a8 a16 g8 g16 ga8 ga16 rgb8 rgb16 rgba8 rgba16; do
@@ -63,19 +65,24 @@ for i in a8 a16 g8 g16 ga8 ga16 rgb8 rgb16 rgba8 rgba16; do
     "$IDIFF_BIN" "reference${i}.$IMAGES_FILE_EXT" "output${i}.$IMAGES_FILE_EXT" -o "comp${i}.$IMAGES_FILE_EXT" "${IDIFF_OPTS[@]}" &> res || true
     x="$NAME/$i"
     if [ ! -f "output${i}.$IMAGES_FILE_EXT" ]; then
-	echo "$(date '+%Y-%m-%d %H:%M:%S') *** FAIL $x"
+	echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** FAIL $x"
 	echo "$x : FAIL" >> "$RESULTS"
     elif [ ! -z "$(grep FAILURE res || true)" ]; then
-	echo "$(date '+%Y-%m-%d %H:%M:%S') *** FAIL $x:"
+	echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** FAIL $x:"
 	cat res
 	echo "$x : FAIL" >> "$RESULTS"
     elif [ ! -z "$(grep WARNING res || true)" ]; then
-	echo "$(date '+%Y-%m-%d %H:%M:%S') *** WARN $x:"
+	echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** WARN $x:"
 	cat res
 	echo "$x : PASS" >> "$RESULTS"
     else
-	echo "$(date '+%Y-%m-%d %H:%M:%S') *** PASS $x"
+	echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** PASS $x"
 	echo "$x : PASS" >> "$RESULTS"
     fi
 done
 #  rm -f output* res comp*
+
+# exit status 1 if a sub-test failed (see runTests.sh)
+if tail -n +$((nbefore + 1)) "$RESULTS" | grep -q ' : FAIL$'; then
+    exit 1
+fi

@@ -1,3 +1,8 @@
+# TestPY/02: the functions of the natron object (build number, development status, version,
+# number of CPUs, Natron path, number of instances, background mode, the 64-bit and OS flags) can
+# all be called and each prints one line (run by script.sh in NatronRenderer): their values
+# depend on the build and the machine, so only the number of lines, 16, is compared with
+# test___02-reference.txt.
 from __future__ import print_function
 import NatronEngine
 
@@ -31,11 +36,11 @@ print(NatronEngine.natron.getNatronPath(), file=f2)
 print(str(NatronEngine.natron.getNumInstances()), file=f2)
 #print(NatronEngine.natron.getInstance(), file=f2)
 print(str(NatronEngine.natron.isBackground()), file=f2)
-print(str(NatronEngine.natron.is64Bit), file=f2)
-print(str(NatronEngine.natron.isLinux), file=f2)
-print(str(NatronEngine.natron.isMacOSX), file=f2)
-print(str(NatronEngine.natron.isUnix), file=f2)
-print(str(NatronEngine.natron.isWindows), file=f2)
+print(str(NatronEngine.natron.is64Bit()), file=f2)
+print(str(NatronEngine.natron.isLinux()), file=f2)
+print(str(NatronEngine.natron.isMacOSX()), file=f2)
+print(str(NatronEngine.natron.isUnix()), file=f2)
+print(str(NatronEngine.natron.isWindows()), file=f2)
 
 f2.close()
 with open('test___02-output-tmp.txt') as f:

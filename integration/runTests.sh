@@ -656,17 +656,27 @@ for t in $TEST_DIRS; do
     popd # "$t"
 done
 
+# A custom test's script.sh appends one "<test>/<sub-test> : PASS|FAIL" line per sub-test to
+# $RESULTS, and exits with status 0 if they all passed, 1 if one failed. Its sub-tests are its
+# results, each counted on its own (a known failure among them included), and the test itself gets
+# a line, a FAIL, only when the script failed without saying which sub-test (another exit status, a
+# timeout, or status 1 without a FAIL line), or when it wrote no line (it tested nothing).
 for x in $CUSTOM_DIRS; do
     pushd "$x"
-    failcustom=0
     echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** ===================$x========================"
     echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** START $x"
-    $TIMEOUT -s KILL 3600 bash script.sh "$RENDERER_BIN" "$FFMPEG_BIN" "$IDIFF_BIN" || failcustom=1
-    if [ "$failcustom" != "1" ]; then
-        echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** PASS $x"
-        echo "$x : PASS" >> "$RESULTS"
+    nbefore=$(wc -l < "$RESULTS")
+    status=0
+    $TIMEOUT -s KILL 3600 bash script.sh "$RENDERER_BIN" "$FFMPEG_BIN" "$IDIFF_BIN" || status=$?
+    nsub=$(( $(wc -l < "$RESULTS") - nbefore ))
+    subfail=0
+    if tail -n +$((nbefore + 1)) "$RESULTS" | tr -d '\r' | grep -q ' : FAIL$'; then
+        subfail=1
+    fi
+    if [ "$nsub" != 0 ] && { [ "$status" = 0 ] || { [ "$status" = 1 ] && [ "$subfail" = 1 ]; }; }; then
+        echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** $x: $nsub sub-test results (exit status $status)"
     else
-        echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** FAIL $x"
+        echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** FAIL $x (exit status $status, $nsub sub-test results)"
         echo "$x : FAIL" >> "$RESULTS"
     fi
     echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END $x"

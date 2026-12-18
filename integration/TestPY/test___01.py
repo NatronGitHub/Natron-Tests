@@ -1,3 +1,12 @@
+# TestPY/01: the Python API of a node and of its parameters, on a Read -> BlurCImg -> Write graph
+# (run by script.sh in NatronRenderer, the output compared with test___01-reference.txt):
+# createNode() and the node's default script name, canConnectInput() and connectInput(), the
+# keyframes and values of a 2D Double parameter (setValueAtTime(), set() at a time, get(),
+# getValue(), getValueAtTime() between and past its keys, getDefaultValue()),
+# getAvailableLayers(), addUserPlane(), the node's bit depth, colour, current time, frame rate,
+# input, input label and input count, and the properties of its "size" parameter (animation,
+# evaluate on change, that it has a help text, enabled, persistent, visible, dimensions, script
+# name and type name).
 from __future__ import print_function
 import NatronEngine
 

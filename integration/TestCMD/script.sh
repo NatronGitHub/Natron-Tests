@@ -51,20 +51,22 @@ fi
 rm -f "$CWD"/{output*,comp*,res*}
 
 echo "===================$NAME========================"
+# the results of this script start after line nbefore of $RESULTS
+nbefore=$(wc -l < "$RESULTS")
 x="$NAME"
 FAIL=0
 $TIMEOUT -s KILL 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} -i ReadOIIO1 "$CWD"/input1.png -w WriteOIIO1 "$CWD"/output1.jpg 1-1 -s -l "$CWD"/script01.py "$CWD"/test.ntp > /dev/null 2>&1 || FAIL=1
 if [ $FAIL = 1 ]; then
-    echo "$x/WriteOIIO1 : FAIL" >> $RESULTS
+    echo "$x/WriteOIIO1 : FAIL" >> "$RESULTS"
 else
-    echo "$x/WriteOIIO1 : PASS" >> $RESULTS
+    echo "$x/WriteOIIO1 : PASS" >> "$RESULTS"
 fi
 FAIL=0
 $TIMEOUT -s KILL 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} -i ReadOIIO2 "$CWD"/input2.png -w WriteOIIO2 "$CWD"/output2.jpg 1-1 -s -l "$CWD"/script01.py "$CWD"/test.ntp > /dev/null 2>&1 || FAIL=1
 if [ $FAIL = 1 ]; then
-    echo "$x/WriteOIIO2 : FAIL" >> $RESULTS
+    echo "$x/WriteOIIO2 : FAIL" >> "$RESULTS"
 else
-    echo "$x/WriteOIIO2 : PASS" >> $RESULTS
+    echo "$x/WriteOIIO2 : PASS" >> "$RESULTS"
 fi
 
 
@@ -77,19 +79,19 @@ for i in 1 2; do
     "$IDIFF_BIN" "reference$i.$IMAGES_FILE_EXT" "output$i.$IMAGES_FILE_EXT" -o "comp$i.$IMAGES_FILE_EXT" $IDIFF_OPTS &> res || true
     x="$NAME/$i"
     if [ ! -f "output${i}.$IMAGES_FILE_EXT" ]; then
-	echo "$(date '+%Y-%m-%d %H:%M:%S') *** FAIL $x"
-	echo "$x : FAIL" >> $RESULTS
+	echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** FAIL $x"
+	echo "$x : FAIL" >> "$RESULTS"
     elif [ ! -z "$(grep FAILURE res || true)" ]; then
-	echo "$(date '+%Y-%m-%d %H:%M:%S') *** FAIL $x:"
+	echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** FAIL $x:"
 	cat res
-	echo "$x : FAIL" >> $RESULTS
+	echo "$x : FAIL" >> "$RESULTS"
     elif [ ! -z "$(grep WARNING res || true)" ]; then
-	echo "$(date '+%Y-%m-%d %H:%M:%S') *** WARN $x:"
+	echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** WARN $x:"
         cat res
-	echo "$x : PASS" >> $RESULTS
+	echo "$x : PASS" >> "$RESULTS"
     else
-	echo "$(date '+%Y-%m-%d %H:%M:%S') *** PASS $x"
-	echo "$x : PASS" >> $RESULTS
+	echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** PASS $x"
+	echo "$x : PASS" >> "$RESULTS"
     fi
 done
 #rm -f "$CWD"/{output*,comp*,res*}
@@ -107,13 +109,17 @@ FAIL=0
 $TIMEOUT -s KILL 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} -c "qualityValue=10" -c "import os; app.saveProject(os.path.join(os.getcwd(), 'output.ntp'))" -w DefaultWrite1 -w DefaultWrite2 -o1 "$CWD"/output5.jpg -o2 "$CWD"/output6.jpg 1-1 "$CWD"/script02.py > "$CWD"/res3.txt 2>&1 || FAIL=1
 
 if [ $FAIL = 0 ] && [ -s "$CWD/output3.jpg" ] && [ -s "$CWD/output4.jpg" ] && [ -s "$CWD/output5.jpg" ] && [ -s "$CWD/output6.jpg" ] && [ -s "$CWD/output.ntp" ]; then
-      echo "$(date '+%Y-%m-%d %H:%M:%S') *** PASS $x"
-      echo "$x : PASS" >> $RESULTS
+      echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** PASS $x"
+      echo "$x : PASS" >> "$RESULTS"
 else
-      echo "$(date '+%Y-%m-%d %H:%M:%S') *** FAIL $x"
+      echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** FAIL $x"
       cat "$CWD"/res3.txt
       ls -l "$CWD"/output* || true
-      echo "$x : FAIL" >> $RESULTS
+      echo "$x : FAIL" >> "$RESULTS"
 fi
 #rm -f "$CWD"/output*
 
+# exit status 1 if a sub-test failed (see runTests.sh)
+if tail -n +$((nbefore + 1)) "$RESULTS" | grep -q ' : FAIL$'; then
+    exit 1
+fi
