@@ -22,7 +22,7 @@ def transform_ctx(par, center, translate=(0.0, 0.0)):
               'center': [{'v': center[0]}, {'v': center[1]}],
               'scale': [{'v': 1.0}, {'v': 1.0}], 'rotate': [{'v': 0.0}],
               'skewX': [{'v': 0.0}], 'skewY': [{'v': 0.0}],
-              'skewOrder': [{'v': 0, 'option': 'XY'}], 'filter': [{'v': 0, 'option': 'Cubic'}],
+              'skewOrder': [{'v': 0, 'option': 'XY'}], 'filter': [{'v': 3, 'option': 'cubic'}],
               'clamp': [{'v': False}], 'invert': [{'v': False}], 'motionBlur': [{'v': 0.0}],
               'transformAmount': [{'v': 1.0}]}
     eff = {'Transform1': {'plugin': 'net.sf.openfx.TransformPlugin', 'params': params}}
@@ -58,6 +58,16 @@ class CanonicalXYTest(unittest.TestCase):
         ctx.eff['Transform1']['params']['translate'] = [{'v': 0.0}, {'v': 0.0}]
         self.assertTrue(nk.table_exact(ctx, 'Transform1'))
 
+    def test_dirblur_by_major(self):
+        # DirBlur 1 (Transform-based) has canonical translate and center; DirBlur 2 none
+        for major, center in ((1, '{300 240}'), (2, '{320 240}')):
+            ctx = transform_ctx(PAL_PAR, (320.0, 240.0))
+            for d in (ctx.eff, ctx.graph):
+                d['Transform1']['plugin'] = 'net.sf.openfx.DirBlur'
+            ctx.graph['Transform1']['version'] = major
+            with self.subTest(major=major):
+                self.assertEqual(ctx.vec('Transform1', 'center', 2), center)
+
     def test_format_labels(self):
         self.assertEqual(ntpdump.format_from_label(' 960x540'), (960, 540, 1.0))
         self.assertEqual(ntpdump.format_from_label('PAL 720x576 1.07'), (720, 576, 1.07))
@@ -85,7 +95,7 @@ class NatronContextTest(unittest.TestCase):
         self.assertIsNone(param_ctx({'enableMask_Mask': [{'v': False}]}).mask('N'))
         self.assertIsNone(param_ctx({}).mask('N'))
 
-    def test_mask_channel_by_label(self):
+    def test_mask_channel_by_option(self):
         self.assertEqual(param_ctx(mask_params('uk.co.thefoundry.OfxImagePlaneColour.R'))
                          .mask('N'), 'R')
         self.assertEqual(param_ctx(mask_params('Color.A')).mask('N'), 'A')
@@ -120,7 +130,7 @@ class NatronContextTest(unittest.TestCase):
         self.assertIsNone(param_ctx({}).note('TrackerPM4'))
 
     def test_lightwrap_border_note(self):
-        # Natron labels the FG blur border 'Black'; the note is written for it, not for 'Nearest'
+        # the FG blur border's option IDs (CImgBlur's): the note is written for black, not nearest
         def rows(boundary):
             params = {'diffuse': [{'v': 15.0}, {'v': 15.0}], 'intensity': [{'v': 50.0}],
                       'fgblur': [{'v': 1.0}, {'v': 1.0}], 'bgblur': [{'v': 0.0}, {'v': 0.0}],
@@ -128,14 +138,14 @@ class NatronContextTest(unittest.TestCase):
                       'highlightmerge': [{'v': 0, 'option': 'plus'}],
                       'onlyWrap': [{'v': False}], 'enableGlow': [{'v': False}],
                       'useConstant': [{'v': False}], 'disableLuma': [{'v': True}],
-                      'fgblurBoundary': [{'v': 0 if boundary == 'Black' else 1,
+                      'fgblurBoundary': [{'v': 0 if boundary == 'black' else 1,
                                           'option': boundary}]}
             for name in ('Saturation', 'Contrast', 'Gamma', 'Gain'):
                 params['ColorCorrect1Master' + name] = [{'v': 1.0}] * 4
             ctx = param_ctx(params)
             return ' '.join(make_nk.conv_lightwrap(ctx, 'N')[3])
-        self.assertIn('FG blur border black', rows('Black'))
-        self.assertNotIn('FG blur border black', rows('Nearest'))
+        self.assertIn('FG blur border black', rows('black'))
+        self.assertNotIn('FG blur border black', rows('nearest'))
 
 
 if __name__ == '__main__':

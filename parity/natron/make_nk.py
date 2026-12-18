@@ -24,7 +24,7 @@ import supportext  # pylint: disable=wrong-import-position
 # make_tiles.py and nk.py: SupportExt's Natron-independent parity tools
 supportext.add_to_path()
 import make_tiles  # pylint: disable=wrong-import-position
-from nk import (CANONICAL_XY, FORMAT_NAME, NK_CHANNEL,  # pylint: disable=wrong-import-position
+from nk import (FORMAT_NAME, NK_CHANNEL, canonical_xy,  # pylint: disable=wrong-import-position
                 GroupBody, backdrop_text, emit, expr_knobs, fmt, knob_lines, layout,
                 mapping_table, plane_exprs, tcl_quote, PSEUDO_NAMES)
 
@@ -133,7 +133,7 @@ class Ctx:
         does not save), so the pixel value is always explicit.
         """
         plugin = self.eff[node].get('plugin') or self.graph.get(node, {}).get('plugin')
-        if dim == 0 and name in CANONICAL_XY.get(plugin, ()):
+        if dim == 0 and name in canonical_xy(plugin, self.version(node)):
             return 1.0 / self.par
         return 1.0
 
@@ -146,6 +146,11 @@ class Ctx:
         return val * scale if scale != 1.0 and isinstance(val, (int, float)) else val
 
     def opt(self, node, name):
+        """The choice as its option ID (such as 'cubic', not the label 'Cubic'), or None.
+
+        natron_dump.py records ChoiceParam.getOption() of the value, which is the option ID: the
+        plug-in's kOfxParamPropChoiceEnum, or the label of an option that has none.
+        """
         e = self.p(node, name)
         return e[0].get('option') if e else None
 
@@ -240,8 +245,8 @@ class Ctx:
         """The mask channel ('R', 'G', 'B' or 'A' of the colour plane), or None without a mask.
 
         Natron's mask is on when enableMask_Mask is set. It reads the channel choice by its
-        label: a node without the parameter masks with alpha, and an empty label (an index
-        without its option) is refused.
+        option (opt()): a node without the parameter masks with alpha, and an empty option (an
+        index without its option) is refused.
         """
         if not self.v(node, 'enableMask_Mask'):
             return None
@@ -249,7 +254,7 @@ class Ctx:
             return 'A'
         choice = self.opt(node, 'maskChannel_Mask')
         if not choice:
-            raise ValueError('mask channel without a label: %s' % node)
+            raise ValueError('mask channel without an option: %s' % node)
         plane, _, chan = choice.rpartition('.')
         if chan not in NK_CHANNEL or not (is_colour(plane) or plane == 'RGBA'):
             raise ValueError('mask channel %s: %s' % (choice, node))
@@ -517,7 +522,7 @@ def conv_lightwrap(ctx, node):
                     'inverted; off (weight 1) is the closest where the background is dark')
     else:
         rows.append('luma key off (weight 1 in both)')
-    # Natron's label is 'Black' (the CImgBlur boundary the parameter is an alias of)
+    # the option ID of CImgBlur's boundary, which the parameter is an alias of: 'black' (Dirichlet)
     if (boundary or 'black').lower() in ('black', 'dirichlet'):
         rows.append('FG blur border black: Natron also wraps along the image borders where the '
                     'foreground touches them, the reference does not')
