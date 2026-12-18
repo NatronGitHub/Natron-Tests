@@ -41,9 +41,17 @@ Darwin)
     ;;
 esac
 
-echo "Operating System: $PKGOS"
+echo "Operating System: $PKGOS ($(uname -srm))"
+# Only the variables that the tests read, or that tell how they run: never the whole environment,
+# whose tokens and passwords (a CI job's, a user's) would land in the log, which may be published.
 echo "Environment:"
-env
+for v in PATH OFX_PLUGIN_PATH NATRON_PLUGIN_PATH OCIO TEST TESTCUSTOM SRCDIR COMPARE FFMPEG \
+         KNOWN_FAILURES_ARCH NATRON_DISK_CACHE_PATH TMPDIR MSYSTEM MSYSTEM_CARCH LANG LC_ALL \
+         PYTHONHOME PYTHONPATH QT_QPA_PLATFORM DISPLAY ROTO_PARITY_CASES ROTO_PARITY_OUT; do
+    if [ -n "${!v+x}" ]; then
+        echo "$v=${!v}"
+    fi
+done
 
 # update the font cache if necessary (avoid blocking trhe first test)
 fc-cache -v || true
