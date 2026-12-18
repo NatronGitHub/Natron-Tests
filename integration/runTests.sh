@@ -324,10 +324,6 @@ if [ $# != 1 ] || [ \( "$1" != "clean" -a ! -x "$1" \) ]; then
 fi
 
 ROOTDIR=$(pwd)
-# tell curl to continue downloads and follow redirects
-curlopts="--location --continue-at -"
-CURL="curl $curlopts"
-EXAMPLES_URL=https://sourceforge.net/projects/natron/files/Examples
 spaceshipzip="Natron_2.3.12_Spaceship.zip"
 spaceshipdir="Natron_2.3.12_Spaceship"
 baymaxzip="Natron_2.3.12_BayMax.zip"
@@ -372,7 +368,17 @@ download_sf_example() {
 # user can specify where to find SpaceShip and BayMax sources using the SRCDIR env var
 srcdir="${SRCDIR:-$ROOTDIR}"
 
-if [ ! -d "$ROOTDIR/Spaceship/Sources" ]; then
+# renders NAME: whether this run renders the test NAME (TEST_DIRS holds one name per word).
+# Spaceship and BayMax need their example data (about 340 MB): it is downloaded only for them, and
+# never by "clean".
+renders() {
+    case " $(printf '%s ' $TEST_DIRS)" in
+        *" $1 "*) return 0 ;;
+    esac
+    return 1
+}
+
+if [ "$1" != "clean" ] && renders Spaceship && [ ! -d "$ROOTDIR/Spaceship/Sources" ]; then
     # (re)download if the cached zip is missing or not a valid archive
     if [ ! -f "$srcdir/$spaceshipzip" ] || ! unzip -tqq "$srcdir/$spaceshipzip" >/dev/null 2>&1; then
         ( cd "$srcdir" && download_sf_example "$spaceshipzip" ) || exit 1
@@ -383,7 +389,7 @@ if [ ! -d "$ROOTDIR/Spaceship/Sources" ]; then
         exit 1
     fi
 fi
-if [ ! -d "$ROOTDIR/BayMax/Robot" ]; then
+if [ "$1" != "clean" ] && renders BayMax && [ ! -d "$ROOTDIR/BayMax/Robot" ]; then
     if [ ! -f "$srcdir/$baymaxzip" ] || ! unzip -tqq "$srcdir/$baymaxzip" >/dev/null 2>&1; then
         ( cd "$srcdir" && download_sf_example "$baymaxzip" ) || exit 1
     fi

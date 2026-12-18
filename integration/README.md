@@ -16,6 +16,8 @@ Known failures are listed in `known_failures/` (see its README.md): `runTests.sh
     cd integration
     ./runTests.sh <NATRON_RENDERER_BINARY_ABSOLUTE_FILE_PATH>
 
+Set `TEST` to a list of test names (`TEST="TestBlur TestCrop"`) to run only those, or `TESTCUSTOM` to a list of custom tests (`TESTCUSTOM=TestPY`, see "Adding a new test"). The `Spaceship` and `BayMax` tests render example projects whose images (about 340 MB) are downloaded from SourceForge the first time a run renders them; set `SRCDIR` to the directory that holds their zips (`Natron_2.3.12_Spaceship.zip`, `Natron_2.3.12_BayMax.zip`) to use a copy.
+
 Make sure that Natron is using the version of the plug-ins that you expect (whether they are system-wide or bundled) and that it can have access to the OpenColorIO configuration files. (Should be located in ../Resources relative to the NatronRenderer binary)
 
 Adding a new test
