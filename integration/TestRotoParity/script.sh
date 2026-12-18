@@ -2,6 +2,8 @@
 # TestRotoParity: Roto and RotoPaint scenes compared with the renders of the reference host (see README.md).
 # Run by runTests.sh (CUSTOM_DIRS): script.sh <NatronRenderer> <ffmpeg> <idiff>; one result per case,
 # "TestRotoParity/<case> : PASS|FAIL", appended to $RESULTS; the renders of the failed cases go to $FAILED_DIR.
+# Exit status 0 if every case passed, 1 if one failed, 2 if NatronRenderer failed (a case raised, or it crashed)
+# or wrote no result: runTests.sh then also fails the test itself.
 
 set -e # Exit immediately if a command exits with a non-zero status.
 set -u # Treat unset variables as an error when substituting.
@@ -35,5 +37,9 @@ after=$(wc -l < "$results" 2>/dev/null || echo 0)
 # the script ran and wrote one line per case
 if [ "$status" != 0 ] || [ "$after" -le "$before" ]; then
     echo "$NAME: NatronRenderer failed (status $status) or wrote no result"
+    exit 2
+fi
+# exit status 1 if a case failed (see runTests.sh); the Python of Windows may write CRLF
+if tail -n +$((before + 1)) "$results" | tr -d '\r' | grep -q ' : FAIL$'; then
     exit 1
 fi

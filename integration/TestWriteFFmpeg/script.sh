@@ -104,6 +104,8 @@ if [ -n "${OFX_PLUGIN_PATH:-}" ]; then
 fi
 
 echo "===================$NAME========================"
+# the results of this script start after line nbefore of $RESULTS
+nbefore=$(wc -l < "$RESULTS")
 for x in $FORMATS/*; do
   if [ ! -f "$x/format" ]; then
       continue
@@ -116,15 +118,15 @@ for x in $FORMATS/*; do
   fi
   IDIFF_OPTS=($opts "-abs" "-scale" "100")
   pushd "$x"
-  echo "$(date '+%Y-%m-%d %H:%M:%S') *** START $f"
+  echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** START $f"
   FORMAT="$(cat format)"
   rm -f output* res comp*
   renderfail=0
   $TIMEOUT -s KILL 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} test.ntp  || renderfail=1
   if [ "$renderfail" != "1" ]; then
-      echo "$(date '+%Y-%m-%d %H:%M:%S') *** END render $f"
+      echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END render $f"
   else
-      echo "$(date '+%Y-%m-%d %H:%M:%S') *** END render $f (WARNING: render failed)"
+      echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END render $f (WARNING: render failed)"
       # ignore failure, but check the output images
   fi
   ffmpegfail=1
@@ -135,9 +137,9 @@ for x in $FORMATS/*; do
       set +x
   fi
   if [ "$ffmpegfail" != "1" ]; then
-      echo "$(date '+%Y-%m-%d %H:%M:%S') *** END ffmpeg $f"
+      echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END ffmpeg $f"
   else
-      echo "$(date '+%Y-%m-%d %H:%M:%S') *** END ffmpeg $f (WARNING: ffmpeg failed)"
+      echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END ffmpeg $f (WARNING: ffmpeg failed)"
       # ignore failure, but check the output images
   fi
 
@@ -174,12 +176,17 @@ for x in $FORMATS/*; do
       TEST_FAIL=$((TEST_FAIL+1))
   fi
   if [ "$TEST_FAIL" = 0 ] && [ "$TEST_PASS" = "$LAST_FRAME" ]; then
-      echo "$(date '+%Y-%m-%d %H:%M:%S') *** PASS $f"
+      echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** PASS $f"
       echo "$f : PASS" >> "$RESULTS"
   else
-      echo "$(date '+%Y-%m-%d %H:%M:%S') *** FAIL $f"
+      echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** FAIL $f"
       echo "$f : FAIL" >> "$RESULTS"
   fi
   #  rm -f output* res comp*
   popd
 done
+
+# exit status 1 if a sub-test failed (see runTests.sh)
+if tail -n +$((nbefore + 1)) "$RESULTS" | grep -q ' : FAIL$'; then
+    exit 1
+fi

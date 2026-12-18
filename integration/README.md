@@ -9,7 +9,7 @@ To run the tests, you need a fully-featured Natron (with its bundled plug-ins) a
 
 Known failures are listed in `known_failures/` (see its README.md): `runTests.sh` reports them as `KNOWN FAIL`, a listed test that passes as `UNEXPECTED PASS`, writes the counts and `RESULT: PASS` or `RESULT: FAIL` to `summary.txt`, and exits with status 1 when a test that isn't listed fails or a listed test passes.
 
-`bash runTests_test.sh` checks this counting without Natron, on the results of a fake custom test written with CRLF line endings (as Python writes them on Windows).
+`bash runTests_test.sh` checks this counting without Natron, on the results of fake custom tests (see "Adding a new test"), one of them written with CRLF line endings (as Python writes them on Windows).
 
 `runTests.sh` works in the current directory: from the repository root, run
 
@@ -51,6 +51,8 @@ A correct configuration file could be as such:
 You can submit new tests with a [pull-request](https://github.com/NatronGitHub/Natron-Tests/pulls) containing the new test sub-directory of `integration/`. It will be accepted if it is respecting the points above.
 
 Finally in runTests.sh add the directory name of your test to the TEST_DIRS variable.
+
+A custom test, one that the configuration file can't describe, is a sub-directory with a `script.sh` instead, which `runTests.sh` runs from that directory as `bash script.sh <NatronRenderer> <ffmpeg> <idiff>`, with `RESULTS` (the file `result.txt`) and `FAILED_DIR` (the directory `failed/`) in its environment; add its name to the CUSTOM_DIRS variable. It appends one line per sub-test to `$RESULTS`, `<test>/<sub-test> : PASS` or `<test>/<sub-test> : FAIL` (for example `TestCMD/1 : FAIL`), and exits with status 0 if every sub-test passed, 1 if one failed. The sub-tests are its results, each counted on its own and listed on its own in `known_failures/`. The test itself gets a result, a FAIL, only when the script fails without saying which sub-test (another exit status, a timeout, or status 1 without a FAIL line), or when it writes no line: a test that writes no result has tested nothing.
 
 
 FFmpeg reader tests
