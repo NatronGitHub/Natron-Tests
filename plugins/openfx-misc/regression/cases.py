@@ -32,6 +32,14 @@ https://github.com/NatronGitHub/openfx-misc/pull/544). hostDemo gives every
 input the project as its format, or a file input its own box, so it cannot
 build that Source.
 
+Dissolve 2, Which past the last connected input: Natron gives Dissolve 64
+inputs, and a Which between the last connected input and the next one faded
+that input to black (Dissolve 1 still does; Dissolve 2 clamps Which to the last
+connected input, https://github.com/NatronGitHub/openfx-misc/pull/578). With
+only input 0 connected, a Which between 0 and 1 fades it to black, and a Which
+of 1 or more renders black. hostDemo cannot run these cases: Dissolve 2 has 64
+inputs only in Natron.
+
 Issue numbers (#NNN) are those of https://github.com/NatronGitHub/openfx-misc/issues.
 """
 
@@ -326,3 +334,43 @@ def dirblur_linear_outside_format(app, mix):
 
 CASES["dirblur_linear_outside_format/mix_0.5"] = (dirblur_linear_outside_format, (0.5,))
 CASES["dirblur_linear_outside_format/mix_1"] = (dirblur_linear_outside_format, (1.,))
+
+
+DISSOLVE = "net.sf.openfx.DissolvePlugin"
+# the colours of Dissolve's inputs 0, 1 and 2
+DISSOLVE_INPUTS = [(1., 0., 0., 1.), (0., 1., 0., 1.), (0., 0., 1., 1.)]
+
+
+def dissolve_which(app, connected, which, expected):
+    """Checks Dissolve 2's output with inputs 0 to connected - 1 connected.
+
+    https://github.com/NatronGitHub/openfx-misc/pull/578. The inputs are
+    Constants, connected by their labels "0", "1", "2" (in Natron, the Mask
+    input comes before input 2).
+    """
+    require_plugins(DISSOLVE, CONSTANT, STATISTICS)
+    node = create(app, DISSOLVE, 2)
+    labels = [node.getInputLabel(i) for i in range(node.getMaxInputCount())]
+    for i, rgba in enumerate(DISSOLVE_INPUTS[:connected]):
+        check(str(i) in labels, "Dissolve has no input %d: %s" % (i, labels))
+        source = constant(app, rgba)
+        check(node.connectInput(labels.index(str(i)), source),
+              "cannot connect input %d of Dissolve" % i)
+    param(node, "which").set(which)
+    check_rgba(rgba_mean(app, node), expected,
+               "Dissolve 2, %d inputs connected, Which %g" % (connected, which))
+
+
+for _connected, _which, _expected in (
+        # one input: it fades to black towards input 1, which is not connected
+        (1, 0.5, (0.5, 0., 0., 0.5)),
+        (1, 1.5, (0., 0., 0., 0.)),
+        # Which past the last connected input renders that input (it used to fade to black)
+        (2, 0.5, (0.5, 0.5, 0., 1.)),
+        (2, 1.5, (0., 1., 0., 1.)),
+        (2, 2., (0., 1., 0., 1.)),
+        (3, 1.5, (0., 0.5, 0.5, 1.)),
+        (3, 2., (0., 0., 1., 1.)),
+        (3, 2.5, (0., 0., 1., 1.))):
+    CASES["dissolve_which/inputs_%d/which_%g" % (_connected, _which)] = (
+        dissolve_which, (_connected, _which, _expected))
