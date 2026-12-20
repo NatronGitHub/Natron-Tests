@@ -100,9 +100,14 @@ GUI tests skip, and skips are allowed.
 
 ## Writing tests
 
-- `gmictest.make_source()` sets a 960x540 project format (`gmictest.FORMAT`): G'MIC's renders, and the
-  plug-in's measure of a result's size (which gives up after 10 s and keeps Source's size), stay quick
-  on a CI runner. Offsets in the tests are in its canvas units.
+- `gmictest.make_source()` sets a 960x540 project format by default (`gmictest.FORMAT`): G'MIC's
+  renders, and the plug-in's measure of a result's size (which gives up after 10 s and keeps Source's
+  size), stay quick on a CI runner. Offsets in the tests are in its canvas units. A test whose filter
+  is slow on a larger Source (an upscaled one), or whose result size the plug-in measures at each new
+  parameter value, passes a smaller format, `make_source(app, fmt)`, where `fmt` is a
+  `(name, width, height)` tuple like `FORMAT` (with even sizes if the 50 % point must fall on a
+  canvas pixel), and uses as few pen motions as it needs, as `test_gmic_point_drop_on_default.py`
+  does.
 - The pen events have integer widget coordinates: for an exact pen motion, press and release on
   widget pixels (`gmictest.nearest_widget_pixel`), as `test_gmic_point_click.py` does; for a
   drop exactly on a given value, also set the viewer's zoom to 1 and centre it on the target
