@@ -2,7 +2,11 @@
 
 - A new node takes Premult and R, G, B, A from its first input, through the
   clip's instanceChanged that connectInput() sends as a user edit
-  (https://github.com/NatronGitHub/openfx-misc/issues/462).
+  (https://github.com/NatronGitHub/openfx-misc/issues/462). Fill does not
+  (the colour-corrector rule of
+  https://github.com/NatronGitHub/openfx-supportext/issues/414): connecting
+  an input never changes its (Un)premult, and its A checkbox is disabled
+  while (Un)premult is on.
 - ColorLookup, HueCorrect and HueKeyer, which smoketest and rendertest do not
   render (hostDemo has parametric params only with --parametric, #569): the
   R, G, B, A checkboxes of ColorLookup and the R, G, B checkboxes of
@@ -32,7 +36,7 @@ Issue numbers (#NNN) are those of https://github.com/NatronGitHub/openfx-misc/is
 """
 
 from natronlib import (CHANNEL_PLUGINS, CONSTANT, DIRBLUR, DIRBLUR_MAJOR, DIRBLUR_MAJOR_PARAM,
-                       LAYER_RENAME, PREMULT_PLUGINS, SHUFFLE, STATISTICS, TOLERANCE, check,
+                       FILL, LAYER_RENAME, PREMULT_PLUGINS, SHUFFLE, STATISTICS, TOLERANCE, check,
                        check_rgba, connect, constant, create, ExpectedFailure, layer_source,
                        natron_bug_2286, param, per_plugin, pixel_rgba, process_param, region_rgba,
                        require_plugins, rgba_mean, set_curve, set_option, UnexpectedPass)
@@ -52,6 +56,44 @@ def premult_fresh(app, plugin_id, major):
     connect(node, constant(app, (0.5, 0.25, 0.125, 0.5)))
     check(param(node, "premult").get(),
           "Premult was not set on by a premultiplied RGBA input")
+
+
+def fill_premult_not_automatic(app):
+    """Connecting an input never changes Fill's (Un)premult, whether A is checked or not.
+
+    Unlike premult_fresh: a premultiplied RGBA input leaves (Un)premult off. Python's
+    set() of A is not a user edit, so the input is connected again after it.
+    """
+    require_plugins(FILL, CONSTANT)
+    node = create(app, FILL, 1)
+    check(not param(node, "premult").get(), "(Un)premult is on by default")
+    source = constant(app, (0.5, 0.25, 0.125, 0.5))
+    connect(node, source)
+    check(not param(node, "premult").get(),
+          "(Un)premult was set on by a premultiplied RGBA input, A checked")
+    process_param(node, "A").set(False)
+    node.disconnectInput(0)
+    connect(node, source)
+    check(not param(node, "premult").get(),
+          "(Un)premult was set on by a premultiplied RGBA input, A unchecked")
+
+
+def fill_premult_disables_a(app):
+    """Fill's A checkbox is disabled while (Un)premult is on, and enabled again when it is off.
+
+    With (Un)premult, alpha keeps its input value, so A would have no effect. Python's
+    set() reaches the plug-in's instanceChanged as a plug-in edit, which Fill handles
+    like a user edit.
+    """
+    require_plugins(FILL, CONSTANT)
+    node = create(app, FILL, 1)
+    connect(node, constant(app, (0.5, 0.25, 0.125, 0.5)))
+    a = process_param(node, "A")
+    check(a.getIsEnabled(), "A is disabled with (Un)premult off")
+    param(node, "premult").set(True)
+    check(not a.getIsEnabled(), "A is enabled with (Un)premult on")
+    param(node, "premult").set(False)
+    check(a.getIsEnabled(), "A is still disabled after (Un)premult was turned off")
 
 
 def channels_fresh(app, plugin_id, major):
@@ -125,7 +167,8 @@ def hue_correct_channels(app):
 # case name -> (function, extra arguments after app)
 CASES = dict(per_plugin([premult_fresh], PREMULT_PLUGINS),
              **per_plugin([channels_fresh], CHANNEL_PLUGINS))
-CASES.update((f.__name__, (f, ())) for f in (color_lookup_channels, hue_correct_channels))
+CASES.update((f.__name__, (f, ())) for f in (fill_premult_not_automatic, fill_premult_disables_a,
+                                             color_lookup_channels, hue_correct_channels))
 
 
 # ---------------------------------------------------------------------------

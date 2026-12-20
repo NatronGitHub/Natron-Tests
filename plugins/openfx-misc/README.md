@@ -40,7 +40,8 @@ The cases of a contract are in `functional/cases.py`, those of one past bug in
     renders that input (it used to fade to black); with one input, a Which between 0 and 1 fades it
     to black, and a Which of 1 or more renders black.
 - `functional/cases.py`:
-  - a new node still takes Premult and R, G, B, A from its first input;
+  - a new node still takes Premult and R, G, B, A from its first input; connecting an input never
+    changes Fill's (Un)premult, and Fill's A checkbox is disabled while (Un)premult is on;
   - each of the R, G, B, A checkboxes of ColorLookup, and of the R, G, B checkboxes of HueCorrect,
     changes only its channel;
   - the curves of ColorLookup, HueCorrect and HueKeyer;
