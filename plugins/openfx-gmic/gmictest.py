@@ -18,16 +18,16 @@ OUT_DIR = os.environ.get("GMIC_TEST_OUT", "/tmp")
 FORMAT = ("GmicTest", 960, 540)
 
 
-def set_format(app):
-    """Make FORMAT the project's format."""
-    name, width, height = FORMAT
+def set_format(app, fmt=FORMAT):
+    """Make fmt, a (name, width, height) like FORMAT, the project's format."""
+    name, width, height = fmt
     app.addFormat("%s %dx%d 1.0" % (name, width, height))
     app.getProjectParam("outputFormat").set(name)
 
 
-def make_source(app):
-    """A flat grey (0.5) generator node of the project's format (FORMAT); skip the test if there is none."""
-    set_format(app)
+def make_source(app, fmt=FORMAT):
+    """A flat grey (0.5) generator node of the project's format, fmt; skip the test if there is none."""
+    set_format(app, fmt)
     ids = natron.getPluginIDs()
     for pid in SOURCES:
         if pid in ids:

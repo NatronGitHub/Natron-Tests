@@ -1,12 +1,18 @@
 # openfx-gmic #176/#223: a point dragged with its handle and dropped exactly on its default stays there.
 # A point reset to its default (in the parameters) goes to its G'MIC default within Source, as
 # Transform's center does; a drag must not be taken for such a reset.
-# Poincaré Disk's Shift (default 50 %, 50 %: (480, 270) in the 960x540 project) gets a
+# Poincaré Disk's Shift (default 50 %, 50 %: (80, 45) in the test's 160x90 project) gets a
 # Source twice as large (G'MIC Upscale [Scale2x]): connecting it moves Shift to Source's centre, read
-# from Source's region of definition ((960, 540): it grows upwards from the bottom edge, #238, #250).
-# Shift is then dragged back exactly onto (480, 270) and must stay there. The phases' times are
-# printed: the renders are 1920x1080.
-# To drop exactly on (480, 270), the last drag is made at zoom 1 around it. A dragged handle's
+# from Source's region of definition ((160, 90): it grows upwards from the bottom edge, #238, #250).
+# Shift is then dragged back exactly onto (80, 45) and must stay there. The phases' times are
+# printed. Each new value of Shift makes the plug-in run Poincaré Disk on the whole Source to measure
+# its result's size (it is not an affine function of Source's), then render it: so the project is
+# smaller than gmictest's FORMAT (Source is 320x180, on which a measure stays well under the
+# plug-in's 10 s limit) and the drags have few motions (openfx-gmic#437). The drop needs its press
+# and its release on exact pixels, and two motions: the first sets a value off the default, the
+# second the default, as a user's drag does, so that the drop on the default is not the drag's
+# first change.
+# To drop exactly on (80, 45), the last drag is made at zoom 1 around it. A dragged handle's
 # centre is under the pen (as G'MIC-Qt's keypoints, openfx-supportext#340): the value is the pen's
 # position at the release, rounded to the pixel. The press is on the widget pixel nearest Shift
 # (pen events have integer widget coordinates), and the release on the widget pixel that maps to
@@ -29,24 +35,26 @@ def phase(what):
 
 PLUGIN = "eu.gmic.PoincarDisk"
 UPSCALE = "eu.gmic.UpscaleScale2x"
+# the project's format: even sizes, so that the default (50 %, 50 %) is on a canvas pixel
+PROJECT = ("GmicTestSmall", 160, 90)
 require_gmic(UPSCALE)
-gen = make_source(app)
+gen = make_source(app, PROJECT)
 up = app.createNode(UPSCALE)
 up.connectInput(0, gen)
 node, _ = open_gmic(app, PLUGIN, up)
 phase("Poincare Disk on the upscaled Source, viewer fitted")
 v = viewer_with_coordinates(app)
 rod = up.getRegionOfDefinition(1, 0)
-d = (FORMAT[1] / 2.0, FORMAT[2] / 2.0)  # the default (50 %, 50 %) in the project
+d = (PROJECT[1] / 2.0, PROJECT[2] / 2.0)  # the default (50 %, 50 %) in the project
 start = point(node, "Shift")
 print("Source %r, Shift %r" % ((rod.left(), rod.bottom(), rod.right(), rod.top()), start))
-check(abs(rod.right() - rod.left() - 2 * FORMAT[1]) < 1, "%s did not double the width of Source: %r"
+check(abs(rod.right() - rod.left() - 2 * PROJECT[1]) < 1, "%s did not double the width of Source: %r"
       % (UPSCALE, (rod.left(), rod.right())))
 check_close(start[0], (rod.left() + rod.right()) / 2, 1, "Shift x at Source's centre")
 check_close(start[1], (rod.bottom() + rod.top()) / 2, 1, "Shift y at Source's centre")
 
 # 1: near the default, at the fit zoom
-drag_point(start[0], start[1], d[0] + 20.0, d[1] + 20.0, steps=10)
+drag_point(start[0], start[1], d[0] + 20.0, d[1] + 20.0, steps=1)
 wait_idle(120.0)
 near = point(node, "Shift")
 phase("first drag")
@@ -83,7 +91,8 @@ check(best[0] < 1e-6, "no widget pixel maps to the default %r: the nearest is at
 p0 = nearest_widget_pixel(v, near[0], near[1])
 drop = best[1]
 print("press at canvas %r, release at %r" % (p0, drop))
-drag_point(p0[0], p0[1], drop[0], drop[1], steps=5)
+# two motions: through a value off the default, then onto it (see the header)
+drag_point(p0[0], p0[1], drop[0], drop[1], steps=2)
 wait_idle(120.0)
 end = point(node, "Shift")
 phase("drop on the default")
