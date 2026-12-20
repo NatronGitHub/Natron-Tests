@@ -16,6 +16,8 @@ DIRBLUR = "net.sf.openfx.DirBlur"
 DIRBLUR_MAJOR = 2
 DIRBLUR_MAJOR_PARAM = "type"  # only DirBlur 2 has it
 STATISTICS = "net.sf.openfx.ImageStatistics"
+# Fill 1: (Un)premult never follows the Source; A is disabled while it is on
+FILL = "net.sf.openfx.Fill"
 SHUFFLE = "net.sf.openfx.ShufflePlugin"
 LAYER_RENAME = "net.sf.openfx.LayerRename"
 TOLERANCE = 1e-4
