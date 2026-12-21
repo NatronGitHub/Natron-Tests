@@ -165,29 +165,48 @@ CASES.update(("retime_frame_range/" + name, (retime_frame_range, args))
 COLOR_LOOKUP_ALPHA = 4
 
 
-def color_lookup_alpha_unchecked(app):
-    """ColorLookup with A unchecked premultiplies the colour by the source's alpha (#271).
+def color_lookup_alpha_unchecked(app, major, premult_a_checked):
+    """ColorLookup with A unchecked multiplies the colour back by the source's alpha (#271).
 
-    The output alpha is then the source's, so the colour must match it. The
-    colour was premultiplied by the alpha curve's value instead: with the alpha
-    curve at 0, R, G and B were 0. The source is premultiplied (Premult on) and
-    the colour curves are the identity, so with A unchecked the expected output
-    is the source. With A checked, the same curve gives black, which shows the
-    curve is applied.
+    The output alpha is then the source's, so the colour must match it. Before #271, the
+    colour was premultiplied by the alpha curve's value instead: with the alpha curve at
+    0, R, G and B were 0. The source is premultiplied (Premult on) and the colour curves
+    are the identity, so with A unchecked the expected output is the source. That bug can
+    only come back in version 1: version 2 leaves the alpha unprocessed while (Un)premult
+    is on, even with A checked
+    (https://github.com/NatronGitHub/openfx-misc/issues/628), so with Premult on it gives
+    the source whether A is checked or not. With Premult on and A checked, version 1
+    processes the alpha and multiplies the colour by it: black. With Premult off and A
+    checked, both give an alpha of 0 and keep the colour, which shows the curve is
+    applied.
+
+    Args:
+        app: the Natron app.
+        major: ColorLookup's major version.
+        premult_a_checked: the output with Premult on and A checked.
     """
     require_plugins("net.sf.openfx.ColorLookupPlugin", CONSTANT, STATISTICS)
     source = (0.5, 0.25, 0.125, 0.5)
-    node = create(app, "net.sf.openfx.ColorLookupPlugin", 2)
+    node = create(app, "net.sf.openfx.ColorLookupPlugin", major)
     connect(node, constant(app, source))
     param(node, "premult").set(True)
     set_curve(param(node, "lookupTable"), COLOR_LOOKUP_ALPHA, [(0., 0.), (1., 0.)])
     process_param(node, "A").set(True)
-    check_rgba(rgba_mean(app, node), (0., 0., 0., 0.), "ColorLookup, alpha curve 0, A checked")
+    check_rgba(rgba_mean(app, node), premult_a_checked,
+               "ColorLookup, alpha curve 0, A checked, Premult on")
     process_param(node, "A").set(False)
     check_rgba(rgba_mean(app, node), source, "ColorLookup, alpha curve 0, A unchecked")
+    param(node, "premult").set(False)
+    process_param(node, "A").set(True)
+    check_rgba(rgba_mean(app, node), (0.5, 0.25, 0.125, 0.),
+               "ColorLookup, alpha curve 0, A checked, Premult off")
 
 
-CASES["color_lookup_alpha_unchecked"] = (color_lookup_alpha_unchecked, ())
+# ColorLookup's major -> the output with Premult on, A checked and the alpha curve at 0
+COLOR_LOOKUP_ALPHA_UNCHECKED = {1: (0., 0., 0., 0.), 2: (0.5, 0.25, 0.125, 0.5)}
+CASES.update(("color_lookup_alpha_unchecked/v%d" % major,
+              (color_lookup_alpha_unchecked, (major, expected)))
+             for major, expected in COLOR_LOOKUP_ALPHA_UNCHECKED.items())
 
 
 HISTEQ = "net.sf.cimg.CImgHistEQ"

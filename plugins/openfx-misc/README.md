@@ -30,7 +30,8 @@ The cases of a contract are in `functional/cases.py`, those of one past bug in
     the connection as a user edit);
   - the output frame range of Retime 2 at constant and animated speeds, with Reverse input and for
     a one-frame input, and of Retime 1;
-  - ColorLookup with A unchecked premultiplies the colour by the source's alpha;
+  - ColorLookup 1 with A unchecked premultiplies the colour by the source's alpha; ColorLookup 2
+    leaves the alpha unprocessed while (Un)premult is on, even with A checked;
   - HistEQCImg's Mode Input Range equalizes over the range of the finite values, with a NaN or
     infinite value in the image (hostDemo's inputs are finite);
   - STMap and IDistort read U and V from a layer other than the color layer;
@@ -41,7 +42,8 @@ The cases of a contract are in `functional/cases.py`, those of one past bug in
     to black, and a Which of 1 or more renders black.
 - `functional/cases.py`:
   - a new node still takes Premult and R, G, B, A from its first input; connecting an input never
-    changes Fill's (Un)premult, and Fill's A checkbox is disabled while (Un)premult is on;
+    changes the (Un)premult of Fill and ColorLookup 2, and their A checkbox is disabled while
+    (Un)premult is on;
   - each of the R, G, B, A checkboxes of ColorLookup, and of the R, G, B checkboxes of HueCorrect,
     changes only its channel;
   - the curves of ColorLookup, HueCorrect and HueKeyer;
