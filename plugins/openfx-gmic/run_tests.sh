@@ -74,7 +74,7 @@ cases=("$here"/functional/*.py "$here"/functional/*.gmic "$here"/regression/*.py
 shopt -u nullglob
 cp "$here"/*.py "${cases[@]}" "$scripts/" || exit 1
 for f in natrontest.py natronheadless.py; do
-  curl -fsSL --retry 3 -o "$scripts/$f" \
+  curl -fsSL --retry 3 --retry-delay 10 --retry-all-errors -o "$scripts/$f" \
     "https://raw.githubusercontent.com/NatronGitHub/Natron/${NATRON_COMMIT:-RB-2.6}/Tests/gui/$f" ||
     { echo "FAIL: cannot fetch Tests/gui/$f of Natron ${NATRON_COMMIT:-RB-2.6}"; exit 1; }
 done
