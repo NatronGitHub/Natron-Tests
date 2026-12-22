@@ -687,6 +687,7 @@ ERODE_BLUR = "eu.cimg.ErodeBlur"
 FILTER_ERODE = "net.sf.cimg.CImgFilterErode"
 MERGE = "net.sf.openfx.MergePlugin"
 RECTANGLE = "net.sf.openfx.Rectangle"
+RADIAL = "net.sf.openfx.Radial"
 # a blue screen
 SCREEN = (0.1, 0.2, 0.7, 1.)
 
@@ -766,3 +767,65 @@ CASES.update(("pikcolor_erodes/" + name, (f, ()))
              for name, f in (("nodes", pikcolor_erodes_nodes),
                              ("border", pikcolor_erodes_border),
                              ("patch_black", pikcolor_erodes_patch_black)))
+
+
+def pikcolor_unpremult_ring(app):
+    """PIKColor 3: no black ring at the edge of the hole that a subject leaves in the clean plate.
+
+    The clean plate blurs the screen and its matte, then unpremultiplies (Unpremult 3, since
+    https://github.com/NatronGitHub/openfx-misc/issues/678). Inside the hole of a disc of radius 24,
+    the blurred matte falls to a few 1e-8 before it reaches 0 where the hole's edge is diagonal.
+    Unpremult 2 left the colour of the pixels whose matte is at most FLT_EPSILON (1.19e-7)
+    undivided: a one-pixel ring of nearly black pixels (blue 2e-8) around the black centre of the
+    hole, which the diagonal through the disc's centre crosses at (957, 537). Unpremult 3 divides
+    them, and gets the screen's colour. Along that diagonal, each pixel's RGB must therefore be
+    either exactly black, where the blurred matte is 0, or a weighted average of the plate's
+    colours: the screen's, mixed with a little of the subject's from the disc's antialiased edge
+    (up to 8 % near the hole). Such an average lies on the segment from the screen colour to the
+    subject's, which the case checks within TOLERANCE, at most 15 % of the way to the subject; a
+    colour left undivided, or divided by too much or too little, is a multiple of it and lies off
+    the segment. The blurred matte is exactly 0 only at the last 3 pixels, (958, 538) to
+    (960, 540), beyond the blur's support, so exactly 3 pixels are black; the ring pixel
+    (957, 537), whose matte is 3.4e-8, must have the screen colour, not be black.
+    """
+    require_plugins(PIKCOLOR, CONSTANT, RADIAL, MERGE, STATISTICS)
+    skin = (0.8, 0.55, 0.45)
+    subject = create(app, RADIAL, 3)
+    param(subject, "bottomLeft").set(936., 516.)
+    param(subject, "size").set(48., 48.)
+    param(subject, "softness").set(0.)
+    param(subject, "color1").set(*(skin + (1.,)))
+    merge = create(app, MERGE, 3)
+    check(merge.connectInput(0, constant(app, SCREEN)), "cannot connect Merge's B")
+    check(merge.connectInput(1, subject), "cannot connect Merge's A")
+    node = _pikcolor(app, merge)
+    stats = create(app, STATISTICS, 1)
+    connect(stats, node)
+    screen = SCREEN[:3]
+    axis = [k - c for k, c in zip(skin, screen)]
+    ring = []
+    screens = blacks = 0
+    for x in range(944, 961):
+        y = x - 420  # the diagonal through the disc's centre (960, 540)
+        rgb = pixel_rgba(stats, x, y)[:3]
+        if rgb == (0., 0., 0.):
+            blacks += 1
+            continue
+        # the nearest point of the segment from the screen colour to the subject's
+        t = sum((v - c) * a for v, c, a in zip(rgb, screen, axis)) / sum(a * a for a in axis)
+        # at most 15 % of the subject (up to 8 % measured near the hole)
+        t = min(max(t, 0.), 1.)
+        if t <= 0.15 and all(abs(v - c - t * a) <= TOLERANCE for v, c, a in zip(rgb, screen, axis)):
+            screens += 1
+        else:
+            ring.append("(%d, %d): %s" % (x, y, ", ".join("%.6g" % v for v in rgb)))
+    check(not ring, "PIKColor, the diagonal through the disc's centre, neither black nor a mix of "
+          "the screen colour and the subject's: " + "; ".join(ring))
+    # the blurred matte is exactly 0 only at 958..960, beyond the blur's support: a ring of black
+    # pixels, (957, 537) among them, would add to them
+    check(blacks == 3 and screens == 14,
+          "PIKColor, the diagonal through the disc's centre: %d black and %d screen pixels, "
+          "expected 3 and 14" % (blacks, screens))
+
+
+CASES["pikcolor_unpremult_ring"] = (pikcolor_unpremult_ring, ())

@@ -63,7 +63,11 @@ The cases of a contract are in `functional/cases.py`, those of one past bug in
     PyPlug version: its Erode1 is ErodeBlur 5 and its FilterErode1 and FilterErode2 are
     FilterErodeCImg; on a blue screen, Erode 2 keeps the screen and its full matte in the image's
     corners (ErodeBlur 4 eroded the matte from the image's borders); Patch Black 1 fills the black
-    hole that a subject leaves in the clean plate, as far as its centre.
+    hole that a subject leaves in the clean plate, as far as its centre;
+  - PIKColor 3: the clean plate has the screen colour (mixed with a little of the subject's) up to
+    the black centre of a disc's hole, also at its diagonal edge, where the blurred matte falls
+    to a few 1e-8 before it reaches 0 (its Unpremult 3 divides there; Unpremult 2 left the colour
+    undivided where the matte is at most FLT_EPSILON, 1.19e-7, a nearly black ring).
 
 A case that a known Natron bug breaks is a strict expected failure on a Natron that has the bug,
 found by a probe of the behaviour, and a plain test otherwise: `functional/channels_fresh` before
