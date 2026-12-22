@@ -2,10 +2,10 @@
 
 - A new node takes Premult and R, G, B, A from its first input, through the
   clip's instanceChanged that connectInput() sends as a user edit
-  (https://github.com/NatronGitHub/openfx-misc/issues/462). Fill does not
-  (the colour-corrector rule of
+  (https://github.com/NatronGitHub/openfx-misc/issues/462). Fill and
+  ColorLookup 2 do not (the colour-corrector rule of
   https://github.com/NatronGitHub/openfx-supportext/issues/414): connecting
-  an input never changes its (Un)premult, and its A checkbox is disabled
+  an input never changes their (Un)premult, and their A checkbox is disabled
   while (Un)premult is on.
 - ColorLookup, HueCorrect and HueKeyer, which smoketest and rendertest do not
   render (hostDemo has parametric params only with --parametric, #569): the
@@ -78,15 +78,21 @@ def fill_premult_not_automatic(app):
           "(Un)premult was set on by a premultiplied RGBA input, A unchecked")
 
 
-def fill_premult_disables_a(app):
-    """Fill's A checkbox is disabled while (Un)premult is on, and enabled again when it is off.
+def premult_disables_a(app, plugin_id, major):
+    """The A checkbox is disabled while (Un)premult is on, and enabled again when it is off.
 
-    With (Un)premult, alpha keeps its input value, so A would have no effect. Python's
-    set() reaches the plug-in's instanceChanged as a plug-in edit, which Fill handles
-    like a user edit.
+    The rule of Fill and ColorLookup 2
+    (https://github.com/NatronGitHub/openfx-supportext/issues/414): with (Un)premult, alpha
+    keeps its input value, so A would have no effect. Python's set() reaches the plug-in's
+    instanceChanged as a plug-in edit, which the plug-ins handle like a user edit.
+
+    Args:
+        app: the Natron app.
+        plugin_id: the plug-in.
+        major: its major version.
     """
-    require_plugins(FILL, CONSTANT)
-    node = create(app, FILL, 1)
+    require_plugins(plugin_id, CONSTANT)
+    node = create(app, plugin_id, major)
     connect(node, constant(app, (0.5, 0.25, 0.125, 0.5)))
     a = process_param(node, "A")
     check(a.getIsEnabled(), "A is disabled with (Un)premult off")
@@ -167,8 +173,9 @@ def hue_correct_channels(app):
 # case name -> (function, extra arguments after app)
 CASES = dict(per_plugin([premult_fresh], PREMULT_PLUGINS),
              **per_plugin([channels_fresh], CHANNEL_PLUGINS))
-CASES.update((f.__name__, (f, ())) for f in (fill_premult_not_automatic, fill_premult_disables_a,
-                                             color_lookup_channels, hue_correct_channels))
+CASES.update(per_plugin([premult_disables_a], [(FILL, 1), ("net.sf.openfx.ColorLookupPlugin", 2)]))
+CASES.update((f.__name__, (f, ())) for f in (fill_premult_not_automatic, color_lookup_channels,
+                                             hue_correct_channels))
 
 
 # ---------------------------------------------------------------------------
@@ -179,22 +186,38 @@ CASES.update((f.__name__, (f, ())) for f in (fill_premult_not_automatic, fill_pr
 HUE_KEYER_AMOUNT, HUE_KEYER_SAT_THRESHOLD = 0, 1
 
 
-def color_lookup_master(app):
+def color_lookup_master(app, major, premult, expected):
     """ColorLookup: a linear master curve from (0, 0) to (1, 0.5) halves R, G and B (#317).
 
-    With Master Curve on Alpha (on by default in version 2), alpha is halved too.
+    With Master Curve on Alpha (on by default in version 2), alpha is halved too. The
+    colour then depends on (Un)premult: connecting the premultiplied input turns it on in
+    version 1, which multiplies the colour by the new alpha, and leaves it off in version 2
+    (https://github.com/NatronGitHub/openfx-misc/issues/628), which leaves the colour as it
+    is. With the identity channel curves, version 1's Standard mode gives the same colour
+    as version 2's Composed.
+
+    Args:
+        app: the Natron app.
+        major: ColorLookup's major version.
+        premult: (Un)premult after the input is connected.
+        expected: the output with Master Curve on Alpha.
     """
     require_plugins("net.sf.openfx.ColorLookupPlugin", CONSTANT, STATISTICS)
-    node = create(app, "net.sf.openfx.ColorLookupPlugin", 2)
+    node = create(app, "net.sf.openfx.ColorLookupPlugin", major)
     connect(node, constant(app, (0.2, 0.4, 0.6, 1.)))
     set_curve(param(node, "lookupTable"), 0, [(0., 0.), (1., 0.5)])
     param(node, "masterOnAlpha").set(False)
     check_rgba(rgba_mean(app, node), (0.1, 0.2, 0.3, 1.), "ColorLookup master 0.5x")
-    # alpha 0.5; the premultiplied input is unpremultiplied and premultiplied again
-    # (Premult follows the input), by the new alpha: 0.05, 0.1, 0.15
+    check(param(node, "premult").get() == premult,
+          "(Un)premult is %s after connecting a premultiplied input, expected %s"
+          % (param(node, "premult").get(), premult))
     param(node, "masterOnAlpha").set(True)
-    check_rgba(rgba_mean(app, node), (0.05, 0.1, 0.15, 0.5),
-               "ColorLookup master 0.5x, Master Curve on Alpha")
+    check_rgba(rgba_mean(app, node), expected, "ColorLookup master 0.5x, Master Curve on Alpha")
+
+
+# ColorLookup's major -> (Premult after connecting the premultiplied input, the output with
+# Master Curve on Alpha)
+COLOR_LOOKUP_MASTER = {1: (True, (0.05, 0.1, 0.15, 0.5)), 2: (False, (0.1, 0.2, 0.3, 0.5))}
 
 
 def hue_correct_saturation(app):
@@ -226,8 +249,9 @@ def hue_keyer_amount(app):
     check_rgba(rgba_mean(app, node), (0.2, 0.4, 0.6, 1.), "HueKeyer amount 0")
 
 
-CASES.update((f.__name__, (f, ())) for f in (color_lookup_master, hue_correct_saturation,
-                                             hue_keyer_amount))
+CASES.update(("color_lookup_master/v%d" % major, (color_lookup_master, (major,) + args))
+             for major, args in COLOR_LOOKUP_MASTER.items())
+CASES.update((f.__name__, (f, ())) for f in (hue_correct_saturation, hue_keyer_amount))
 
 
 # CopyOFX on a host with the multiplane suites and dynamic choices (Natron): the
