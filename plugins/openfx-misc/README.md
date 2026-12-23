@@ -3,17 +3,20 @@
 **TL;DR:** these tests check, in Natron, what openfx-misc's plug-ins
 ([openfx-misc](https://github.com/NatronGitHub/openfx-misc)) do that a minimal OpenFX host can't
 show: a clip connected after the params of a project are restored, parametric params (curves),
-layers other than the color layer, and an input whose box is not the project format (offset inside
-it, smaller than it, or reaching past it). Run them with `plugins/openfx-misc/run_tests.sh`, given a
-Natron and the plug-ins under test, e.g. those bundled with it.
+layers other than the color layer, an input whose box is not the project format (offset inside
+it, smaller than it, or reaching past it), and overlays driven in Natron's viewer. Run them with
+`plugins/openfx-misc/run_tests.sh`, given a Natron and the plug-ins under test, e.g. those bundled
+with it.
 
 openfx-misc tests its plug-ins with openfx's small host (hostDemo), which renders and describes them
 but restores no projects, has parametric params only on request, has only hard-coded layers, and
 gives inputs that start at the origin, with the project as their format (a file input, its own box).
 The tests here drive a real Natron, headless (`NatronRenderer -t`), one process per case, and read
 the pixel values with ImageStatistics (Analyze Frame), so that they need no writer plug-in and no
-OpenColorIO configuration. They run on the plug-ins that a Natron package bundles: they need no
-openfx-misc build.
+OpenColorIO configuration. The GUI tests (`test_*.py`) run in Natron's GUI (`Natron --test`), one
+process per test, and drive an overlay with the mouse events of Natron's GUI test module, with the
+helpers of Natron's `Tests/gui/natrontest.py`. They run on the plug-ins that a Natron package
+bundles: they need no openfx-misc build.
 
 This document lists the tests, then says how to run them and what they need, and when a plug-in
 change should run them. Issue numbers (#NNN) in the code are those of
@@ -22,7 +25,12 @@ change should run them. Issue numbers (#NNN) in the code are those of
 ## The tests
 
 The cases of a contract are in `functional/cases.py`, those of one past bug in
-`regression/cases.py`.
+`regression/cases.py`; the GUI tests are `functional/test_*.py` and `regression/test_*.py`, one
+past bug or contract each.
+
+- `regression/test_transform_scale_handles.py` (GUI): dragging the scale handles of the Transform
+  overlay (the circle and its four points) in the viewer changes Scale, as its skew bar and centre
+  point change Skew and Translate (Natron 2.5.0's Transform changed nothing).
 
 - `regression/cases.py`:
   - a restored Premult, and the restored R, G, B, A of Clamp and ClipTest, are kept when Source is
@@ -80,7 +88,10 @@ The driver:
 - `natronrun.py`: the `-t` script; it runs the case named by `$NATRON_MISC_CASE` and exits with 0
   (pass), 77 (skip), 78 (an expected failure) or 1 (fail).
 - `test_natron.py`, `conftest.py`, `pytest.ini`: the pytest suite, one NatronRenderer process per
-  case.
+  case (pytest collects only `test_natron.py`: the GUI tests import Natron's GUI test module).
+- `run_tests.sh` then runs each GUI test with `Natron --test`, after it fetches `natrontest.py` and
+  `natronheadless.py` from Natron's `Tests/gui` at `NATRON_COMMIT` (default `RB-2.6`), as
+  openfx-gmic's suite does.
 
 ## Running
 
@@ -89,9 +100,9 @@ NATRON_BIN_DIR=/path/to/natron OFX_PLUGIN_PATH=/path/to/natron/Plugins/OFX/Natro
   plugins/openfx-misc/run_tests.sh [-k Clamp]
 ```
 
-- `NATRON_BIN_DIR`: the directory of the `NatronRenderer` launcher of a Natron RB-2.6 (2.6 or
-  later), e.g. the extracted `Natron-RB-2.6-Linux-x86_64.tar.xz` of Natron's `natron_testing`
-  pre-release, `Natron.app/Contents/MacOS` on macOS, or a Natron build.
+- `NATRON_BIN_DIR`: the directory of the `NatronRenderer` and `Natron` launchers of a Natron
+  RB-2.6 (2.6 or later), e.g. the extracted `Natron-RB-2.6-Linux-x86_64.tar.xz` of Natron's
+  `natron_testing` pre-release, `Natron.app/Contents/MacOS` on macOS, or a Natron build.
 - `OFX_PLUGIN_PATH`: the plug-in directories (colon-separated). Exactly one of them holds a
   `Misc.ofx.bundle` and exactly one a `CImg.ofx.bundle`, the plug-ins under test; the script fails
   if there is none or more than one. For the plug-ins bundled with Natron, give its
@@ -101,13 +112,20 @@ NATRON_BIN_DIR=/path/to/natron OFX_PLUGIN_PATH=/path/to/natron/Plugins/OFX/Natro
   default OpenFX plugins location" and "Use bundled plug-ins" preferences off
   (`--setting useStdOFXPluginsLocation=False --setting useBundledPlugins=False`), so that no other
   copy of the plug-ins is loaded.
-- `NATRON_TEST_WRAPPER`: a command to run NatronRenderer with, e.g. a debugger script that prints a
-  backtrace on a crash.
+- `NATRON_TEST_WRAPPER`: a command to run NatronRenderer and Natron with, e.g. a debugger script
+  that prints a backtrace on a crash.
 - `OUT` (default `./natron-tests`): pytest's temporary directories, Natron's caches, the log
-  (`log.txt`) and the last line of pytest's report (`summary.txt`).
-- `TEST_TIMEOUT` (default 60): seconds per case (a case takes 2 to 4 s); a case that takes longer
-  is stopped with SIGTERM.
-- `PYTEST` (default `python3 -m pytest`): the pytest command. Arguments go to pytest.
+  (`log.txt`), the last line of pytest's report followed by a `<test>: PASS|FAIL|SKIP, <n> s` line
+  per GUI test (`summary.txt`), and a directory per GUI test with its log.
+- `TEST_TIMEOUT`: seconds per case (a case takes 2 to 4 s) and per GUI test (about 20 s); when set,
+  the same for both (defaults: 60 per case, 600 per GUI test). One that takes longer is stopped with
+  SIGTERM.
+- `PYTEST` (default `python3 -m pytest`): the pytest command. Arguments go to pytest, and select
+  cases only: the GUI tests all run, unless `GUI_TESTS=0`.
+- `GUI_TESTS=0`: no GUI tests. They need a display (on Linux, run the script under `xvfb-run`);
+  without one, or without `Natron`, a GUI test is skipped, and with `NATRON_TESTS_NO_SKIP=1` (as in
+  Natron's package workflows) the skip is a failure.
+- `NATRON_COMMIT` (default `RB-2.6`): the Natron commit whose `Tests/gui` helpers the GUI tests use.
 
 A case whose plug-in Natron does not load fails: `run_tests.sh` passes `--no-skip`. Without
 `NatronRenderer`, the script exits with status 77 (skipped). Test ids are the case names, e.g.
