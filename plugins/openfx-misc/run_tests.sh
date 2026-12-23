@@ -1,23 +1,31 @@
 #!/bin/bash
-# Runs openfx-misc's tests in Natron (see README.md): one NatronRenderer -t process per case, driven
-# by pytest.
+# Runs openfx-misc's tests in Natron (see README.md): the cases of functional/cases.py and
+# regression/cases.py, one NatronRenderer -t process per case, driven by pytest; then the GUI tests,
+# functional/test_*.py and regression/test_*.py, each with Natron --test.
 # Usage: run_tests.sh [pytest arguments, e.g. -k Clamp]
 # Environment:
-#   NATRON_BIN_DIR       the directory of the NatronRenderer launcher (required)
+#   NATRON_BIN_DIR       the directory of the NatronRenderer and Natron launchers (required; on
+#                        Windows, NatronRenderer.exe and Natron.exe)
 #   OFX_PLUGIN_PATH      the plug-in directories (colon-separated, required): exactly one of them
 #                        holds openfx-misc's Misc.ofx.bundle, and exactly one its CImg.ofx.bundle,
 #                        the plug-ins under test, e.g. the Plugins/OFX/Natron directory of a Natron
 #                        package. Natron gets only these (not its bundled plug-ins, the default
 #                        OpenFX locations nor the user's Natron settings)
-#   NATRON_TEST_WRAPPER  a command to run NatronRenderer with, e.g. a debugger script (optional)
+#   NATRON_TEST_WRAPPER  a command to run NatronRenderer and Natron with, e.g. a debugger script
+#                        (optional)
 #   OUT                  the work directory (default ./natron-tests): pytest's temporary
-#                        directories and Natron's caches, and summary.txt
-#   TEST_TIMEOUT         seconds per case (default 60)
+#                        directories, Natron's caches, each GUI test's log, and summary.txt
+#   TEST_TIMEOUT         seconds per case and per GUI test; when set, the same for both (defaults: 60
+#                        per case, 600 per GUI test)
 #   PYTEST               the pytest command (default: python3 -m pytest)
-# A case whose plug-in Natron does not load fails (pytest --no-skip): the plug-ins under test must
-# all be there.
-# Exit status: pytest's (0 if every case passed or failed as expected, 1 if one failed), or 77 if
-# there is no NatronRenderer.
+#   GUI_TESTS            0: run the pytest cases only (default 1)
+#   NATRON_COMMIT        the Natron commit whose Tests/gui helpers the GUI tests use (default RB-2.6)
+#   NATRON_TESTS_NO_SKIP 1: a skipped GUI test (exit status 77, e.g. no display) is a failure, as in
+#                        Natron's package workflows
+# A case whose plug-in Natron does not load fails (pytest --no-skip), and so does a GUI test: the
+# plug-ins under test must all be there. On Linux, the GUI tests need a display (xvfb-run).
+# Exit status: 1 if a case or a GUI test failed, else pytest's (0 if every case passed or failed as
+# expected), or 77 if there is no NatronRenderer.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 out=${OUT:-$PWD/natron-tests}
@@ -64,4 +72,62 @@ pytest=(${PYTEST:-python3 -m pytest})
       "$here" "$@" ) 2>&1 | tee "$out/log.txt"
 rc=${PIPESTATUS[0]}
 tail -n 1 "$out/log.txt" > "$out/summary.txt"
+[ "${GUI_TESTS:-1}" != 0 ] || exit "$rc"
+
+# The GUI tests, as openfx-gmic's run_tests.sh runs them: the tests and Natron's helpers in one
+# directory, which Natron puts on sys.path
+natron=$(cd "$NATRON_BIN_DIR" && pwd)/Natron
+[ -x "$natron" ] || [ ! -x "$natron.exe" ] || natron=$natron.exe
+shopt -s nullglob
+gui=("$here"/functional/test_*.py "$here"/regression/test_*.py)
+shopt -u nullglob
+[ ${#gui[@]} != 0 ] || exit "$rc"
+scripts=$out/gui-scripts
+rm -rf "$scripts" && mkdir -p "$scripts" "$out/empty-natron-path" || exit 1
+cp "${gui[@]}" "$scripts/" || exit 1
+for f in natrontest.py natronheadless.py; do
+  curl -fsSL --retry 3 --retry-delay 10 --retry-all-errors -o "$scripts/$f" \
+    "https://raw.githubusercontent.com/NatronGitHub/Natron/${NATRON_COMMIT:-RB-2.6}/Tests/gui/$f" ||
+    { echo "FAIL: cannot fetch Tests/gui/$f of Natron ${NATRON_COMMIT:-RB-2.6}"; exit 1; }
+done
+# shellcheck disable=SC2206  # a command and its arguments
+wrapper=(${NATRON_TEST_WRAPPER:-})
+# as conftest.py's NATRON_SETTINGS: no plug-ins from the default OpenFX locations nor Natron's bundled
+# ones, only those of OFX_PLUGIN_PATH (--test implies --no-settings)
+natron_settings=(--setting useStdOFXPluginsLocation=False --setting useBundledPlugins=False)
+gui_tmo=${TEST_TIMEOUT:-600}
+gui_display=1
+case "$(uname -s)" in
+  Linux) [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || gui_display=0 ;;
+esac
+gui_fail=0
+for t in "${gui[@]}"; do
+  name=$(basename "$t" .py)
+  o=$out/$name
+  rm -rf "$o" && mkdir -p "$o/home" || exit 1
+  start=$(date +%s)
+  if [ $gui_display = 0 ] || [ ! -x "$natron" ]; then
+    r=77; echo "no display or no Natron GUI: skipped" > "$o/log.txt"
+  else
+    ( cd "$o" && HOME="$o/home" XDG_CONFIG_HOME="$o/home/.config" OFX_PLUGIN_PATH="$plugin_path" \
+        NATRON_PLUGIN_PATH="$out/empty-natron-path" NATRON_DISK_CACHE_PATH="$out/cache" NATRON_GUI_TESTS=1 \
+        NATRON_TEST_TIMEOUT="$gui_tmo" timeout -s TERM -k 60 $((gui_tmo + 60)) ${wrapper[@]+"${wrapper[@]}"} \
+        "$natron" "${natron_settings[@]}" --test "$scripts/$name.py" < /dev/null > "$o/log.txt" 2>&1 )
+    r=$?
+  fi
+  case $r in
+    0) res=PASS ;;
+    77) if [ "${NATRON_TESTS_NO_SKIP:-0}" = 1 ]; then res="FAIL (skipped, NATRON_TESTS_NO_SKIP=1)"; gui_fail=1
+        else res=SKIP; fi ;;
+    *) res="FAIL (exit status $r)"; gui_fail=1 ;;
+  esac
+  line="$name: $res, $(($(date +%s) - start)) s"
+  echo "$line" | tee -a "$out/summary.txt"
+  case $r in
+    0) ;;
+    77) grep -m 3 "SKIP\|skip" "$o/log.txt" | sed 's/^/    /' ;;
+    *) tail -n 40 "$o/log.txt" | sed 's/^/    /' ;;
+  esac
+done
+[ $gui_fail = 0 ] || exit 1
 exit "$rc"
