@@ -21,6 +21,13 @@
   channel that Natron's channel selector of the Mask input picks.
 - HueShiftOFX: Inject (from the Mask input, from Mask From Input, and
   without a mask), and Mask From Input by a channel of another layer.
+- A layer that an input loses (a node upstream changed): CopyOFX, Shuffle,
+  STMap, IDistort, Premult, Unpremult and VectorBlur keep the option of that
+  layer selected in their menus, as Natron 2.5 did, instead of the menu's
+  default, which Natron 2.6 selects in its place. A channel read from that
+  layer fails the render (the output is black), and a CopyOFX To channel or
+  Layer Copy Layer of it copies nothing. When the layer comes back, the
+  option is used again. hostDemo's inputs never lose a layer.
 - VectorBlur next to a Source offset inside the format (a Crop, with pixels of the
   format left of it and below it), which hostDemo cannot give: its view-size inputs
   start at 0, 0, and its file inputs are their own format.
@@ -395,6 +402,71 @@ def copy_mask_from_b_layer(app):
     check_rgba(rgba_mean(app, node), (0.8, 0.8, 0.8, 0.8), "the mask depth.R")
 
 
+def _reconnect(node, index, source):
+    """Connects source to the input index of node, in place of the input there."""
+    node.disconnectInput(index)
+    check(node.connectInput(index, source),
+          "cannot reconnect input %d of %s" % (index, node.getPluginID()))
+
+
+def _check_kept(node, name, option):
+    """Fails unless the choice param name of node still has option selected.
+
+    After an input lost the layer of option, Natron 2.6 selects the menu's default
+    instead, unless the plug-in keeps the option.
+    """
+    got = str(param(node, name).getValueID())
+    check(got == option, "%s is %s, expected the kept option %s" % (name, got, option))
+
+
+def _check_no_layer(app, node, layer):
+    """Fails if node's output has the layer, as the input menus of a Shuffle list it.
+
+    Not node.getAvailableLayers(-1): Natron adds the project's default layers (the
+    motion-vector and disparity layers) to every node's output layers
+    (EffectInstance::getAvailableLayers), but a node's input menus list only the
+    layers that its input has.
+    """
+    shuffle = create(app, SHUFFLE, 4)
+    check(shuffle.connectInput(0, node), "cannot connect the Shuffle")
+    options = [str(o) for o in param(shuffle, "outputR").getOptions()]
+    check(not [o for o in options if layer in o],
+          "the output has a %s layer: %s" % (layer, options))
+
+
+# The OFX plane of Natron's Backward motion-vector layer, kFnOfxImagePlaneBackwardMotionVector of
+# openfx's include/nuke/fnOfxExtensions.h; its channels are U and V. SupportExt has it in its list
+# of known layers, with the forward motion-vector and the disparity layers, and resolved a channel
+# of it from that list, whether the input had the layer or not, until
+# https://github.com/NatronGitHub/openfx-supportext/pull/493.
+BACKWARD = "uk.co.thefoundry.OfxImagePlaneBackMotionVector"
+# the layers of the lost-layer cases: their name, and the option suffixes of their first two
+# channels
+LAYERS = {
+    "depth": ("depth", ".R", ".G"),
+    "backward": (BACKWARD, ".U", ".V"),
+}
+
+
+def _layer_input(app, key, values):
+    """An image whose color is 1 and whose layer LAYERS[key] has values in its first two channels.
+
+    The depth layer: layer_source(). The Backward layer: a Shuffle 4 whose output layer is
+    Backward, on a Constant of values, then a Shuffle 4 that writes 1 into the color layer and
+    passes Backward through. Needs SHUFFLE, LAYER_RENAME and CONSTANT (require_plugins).
+    """
+    if key == "depth":
+        return layer_source(app, "depth", tuple(values) + (0.75, 1.))
+    motion = create(app, SHUFFLE, 4)
+    connect(motion, constant(app, tuple(values) + (0., 1.)))
+    set_option(motion, "outputLayer", BACKWARD)
+    source = create(app, SHUFFLE, 4)
+    connect(source, motion)
+    for channel in "RGBA":
+        set_option(source, "output" + channel, "1")
+    return source
+
+
 def copy_layer_missing_in_a(app):
     """CopyOFX: a Copy channel of a layer that A no longer has fails the render.
 
@@ -404,8 +476,8 @@ def copy_layer_missing_in_a(app):
     node = _copy_sources(app)
     set_option(node, "from0", "depth.R")
     check_rgba(rgba_mean(app, node), COPY_B_RGBA[:3] + (0.25,), "depth.R into alpha")
-    node.disconnectInput(COPY_A)
-    check(node.connectInput(COPY_A, constant(app, (0.1, 0.2, 0.3, 0.4))), "cannot reconnect A")
+    _reconnect(node, COPY_A, constant(app, (0.1, 0.2, 0.3, 0.4)))
+    _check_kept(node, "from0", "depth.R")
     check_rgba(rgba_mean(app, node), (0., 0., 0., 0.), "A without depth")
 
 
@@ -444,20 +516,121 @@ def copy_to_layer_missing_in_b(app):
     set_option(node, "to0", "depth.R")
     got = _layer_mean(app, node, "depth.R")
     check(abs(got - 0.1) <= TOLERANCE, "depth.R is %.6g, expected A's red 0.1" % got)
-    node.disconnectInput(COPY_B)
-    check(node.connectInput(COPY_B, constant(app, COPY_B_RGBA)), "cannot reconnect B")
+    _reconnect(node, COPY_B, constant(app, COPY_B_RGBA))
+    _check_kept(node, "to0", "depth.R")
     check_rgba(rgba_mean(app, node), COPY_B_RGBA, "B without depth")
-    shuffle = create(app, SHUFFLE, 4)
-    check(shuffle.connectInput(0, node), "cannot connect the Shuffle")
-    options = [str(o) for o in param(shuffle, "outputR").getOptions()]
-    check(not [o for o in options if "depth" in o], "the output has a depth layer: %s" % options)
+    _check_no_layer(app, node, "depth")
+
+
+def copy_to_layer_missing_in_b_kept_in_a(app):
+    """CopyOFX: a To channel of a layer that B no longer has, but A has, copies nothing.
+
+    As copy_to_layer_missing_in_b, with A's depth layer still there: the output is B, with
+    no depth layer made from A's. With B's depth back, A's depth.R (0.25) is copied again.
+    """
+    require_plugins(COPY, SHUFFLE, LAYER_RENAME, CONSTANT, STATISTICS)
+    node = create(app, COPY, 1)
+    b_depth = layer_source(app, "depth", (0.6, 0.6, 0.6, 0.6))
+    check(node.connectInput(COPY_B, b_depth), "cannot connect B")
+    check(node.connectInput(COPY_A, _depth_source(app)), "cannot connect A")
+    set_option(node, "from0", "depth.R")
+    set_option(node, "to0", "depth.R")
+    got = _layer_mean(app, node, "depth.R")
+    check(abs(got - 0.25) <= TOLERANCE, "depth.R is %.6g, expected A's depth.R 0.25" % got)
+    _reconnect(node, COPY_B, constant(app, COPY_B_RGBA))
+    _check_kept(node, "to0", "depth.R")
+    check_rgba(rgba_mean(app, node), COPY_B_RGBA, "B without depth")
+    _check_no_layer(app, node, "depth")
+    _reconnect(node, COPY_B, b_depth)
+    got = _layer_mean(app, node, "depth.R")
+    check(abs(got - 0.25) <= TOLERANCE, "depth.R is %.6g with B's depth back, expected 0.25" % got)
+
+
+def copy_to_project_layer_lost_by_b(app):
+    """CopyOFX: a To channel of the Backward layer, which B lost, still writes into it.
+
+    Natron adds the project's default layers (Backward among them) to every node's output
+    (EffectInstance::getUserPlanes, the kNatronOfxExtraCreatedPlanes of the node), so a To
+    of Backward is never missing: after B lost its Backward layer, A's red (0.1) is still
+    written into Backward.U, and the color layer is B's. This holds without openfx-misc's
+    kept options too, since the option never goes missing; the kept-option check is only a
+    guard against a fix that would drop a project layer.
+    """
+    require_plugins(COPY, SHUFFLE, CONSTANT, STATISTICS)
+    node = create(app, COPY, 1)
+    check(node.connectInput(COPY_B, _layer_input(app, "backward", (0.3, 0.6))), "cannot connect B")
+    check(node.connectInput(COPY_A, constant(app, (0.1, 0.2, 0.3, 0.4))), "cannot connect A")
+    set_option(node, "from0", COLOR_R)
+    set_option(node, "to0", BACKWARD + ".U")
+    got = _layer_mean(app, node, BACKWARD + ".U")
+    check(abs(got - 0.1) <= TOLERANCE, "Backward.U is %.6g, expected A's red 0.1" % got)
+    _reconnect(node, COPY_B, constant(app, COPY_B_RGBA))
+    _check_kept(node, "to0", BACKWARD + ".U")
+    check_rgba(rgba_mean(app, node), COPY_B_RGBA, "B without Backward")
+    got = _layer_mean(app, node, BACKWARD + ".U")
+    check(abs(got - 0.1) <= TOLERANCE,
+          "Backward.U is %.6g with B without Backward, expected A's red 0.1" % got)
+
+
+def copy_layer_copy_layer_missing_in_a(app, key):
+    """CopyOFX: a Layer Copy Layer that A no longer has copies no layer.
+
+    A has the layer LAYERS[key] (its first channel 0.25), B never has it: the output is
+    then B, with no such layer, and with A's layer back the layer is copied again.
+    """
+    layer, first, _ = LAYERS[key]
+    require_plugins(COPY, SHUFFLE, LAYER_RENAME, CONSTANT, STATISTICS)
+    node = create(app, COPY, 1)
+    a_layer = _layer_input(app, key, (0.25, 0.5))
+    check(node.connectInput(COPY_B, constant(app, COPY_B_RGBA)), "cannot connect B")
+    check(node.connectInput(COPY_A, a_layer), "cannot connect A")
+    set_option(node, "to0", "0")
+    set_option(node, "layerCopyLayer", layer)
+    got = _layer_mean(app, node, layer + first)
+    check(abs(got - 0.25) <= TOLERANCE, "%s%s is %.6g, expected 0.25" % (key, first, got))
+    _reconnect(node, COPY_A, constant(app, (0.1, 0.2, 0.3, 0.4)))
+    _check_kept(node, "layerCopyLayer", layer)
+    check_rgba(rgba_mean(app, node), COPY_B_RGBA, "A without %s" % key)
+    _check_no_layer(app, node, layer)
+    _reconnect(node, COPY_A, a_layer)
+    got = _layer_mean(app, node, layer + first)
+    check(abs(got - 0.25) <= TOLERANCE,
+          "%s%s is %.6g with A's layer back, expected 0.25" % (key, first, got))
+
+
+def copy_mask_from_b_layer_missing(app):
+    """CopyOFX: a Mask From B channel of a layer that B no longer has fails the render.
+
+    The output is then black, not A copied through the mask of the menu's default
+    channel; with B's depth back, the mask is depth.R again.
+    """
+    require_plugins(COPY, SHUFFLE, LAYER_RENAME, CONSTANT, STATISTICS)
+    node = create(app, COPY, 1)
+    b_depth = _depth_source(app)
+    check(node.connectInput(COPY_B, b_depth), "cannot connect B")
+    check(node.connectInput(COPY_A, constant(app, (0.2, 0.2, 0.2, 0.2))), "cannot connect A")
+    set_option(node, "to0", "0")
+    set_option(node, "layerCopy", "rgba")
+    set_option(node, "maskChannelInput", "depth.R")
+    # 0.25 of A (0.2) and 0.75 of B (1)
+    check_rgba(rgba_mean(app, node), (0.8, 0.8, 0.8, 0.8), "the mask depth.R")
+    _reconnect(node, COPY_B, constant(app, COPY_B_RGBA))
+    _check_kept(node, "maskChannelInput", "depth.R")
+    check_rgba(rgba_mean(app, node), (0., 0., 0., 0.), "B without depth")
+    _reconnect(node, COPY_B, b_depth)
+    check_rgba(rgba_mean(app, node), (0.8, 0.8, 0.8, 0.8), "the mask depth.R, back")
 
 
 CASES.update((f.__name__, (f, ())) for f in (copy_defaults_a_later, copy_layer_into_alpha,
                                              copy_layer_copy_layer, copy_into_layer, copy_inject,
                                              copy_mask_channel, copy_unpremult_layer,
                                              copy_mask_from_b_layer, copy_layer_missing_in_a,
-                                             copy_inject_no_mask, copy_to_layer_missing_in_b))
+                                             copy_inject_no_mask, copy_to_layer_missing_in_b,
+                                             copy_to_layer_missing_in_b_kept_in_a,
+                                             copy_to_project_layer_lost_by_b,
+                                             copy_mask_from_b_layer_missing))
+CASES.update(("copy_layer_copy_layer_missing_in_a/" + key,
+              (copy_layer_copy_layer_missing_in_a, (key,))) for key in LAYERS)
 
 
 HUE_SHIFT = "net.sf.openfx.HueShift"
@@ -637,6 +810,189 @@ def vector_blur_source_inside_format(app):
 
 
 CASES[vector_blur_source_inside_format.__name__] = (vector_blur_source_inside_format, ())
+
+
+# ---------------------------------------------------------------------------
+# A layer that the input loses: Shuffle, IDistort, STMap, Premult, Unpremult and VectorBlur keep the
+# selected channel of a layer that their input no longer has, and the render fails (the output is
+# black), as with Natron 2.5, instead of reading the channel that Natron 2.6 selects in its place
+# (the menu's default, e.g. the red or the alpha). Each case reads a channel of the layer, replaces
+# the input with a Constant without it, checks that the option is kept and the output black, then
+# puts the input back and checks that the channel is read again (STMap and VectorBlur, on a
+# Constant Source: that the render succeeds; their kept options show the channel). The depth
+# layer, and the Backward layer in the latest major versions (LAYERS). hostDemo's inputs never
+# lose a layer.
+
+def _option(node, name, suffix):
+    """The one option of the choice param name of node that ends with suffix (e.g. ".depth.R")."""
+    options = [str(o) for o in param(node, name).getOptions()]
+    found = [o for o in options if o == suffix[1:] or o.endswith(suffix)]
+    check(len(found) == 1, "%s: not one option %s in %s" % (name, suffix, options))
+    return found[0]
+
+
+def _plugin_cases(name, function, plugins):
+    """The CASES entries "name/plugin_id/major/layer" of function(app, plugin_id, major, key).
+
+    plugins: (plugin_id, major, the LAYERS keys).
+    """
+    return {"%s/%s/%d/%s" % (name, plugin_id, major, key): (function, (plugin_id, major, key))
+            for plugin_id, major, keys in plugins for key in keys}
+
+
+BOTH = ("depth", "backward")
+
+
+def shuffle_layer_missing(app, plugin_id, major, key):
+    """Shuffle: an output R of a layer that the input no longer has fails the render.
+
+    R from the layer's first channel (0.25; the color is 1); with the input replaced by a
+    Constant without that layer, R stays that channel and the output is black, not the
+    Constant's red (0.1) that the menu's default gives. The output layer stays too.
+    The source goes into the default input, whose layers the output layer menu lists: A
+    before Shuffle 3, B from Shuffle 3 on (the inputs in the order of their definition: B,
+    then A). With the other input as source, the output layer menu would list only "none"
+    (a disconnected input's).
+    """
+    layer, first, _ = LAYERS[key]
+    require_plugins(plugin_id, LAYER_RENAME, CONSTANT, STATISTICS)
+    node = create(app, plugin_id, major)
+    source = _layer_input(app, key, (0.25, 0.5))
+    index = 1 if major < 3 else 0
+    check(node.connectInput(index, source), "cannot connect the source")
+    output_layer = str(param(node, "outputLayer").getValueID())
+    red = _option(node, "outputR", "." + layer + first)
+    set_option(node, "outputR", red)
+    check_rgba(rgba_mean(app, node)[:1], (0.25,), "R from %s%s" % (key, first))
+    _reconnect(node, index, constant(app, (0.1, 0.2, 0.3, 0.4)))
+    _check_kept(node, "outputR", red)
+    _check_kept(node, "outputLayer", output_layer)
+    check_rgba(rgba_mean(app, node), (0., 0., 0., 0.), "the input without %s" % key)
+    _reconnect(node, index, source)
+    check_rgba(rgba_mean(app, node)[:1], (0.25,), "R from %s%s, back" % (key, first))
+
+
+CASES.update(_plugin_cases("shuffle_layer_missing", shuffle_layer_missing,
+                           [(SHUFFLE, 4, BOTH), (SHUFFLE, 3, ("depth",)),
+                            (SHUFFLE, 2, ("depth",))]))
+
+RAMP = "net.sf.openfx.Ramp"
+UV_SOURCE_RGBA = (0.5, 0.25, 0.125, 1.)
+# U and V of the UV input's layer (its color is 1)
+UV_LAYER_UV = (0.3, 0.6)
+
+
+def uv_layer_missing(app, plugin_id, major, key):
+    """STMap, IDistort: a U and V of a layer that the UV input no longer has fail the render.
+
+    U and V from the layer (0.3, 0.6; the color is 1). IDistort, on a Ramp along x, with a
+    UV Offset of (0.3, 0.6) and a UV Scale of 200, samples its Source where it is: the
+    output is the Ramp, and U and V read from the color (1) would shift it by 140 and 80
+    pixels. STMap, on a Constant, gives the Constant for any U and V in the frame: its
+    first check shows only that the render succeeds. With the UV input replaced by a
+    Constant without the layer, U and V stay and the output is black, not the render of
+    the menus' defaults (the red and the green, here 0.5).
+    """
+    layer, first, second = LAYERS[key]
+    stmap = plugin_id.endswith("STMap")
+    require_plugins(plugin_id, CONSTANT, LAYER_RENAME, SHUFFLE, STATISTICS,
+                    *(() if stmap else (RAMP,)))
+    node = create(app, plugin_id, major)
+    uv = _layer_input(app, key, UV_LAYER_UV)
+    if stmap:
+        source = constant(app, UV_SOURCE_RGBA)
+    else:
+        rod = uv.getRegionOfDefinition(1, 0)
+        source = create(app, RAMP, 3)
+        param(source, "point0").set(rod.x1, rod.y1)
+        param(source, "point1").set(rod.x2, rod.y1)
+    # the inputs in the order of their definition: STMap has UV first, IDistort Source
+    uv_input = 0 if stmap else 1
+    check(node.connectInput(1 - uv_input, source), "cannot connect Source")
+    check(node.connectInput(uv_input, uv), "cannot connect UV")
+    set_option(node, "channelU", layer + first)
+    set_option(node, "channelV", layer + second)
+    if not stmap:
+        param(node, "uvOffset").set(*UV_LAYER_UV)
+        param(node, "uvScale").set(200., 200.)
+    expected = rgba_mean(app, source)
+    check_rgba(rgba_mean(app, node), expected, "U and V from %s" % key)
+    _reconnect(node, uv_input, constant(app, (0.5, 0.5, 0.5, 1.)))
+    _check_kept(node, "channelU", layer + first)
+    _check_kept(node, "channelV", layer + second)
+    check_rgba(rgba_mean(app, node), (0., 0., 0., 0.), "the UV input without %s" % key)
+    _reconnect(node, uv_input, uv)
+    check_rgba(rgba_mean(app, node), expected, "U and V from %s, back" % key)
+
+
+CASES.update(_plugin_cases("uv_layer_missing", uv_layer_missing,
+                           [(p, major, BOTH if major == 3 else ("depth",)) for major in (3, 2)
+                            for p in ("net.sf.openfx.STMap", "net.sf.openfx.IDistort")]))
+
+
+def premult_layer_missing(app, plugin_id, major, key):
+    """Premult, Unpremult: by a channel of a layer that the input no longer has fails the render.
+
+    By the layer's first channel (0.25) of an input whose color is 1: the color is 0.25
+    (Premult) or 4 (Unpremult), not 1 as by the alpha. With the input replaced by a Constant
+    of 0.5 without that layer, the channel stays and the output is black, not the color by
+    the Constant's alpha that the menu's default gives.
+    """
+    layer, first, _ = LAYERS[key]
+    require_plugins(plugin_id, LAYER_RENAME, SHUFFLE, CONSTANT, STATISTICS)
+    node = create(app, plugin_id, major)
+    source = _layer_input(app, key, (0.25, 0.5))
+    connect(node, source)
+    option = _option(node, "premultChannel", "." + layer + first)
+    set_option(node, "premultChannel", option)
+    color = 0.25 if plugin_id.endswith(".Premult") else 4.
+    check_rgba(rgba_mean(app, node), (color,) * 3 + (1.,), "by %s%s" % (key, first))
+    _reconnect(node, 0, constant(app, (0.5, 0.5, 0.5, 0.5)))
+    _check_kept(node, "premultChannel", option)
+    check_rgba(rgba_mean(app, node), (0., 0., 0., 0.), "the input without %s" % key)
+    _reconnect(node, 0, source)
+    check_rgba(rgba_mean(app, node), (color,) * 3 + (1.,), "by %s%s, back" % (key, first))
+
+
+CASES.update(_plugin_cases("premult_layer_missing", premult_layer_missing,
+                           [(p, major, BOTH if major == 3 else ("depth",)) for major in (3, 2)
+                            for p in ("net.sf.openfx.Premult", "net.sf.openfx.Unpremult")]))
+
+
+def vector_blur_layer_missing(app, plugin_id, major, key):
+    """VectorBlur: a U and V of a layer that the UV input no longer has fail the render.
+
+    "Cannot find the channels of the vectors in the UV input". Motion Amount 1 (its default,
+    0, never reads the vectors). On a Constant, any vectors give the Constant away from the
+    edges: the first check, on a rectangle inside the frame, shows only that the render
+    succeeds. With the UV input replaced by a Constant without the layer, U and V stay and
+    the output is black, not the Source blurred along the menus' defaults (the red and the
+    green).
+    """
+    layer, first, second = LAYERS[key]
+    require_plugins(plugin_id, CONSTANT, LAYER_RENAME, SHUFFLE, STATISTICS)
+    node = create(app, plugin_id, major)
+    uv = _layer_input(app, key, (2., 2.))
+    # the inputs in the order of their definition: Source, then UV
+    check(node.connectInput(0, constant(app, UV_SOURCE_RGBA)), "cannot connect Source")
+    check(node.connectInput(1, uv), "cannot connect UV")
+    param(node, "motionAmount").set(1., 1.)
+    set_option(node, "channelU", layer + first)
+    set_option(node, "channelV", layer + second)
+    stats = create(app, STATISTICS, 1)
+    connect(stats, node)
+    check_rgba(region_rgba(stats, 100, 100, 200, 200), UV_SOURCE_RGBA, "vectors from %s" % key)
+    _reconnect(node, 1, constant(app, (0.5, 0.5, 0.5, 1.)))
+    _check_kept(node, "channelU", layer + first)
+    _check_kept(node, "channelV", layer + second)
+    check_rgba(rgba_mean(app, node), (0., 0., 0., 0.), "the UV input without %s" % key)
+    _reconnect(node, 1, uv)
+    check_rgba(region_rgba(stats, 100, 100, 200, 200), UV_SOURCE_RGBA,
+               "vectors from %s, back" % key)
+
+
+CASES.update(_plugin_cases("vector_blur_layer_missing", vector_blur_layer_missing,
+                           [(VECTOR_BLUR, 1, BOTH)]))
 
 
 # ---------------------------------------------------------------------------

@@ -63,6 +63,15 @@ past bug or contract each.
     Natron's channel selector of the Mask input;
   - HueShiftOFX: Inject into mask.a (from the Mask input, from Mask From Input, and without a
     mask), and Mask From Input by a channel of another layer of the input;
+  - a layer that an input loses. The plug-in keeps the option of that layer in its menus, as
+    Natron 2.5 did, instead of the menu's default. A channel read from that layer fails the
+    render (black). A CopyOFX To channel or Layer Copy Layer of it copies nothing. When the layer
+    comes back, the option is used again. The cases cover CopyOFX's Copy, To, Mask From B and
+    Layer Copy Layer menus, Shuffle 2 to 4, STMap and IDistort 2 and 3, Premult and Unpremult 2
+    and 3, and VectorBlur. The latest versions are also tested with Natron's Backward
+    motion-vector layer, which SupportExt has in its list of known layers. A CopyOFX To channel of
+    that layer is never missing, since Natron adds the project's default layers to every node's
+    output;
   - VectorBlur next to a Source offset inside the format (a Crop, with pixels of the format left of
     it and below it): the still black pixels of the format left of the Source and below it, and
     the cut of the segments at the format's edges;
