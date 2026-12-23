@@ -572,9 +572,8 @@ for t in $TEST_DIRS; do
         echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END render $t/$CONFFILE (WARNING: render failed)"
         # ignore failure, but check the output images
     fi
-    if [ -f "ofxTestLog.txt" ]; then
-        rm ofxTestLog.txt &> /dev/null
-    fi
+    # the OFX log of a Debug build of a plug-in (ofxPluginLog.txt; ofxTestLog.txt before openfx 1.5)
+    rm -f ofxPluginLog.txt ofxTestLog.txt
     if [ "$failconf" != "1" ]; then
 
         #compare with idiff
@@ -682,6 +681,7 @@ for x in $CUSTOM_DIRS; do
     nbefore=$(wc -l < "$RESULTS")
     status=0
     $TIMEOUT -s KILL 3600 bash script.sh "$RENDERER_BIN" "$FFMPEG_BIN" "$IDIFF_BIN" || status=$?
+    rm -f ofxPluginLog.txt ofxTestLog.txt
     nsub=$(( $(wc -l < "$RESULTS") - nbefore ))
     subfail=0
     if tail -n +$((nbefore + 1)) "$RESULTS" | tr -d '\r' | grep -q ' : FAIL$'; then

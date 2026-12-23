@@ -126,6 +126,8 @@ for x in $FORMATS/*; do
   rm -f output* res comp*
   renderfail=0
   $TIMEOUT -s KILL 1800 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} test.ntp  || renderfail=1
+  # the OFX log of a Debug build of a plug-in (ofxPluginLog.txt; ofxTestLog.txt before openfx 1.5)
+  rm -f ofxPluginLog.txt ofxTestLog.txt
   if [ "$renderfail" != "1" ]; then
       echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END render $f"
   else

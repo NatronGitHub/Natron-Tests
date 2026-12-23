@@ -14,7 +14,10 @@
 #   NATRON_TEST_WRAPPER  a command to run NatronRenderer and Natron with, e.g. a debugger script
 #                        (optional)
 #   OUT                  the work directory (default ./natron-tests): pytest's temporary
-#                        directories, Natron's caches, each GUI test's log, and summary.txt
+#                        directories, Natron's caches, the working directories of the cases
+#                        (pytest/natron-work) and of the GUI tests (where a Debug build of the
+#                        plug-ins writes its ofxPluginLog.txt), each GUI test's
+#                        log, and summary.txt
 #   TEST_TIMEOUT         seconds per case and per GUI test; when set, the same for both (defaults: 60
 #                        per case, 600 per GUI test)
 #   PYTEST               the pytest command (default: python3 -m pytest)
@@ -59,13 +62,22 @@ for d in "${dirs[@]}"; do
   plugin_path=$plugin_path${plugin_path:+:}$(cd "$d" && pwd)
 done
 mkdir -p "$out" || exit 1
+# absolute paths for OUT and the wrapper: the cases and the GUI tests run in other directories
+out=$(cd "$out" && pwd) || exit 1
+# shellcheck disable=SC2206  # a command and its arguments
+wrapper=(${NATRON_TEST_WRAPPER:-})
+if [ ${#wrapper[@]} != 0 ] && [[ ${wrapper[0]} == */* ]]; then
+  d=$(cd "$(dirname "${wrapper[0]}")" && pwd) ||
+    { echo "FAIL: the directory of NATRON_TEST_WRAPPER's ${wrapper[0]} does not exist"; exit 1; }
+  wrapper[0]=$d/$(basename "${wrapper[0]}")
+fi
 # shellcheck disable=SC2206  # a command and its arguments
 pytest=(${PYTEST:-python3 -m pytest})
 # no __pycache__ in the source tree: Natron imports the case modules from it. The options that
 # conftest.py defines go in the --option=value form (extra arguments too): pytest 8 pre-parses the
 # arguments before it loads conftest.py, takes the value of "--natron PATH" for the only test path,
 # drops the rest, and so looks for conftest.py from the renderer's directory and never loads it
-( cd "$here" && PYTHONDONTWRITEBYTECODE=1 NATRON_WRAPPER="${NATRON_TEST_WRAPPER:-}" \
+( cd "$here" && PYTHONDONTWRITEBYTECODE=1 NATRON_WRAPPER="${wrapper[*]+${wrapper[*]}}" \
     NATRON_MISC_CASE_TIMEOUT="${TEST_TIMEOUT:-60}" \
     "${pytest[@]}" -c "$here/pytest.ini" --rootdir "$here" -v -rsx --no-skip \
       --basetemp="$out/pytest" --natron="$renderer" --ofx-plugin-path="$plugin_path" \
@@ -90,8 +102,6 @@ for f in natrontest.py natronheadless.py; do
     "https://raw.githubusercontent.com/NatronGitHub/Natron/${NATRON_COMMIT:-RB-2.6}/Tests/gui/$f" ||
     { echo "FAIL: cannot fetch Tests/gui/$f of Natron ${NATRON_COMMIT:-RB-2.6}"; exit 1; }
 done
-# shellcheck disable=SC2206  # a command and its arguments
-wrapper=(${NATRON_TEST_WRAPPER:-})
 # as conftest.py's NATRON_SETTINGS: no plug-ins from the default OpenFX locations nor Natron's bundled
 # ones, only those of OFX_PLUGIN_PATH (--test implies --no-settings)
 natron_settings=(--setting useStdOFXPluginsLocation=False --setting useBundledPlugins=False)

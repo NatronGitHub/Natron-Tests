@@ -32,7 +32,7 @@ def pytest_addoption(parser):
                     "plug-in that Natron does not load (run_tests.sh)")
 
 
-def run(command, env, timeout):
+def run(command, env, timeout, cwd=None):
     """Runs a command, stopped with SIGTERM after a timeout.
 
     SIGTERM, never SIGKILL: a wrapper such as natron-lldb.sh must be able to
@@ -43,11 +43,12 @@ def run(command, env, timeout):
         command: the command, a list of arguments.
         env: its environment.
         timeout: seconds.
+        cwd: its working directory (default: the current one).
 
     Returns:
         (exit status, output): the status is None after a timeout.
     """
-    proc = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL,
+    proc = subprocess.Popen(command, env=env, cwd=cwd, stdin=subprocess.DEVNULL,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, errors="replace")
     try:
@@ -66,10 +67,14 @@ def run(command, env, timeout):
 class Natron:
     """Runs the cases, one NatronRenderer process each."""
 
-    def __init__(self, renderer, plugin_path, cache, no_skip):
+    def __init__(self, renderer, plugin_path, cache, work, no_skip):
         # $NATRON_WRAPPER: a command that runs NatronRenderer, e.g. a debugger
-        # script ("natron-lldb.sh"); split as a shell would
+        # script ("natron-lldb.sh"); split as a shell would. A relative path is made absolute:
+        # the cases run in another working directory (a name without a separator is looked up
+        # on PATH)
         wrapper = shlex.split(os.environ.get("NATRON_WRAPPER", ""))
+        if wrapper and (os.sep in wrapper[0] or (os.altsep and os.altsep in wrapper[0])):
+            wrapper[0] = os.path.abspath(wrapper[0])
         # --cache-dir (the OFX plug-in cache and the images of this session) is newer than some
         # RB-2.6 builds, e.g. the natron_testing package of 2026-11-29; without it, Natron uses
         # its default cache directory
@@ -78,6 +83,9 @@ class Natron:
         self.command = wrapper + [renderer, "--no-settings"] + NATRON_SETTINGS + cache_dir + [
             "-t", os.path.join(HERE, "natronrun.py")]
         # (no __pycache__ in the source tree: Natron imports the case modules from it)
+        # the working directory of the cases, out of the source tree: a Debug build of a plug-in
+        # writes its OFX log there (ofxPluginLog.txt, appended to by every case)
+        self.work = work
         self.env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
                         OFX_PLUGIN_PATH=plugin_path,
                         NATRON_MISC_NO_SKIP="1" if no_skip else "0")
@@ -85,7 +93,7 @@ class Natron:
     def check(self, name):
         """Runs case name; fails or skips as the case did."""
         status, out = run(self.command, dict(self.env, NATRON_MISC_CASE=name),
-                          CASE_TIMEOUT)
+                          CASE_TIMEOUT, cwd=self.work)
         lines = out.splitlines()
         if status == SKIP:
             reason = next((line[6:] for line in lines if line.startswith("SKIP: ")), out)
@@ -114,6 +122,12 @@ def natron(request, tmp_path_factory):
         unavailable("no NatronRenderer: use --natron or $NATRON_RENDERER")
     if not os.access(renderer, os.X_OK):
         unavailable("%s is not an executable" % renderer)
-    # one cache directory (OFX plug-in cache, images) per session or xdist worker
+    # absolute: the cases run in their own working directory, where Popen would look for a
+    # relative path
+    renderer = os.path.abspath(renderer)
+    # one cache directory (OFX plug-in cache, images) and one working directory per session or
+    # xdist worker (each worker has its own base directory); the working directory is not
+    # numbered, so that pytest makes no "natron-workcurrent" symlink to it
     return Natron(renderer, os.pathsep.join(os.path.abspath(d) for d in dirs),
-                  str(tmp_path_factory.mktemp("natron-cache")), no_skip)
+                  str(tmp_path_factory.mktemp("natron-cache")),
+                  str(tmp_path_factory.mktemp("natron-work", numbered=False)), no_skip)

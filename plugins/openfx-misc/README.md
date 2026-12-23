@@ -127,10 +127,13 @@ NATRON_BIN_DIR=/path/to/natron OFX_PLUGIN_PATH=/path/to/natron/Plugins/OFX/Natro
   (`--setting useStdOFXPluginsLocation=False --setting useBundledPlugins=False`), so that no other
   copy of the plug-ins is loaded.
 - `NATRON_TEST_WRAPPER`: a command to run NatronRenderer and Natron with, e.g. a debugger script
-  that prints a backtrace on a crash.
+  that prints a backtrace on a crash: an absolute or relative path, or a name on `PATH`.
 - `OUT` (default `./natron-tests`): pytest's temporary directories, Natron's caches, the log
   (`log.txt`), the last line of pytest's report followed by a `<test>: PASS|FAIL|SKIP, <n> s` line
-  per GUI test (`summary.txt`), and a directory per GUI test with its log.
+  per GUI test (`summary.txt`), and a directory per GUI test with its log. The cases run in
+  `pytest/natron-work` (with pytest-xdist, one per worker under `pytest/popen-gw<N>/`), and each
+  GUI test in its directory: a Debug build of the plug-ins writes its OFX log (`ofxPluginLog.txt`,
+  appended to by each case) there, never into the source tree. Release builds write none.
 - `TEST_TIMEOUT`: seconds per case (a case takes 2 to 4 s) and per GUI test (about 20 s); when set,
   the same for both (defaults: 60 per case, 600 per GUI test). One that takes longer is stopped with
   SIGTERM.
