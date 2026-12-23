@@ -59,7 +59,10 @@ PNG_OPTS=("-sws_flags" "+accurate_rnd+bitexact" "-pix_fmt" "rgb48be" "-pred" "mi
 # between versions. Never regenerate them with an FFmpeg that lacks the 10-bit IDCT fix of
 # NatronGitHub/Natron#1601 (MacPorts ffmpeg 9.0.2_5 has it): mov_AVdn would then record the bug.
 # The current references were made on macOS arm64 with openfx-io 9d32605 (after openfx-io#323,
-# which changed the writer's conversions) and MacPorts ffmpeg 9.0.2_5.
+# which changed the writer's conversions) and MacPorts ffmpeg 9.0.2_5, except the ProRes ones
+# (mov_apco, mov_apcs, mov_apcn, mov_apch; mov_ap4h's output did not change), which were made with
+# openfx-io c552f45 (after openfx-io#816, where each ProRes profile keeps its own data rate) and
+# MacPorts ffmpeg 9.1_0.
 # To regenerate them, run the test, then in each formats/<name>/ directory:
 #   for i in output[0-9]*.png; do cp "$i" "reference${i#output}"; done
 idiff_opts() {
