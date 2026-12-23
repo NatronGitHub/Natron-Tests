@@ -47,7 +47,12 @@ past bug or contract each.
     and in its alpha (not blurred) at Mix 1;
   - Dissolve 2, with 1, 2 or 3 of its 64 inputs connected: a Which past the last connected input
     renders that input (it used to fade to black); with one input, a Which between 0 and 1 fades it
-    to black, and a Which of 1 or more renders black.
+    to black, and a Which of 1 or more renders black;
+  - Shuffle 2, 3 and 4 with only input A connected (B, the default input of Shuffle 3 and 4,
+    unconnected), in a new project, and Shuffle 2 and 3 also in a project saved by Natron 2.5.0
+    (`regression/shuffle_a_only_2.5.0.ntp`, made by `regression/make_shuffle_a_only_project.py`):
+    the output layer is the color plane and the output is the channels of A that the menus select
+    (the output layer of Shuffle 3 and 4 was "none" and the render failed).
 - `functional/cases.py`:
   - a new node still takes Premult and R, G, B, A from its first input; connecting an input never
     changes the (Un)premult of Fill and ColorLookup 2, and their A checkbox is disabled while

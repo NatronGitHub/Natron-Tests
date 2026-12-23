@@ -851,8 +851,8 @@ def shuffle_layer_missing(app, plugin_id, major, key):
     Constant's red (0.1) that the menu's default gives. The output layer stays too.
     The source goes into the default input, whose layers the output layer menu lists: A
     before Shuffle 3, B from Shuffle 3 on (the inputs in the order of their definition: B,
-    then A). With the other input as source, the output layer menu would list only "none"
-    (a disconnected input's).
+    then A). With the other input as source, the output layer menu would not list the
+    source's layers (regression/cases.py, shuffle_a_only).
     """
     layer, first, _ = LAYERS[key]
     require_plugins(plugin_id, LAYER_RENAME, CONSTANT, STATISTICS)
