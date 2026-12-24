@@ -40,8 +40,21 @@ only input 0 connected, a Which between 0 and 1 fades it to black, and a Which
 of 1 or more renders black. hostDemo cannot run these cases: Dissolve 2 has 64
 inputs only in Natron.
 
+Shuffle 3 and 4 with only input A connected (B, their default input, unconnected),
+their output channels read from A: since Natron 2.6 selects a menu's default option
+when the selected one is missing (https://github.com/NatronGitHub/Natron/pull/3161),
+the output layer was "none", the only option that the disconnected B gave, and the
+render failed (black): "The output layer has no channels". Natron 2.5.0 rendered A's
+channels. The output layer now keeps the color plane
+(https://github.com/NatronGitHub/openfx-misc/pull/839, with SupportExt b52f30a).
+Shuffle 2, whose default input is A, is tested too, and Shuffle 2 and 3 also in a
+project saved by Natron 2.5.0, which had no Shuffle 4 (shuffle_a_only_2.5.0.ntp, made
+by make_shuffle_a_only_project.py). hostDemo cannot load a project.
+
 Issue numbers (#NNN) are those of https://github.com/NatronGitHub/openfx-misc/issues.
 """
+
+import os
 
 from natronlib import (CHANNEL_PLUGINS, CONSTANT, DIRBLUR, DIRBLUR_MAJOR, DIRBLUR_MAJOR_PARAM,
                        LAYER_RENAME, PREMULT_PLUGINS, SHUFFLE, STATISTICS, check, check_rgba,
@@ -393,3 +406,58 @@ for _connected, _which, _expected in (
         (3, 2.5, (0., 0., 1., 1.))):
     CASES["dissolve_which/inputs_%d/which_%g" % (_connected, _which)] = (
         dissolve_which, (_connected, _which, _expected))
+
+
+# The Natron 2.5.0 project of shuffle_a_only (make_shuffle_a_only_project.py makes it): a Constant
+# "Src" of SHUFFLE_A_ONLY_SOURCE into input A only of "Shuffle2" and "Shuffle3", with the output
+# channels of SHUFFLE_A_ONLY_CHANNELS
+SHUFFLE_A_ONLY_PROJECT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                      "shuffle_a_only_2.5.0.ntp")
+SHUFFLE_A_ONLY_SOURCE = (0.1, 0.2, 0.3, 0.4)
+# output channel -> A's channel: R from blue, G from green, B from red, A from alpha
+SHUFFLE_A_ONLY_CHANNELS = (("outputR", "B"), ("outputG", "G"), ("outputB", "R"), ("outputA", "A"))
+COLOR_PLANE = "uk.co.thefoundry.OfxImagePlaneColour"
+
+
+def shuffle_a_only(app, major, saved):
+    """Shuffle with only input A connected renders the channels of A that it selects.
+
+    The default input of Shuffle 3 and 4 is B; Shuffle 2's is A. The output layer is the color plane, and
+    the output is A's blue, green, red and alpha, (0.3, 0.2, 0.1, 0.4), not black. saved: the
+    Shuffle of the Natron 2.5.0 project SHUFFLE_A_ONLY_PROJECT, whose menus must load as saved;
+    else a new one.
+    """
+    require_plugins(SHUFFLE, CONSTANT, STATISTICS)
+    channels = dict((name, "A.%s.%s" % (COLOR_PLANE, c)) for name, c in SHUFFLE_A_ONLY_CHANNELS)
+    if saved:
+        loaded = app.loadProject(SHUFFLE_A_ONLY_PROJECT)
+        check(loaded is not None, "cannot load %s" % SHUFFLE_A_ONLY_PROJECT)
+        node = loaded.getNode("Shuffle%d" % major)
+        check(node is not None, "the project has no Shuffle%d" % major)
+        for name, option in channels.items():
+            got = str(param(node, name).getValueID())
+            check(got == option, "%s is %s after the load, expected %s" % (name, got, option))
+        app = loaded
+    else:
+        node = create(app, SHUFFLE, major)
+        labels = [str(node.getInputLabel(i)) for i in range(node.getMaxInputCount())]
+        check("A" in labels, "Shuffle %d has no input A: %s" % (major, labels))
+        check(node.connectInput(labels.index("A"), constant(app, SHUFFLE_A_ONLY_SOURCE)),
+              "cannot connect A")
+        for name, option in channels.items():
+            set_option(node, name, option)
+    labels = [str(node.getInputLabel(i)) for i in range(node.getMaxInputCount())]
+    check(node.getInput(labels.index("B")) is None, "B is connected")
+    output_layer = str(param(node, "outputLayer").getValueID())
+    check(output_layer == COLOR_PLANE, "the output layer is %r, expected the color plane (options %s)"
+          % (output_layer, [str(o) for o in param(node, "outputLayer").getOptions()]))
+    r, g, b, a = SHUFFLE_A_ONLY_SOURCE
+    check_rgba(rgba_mean(app, node), (b, g, r, a),
+               "Shuffle %d, only A connected%s" % (major, ", Natron 2.5.0 project" if saved else ""))
+
+
+for _major in (2, 3, 4):
+    CASES["shuffle_a_only/new/%d" % _major] = (shuffle_a_only, (_major, False))
+# Natron 2.5.0 had no Shuffle 4
+for _major in (2, 3):
+    CASES["shuffle_a_only/natron_2.5.0/%d" % _major] = (shuffle_a_only, (_major, True))

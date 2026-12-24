@@ -47,7 +47,12 @@ past bug or contract each.
     and in its alpha (not blurred) at Mix 1;
   - Dissolve 2, with 1, 2 or 3 of its 64 inputs connected: a Which past the last connected input
     renders that input (it used to fade to black); with one input, a Which between 0 and 1 fades it
-    to black, and a Which of 1 or more renders black.
+    to black, and a Which of 1 or more renders black;
+  - Shuffle 2, 3 and 4 with only input A connected (B, the default input of Shuffle 3 and 4,
+    unconnected), in a new project, and Shuffle 2 and 3 also in a project saved by Natron 2.5.0
+    (`regression/shuffle_a_only_2.5.0.ntp`, made by `regression/make_shuffle_a_only_project.py`):
+    the output layer is the color plane and the output is the channels of A that the menus select
+    (the output layer of Shuffle 3 and 4 was "none" and the render failed).
 - `functional/cases.py`:
   - a new node still takes Premult and R, G, B, A from its first input; connecting an input never
     changes the (Un)premult of Fill and ColorLookup 2, and their A checkbox is disabled while
@@ -122,10 +127,13 @@ NATRON_BIN_DIR=/path/to/natron OFX_PLUGIN_PATH=/path/to/natron/Plugins/OFX/Natro
   (`--setting useStdOFXPluginsLocation=False --setting useBundledPlugins=False`), so that no other
   copy of the plug-ins is loaded.
 - `NATRON_TEST_WRAPPER`: a command to run NatronRenderer and Natron with, e.g. a debugger script
-  that prints a backtrace on a crash.
+  that prints a backtrace on a crash: an absolute or relative path, or a name on `PATH`.
 - `OUT` (default `./natron-tests`): pytest's temporary directories, Natron's caches, the log
   (`log.txt`), the last line of pytest's report followed by a `<test>: PASS|FAIL|SKIP, <n> s` line
-  per GUI test (`summary.txt`), and a directory per GUI test with its log.
+  per GUI test (`summary.txt`), and a directory per GUI test with its log. The cases run in
+  `pytest/natron-work` (with pytest-xdist, one per worker under `pytest/popen-gw<N>/`), and each
+  GUI test in its directory: a Debug build of the plug-ins writes its OFX log (`ofxPluginLog.txt`,
+  appended to by each case) there, never into the source tree. Release builds write none.
 - `TEST_TIMEOUT`: seconds per case (a case takes 2 to 4 s) and per GUI test (about 20 s); when set,
   the same for both (defaults: 60 per case, 600 per GUI test). One that takes longer is stopped with
   SIGTERM.
