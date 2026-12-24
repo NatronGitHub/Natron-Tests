@@ -116,7 +116,9 @@ def premult_disables_a(app, plugin_id, major):
     The rule of Fill and of PREMULT_MANUAL_PLUGINS
     (https://github.com/NatronGitHub/openfx-supportext/issues/414): with (Un)premult, alpha
     keeps its input value, so A would have no effect. Python's set() reaches the plug-in's
-    instanceChanged as a plug-in edit, which the plug-ins handle like a user edit.
+    instanceChanged as a plug-in edit, which the plug-ins handle like a user edit. The plug-ins
+    of PREMULT_MANUAL_PLUGINS are created by create_reference_rule(), so that an older major or
+    build is a failure that says so (Fill's (Un)premult hint is its own).
 
     Args:
         app: the Natron app.
@@ -124,7 +126,10 @@ def premult_disables_a(app, plugin_id, major):
         major: its major version.
     """
     require_plugins(plugin_id, CONSTANT)
-    node = create(app, plugin_id, major)
+    if (plugin_id, major) in PREMULT_MANUAL_PLUGINS:
+        node = create_reference_rule(app, plugin_id, major)
+    else:
+        node = create(app, plugin_id, major)
     connect(node, constant(app, (0.5, 0.25, 0.125, 0.5)))
     a = process_param(node, "A")
     check(a.getIsEnabled(), "A is disabled with (Un)premult off")

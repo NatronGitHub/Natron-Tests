@@ -239,7 +239,8 @@ PREMULT_MANUAL_PLUGINS = [
     ("net.sf.openfx.ColorLookupPlugin", 2),
 ]
 # A sentence of the (Un)premult hint of the plug-in versions with that rule (SupportExt's
-# kParamPremultHintReference), which have no param of their own
+# kParamPremultHintReference, ofxsMaskMix.h), which have no param of their own: it must follow
+# that hint, or create_reference_rule() fails as if the build were older
 PREMULT_REFERENCE_HINT = "The alpha itself is left unchanged."
 # The plug-ins whose R, G, B and A follow the Source clip's components until the
 # user edits one of them (a secret, saved processChanged flag, #460).
