@@ -402,6 +402,15 @@ def render(app, node, outdir, stem, frame, scale=None):
             except TypeError:
                 writer.destroy()
                 raise Unsupported("app.render() has no render scale argument (NatronGitHub/Natron#2413)")
+            if not os.path.isfile(path):
+                # Natron prints "cannot render at the render scale": openfx-io's writers render only at scale 1. That
+                # is the reason only if the same writer renders at scale 1; otherwise check() below fails the case.
+                app.render(writer, frame, frame)
+                if os.path.isfile(path):
+                    writer.destroy()
+                    raise Unsupported("nothing was written at the render scale %g, but the same writer renders at "
+                                      "scale 1: openfx-io's writers render only at scale 1 (NatronGitHub/Natron#2413)"
+                                      % scale)
         check(os.path.isfile(path), "nothing was rendered to %s (is OCIO set?)" % path)
         planes.append(read_pfm(path))
         writer.destroy()

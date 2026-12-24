@@ -17,7 +17,7 @@ TestRotoParity/roto_inverted # no inverted shapes, NatronGitHub/Natron#2657
 TestRotoParity/roto_motionblur # no shape motion blur, NatronGitHub/Natron#2657
 TestRotoParity/paint_sharpen # no Sharpen strokes, NatronGitHub/Natron#1909
 TestRotoParity/layer_transform # layers have no transform, NatronGitHub/Natron#2657
-TestRotoParity/proxy_shape # no render scale for a Write, NatronGitHub/Natron#2413
+TestRotoParity/proxy_shape # the render fails with "cannot render at the render scale 0.5": openfx-io's writers (GenericWriter) render only at scale 1, NatronGitHub/Natron#2413
 
 # TestRotoPaintParity (RotoPaint strokes against the reference host, NatronGitHub/Natron#2330): one line per case.
-TestRotoPaintParity/rp_proxy # NatronRenderer can't render at a render scale (proxy), NatronGitHub/Natron#2413
+TestRotoPaintParity/rp_proxy # the render fails with "cannot render at the render scale 0.5": openfx-io's writers (GenericWriter) render only at scale 1, NatronGitHub/Natron#2413
