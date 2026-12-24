@@ -69,6 +69,20 @@ def create(app, plugin_id, major, major_param=None):
     return node
 
 
+def create_reference_rule(app, plugin_id, major):
+    """Creates a node of plugin_id, version major, that has the reference (un)premult rule.
+
+    Fails unless its (Un)premult hint is that rule's (PREMULT_REFERENCE_HINT): without
+    that major, Natron creates the node at another one, and a build from before the rule
+    has the same majors for the plug-ins that changed in place.
+    """
+    node = create(app, plugin_id, major)
+    check(PREMULT_REFERENCE_HINT in param(node, "premult").getHelp(),
+          "%s version %d does not have the reference (un)premult rule: an older version or"
+          " build in OFX_PLUGIN_PATH?" % (plugin_id, major))
+    return node
+
+
 def param(node, name):
     """The param name of node; fails if there is none."""
     p = node.getParam(name)
@@ -211,6 +225,22 @@ PREMULT_PLUGINS = [
     ("net.sf.openfx.Clamp", 2),
     ("net.sf.openfx.ClipTestPlugin", 2),
 ]
+# The majors of the colour plug-ins whose A is checked by default and that follow the
+# reference (un)premult rule of https://github.com/NatronGitHub/openfx-supportext/issues/414
+# (with (Un)premult on, the alpha is left unchanged and A is disabled): connecting a
+# premultiplied RGBA input no longer turns their (Un)premult on, so that by default they
+# process the four channels. Clamp 3 and Invert 3 are new majors (Clamp 2 is in
+# PREMULT_PLUGINS); ColorMatrix 3 and ColorLookup 2, which no release has shipped, changed
+# in place.
+PREMULT_MANUAL_PLUGINS = [
+    ("net.sf.openfx.Clamp", 3),
+    ("net.sf.openfx.Invert", 3),
+    ("net.sf.openfx.ColorMatrixPlugin", 3),
+    ("net.sf.openfx.ColorLookupPlugin", 2),
+]
+# A sentence of the (Un)premult hint of the plug-in versions with that rule (SupportExt's
+# kParamPremultHintReference), which have no param of their own
+PREMULT_REFERENCE_HINT = "The alpha itself is left unchanged."
 # The plug-ins whose R, G, B and A follow the Source clip's components until the
 # user edits one of them (a secret, saved processChanged flag, #460).
 CHANNEL_PLUGINS = [
