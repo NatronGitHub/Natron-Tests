@@ -55,8 +55,8 @@ past bug or contract each.
     (the output layer of Shuffle 3 and 4 was "none" and the render failed).
 - `functional/cases.py`:
   - a new node still takes Premult and R, G, B, A from its first input; connecting an input never
-    changes the (Un)premult of Fill and ColorLookup 2, and their A checkbox is disabled while
-    (Un)premult is on;
+    changes the (Un)premult of Fill, Clamp 3, Invert 3, ColorMatrix 3 and ColorLookup 2, and their
+    A checkbox is disabled while (Un)premult is on;
   - each of the R, G, B, A checkboxes of ColorLookup, and of the R, G, B checkboxes of HueCorrect,
     changes only its channel;
   - the curves of ColorLookup, HueCorrect and HueKeyer;

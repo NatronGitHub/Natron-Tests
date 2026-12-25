@@ -2,8 +2,9 @@
 
 - A new node takes Premult and R, G, B, A from its first input, through the
   clip's instanceChanged that connectInput() sends as a user edit
-  (https://github.com/NatronGitHub/openfx-misc/issues/462). Fill and
-  ColorLookup 2 do not (the colour-corrector rule of
+  (https://github.com/NatronGitHub/openfx-misc/issues/462). Fill, and Clamp 3,
+  Invert 3, ColorMatrix 3 and ColorLookup 2, whose A is checked by default, do
+  not (the colour-corrector rule of
   https://github.com/NatronGitHub/openfx-supportext/issues/414): connecting
   an input never changes their (Un)premult, and their A checkbox is disabled
   while (Un)premult is on.
@@ -43,8 +44,9 @@ Issue numbers (#NNN) are those of https://github.com/NatronGitHub/openfx-misc/is
 """
 
 from natronlib import (CHANNEL_PLUGINS, CONSTANT, DIRBLUR, DIRBLUR_MAJOR, DIRBLUR_MAJOR_PARAM,
-                       FILL, LAYER_RENAME, PREMULT_PLUGINS, SHUFFLE, STATISTICS, TOLERANCE, check,
-                       check_rgba, connect, constant, create, ExpectedFailure, layer_source,
+                       FILL, LAYER_RENAME, PREMULT_MANUAL_PLUGINS, PREMULT_PLUGINS, SHUFFLE,
+                       STATISTICS, TOLERANCE, check, check_rgba, connect, constant, create,
+                       create_reference_rule, ExpectedFailure, layer_source,
                        natron_bug_2286, param, per_plugin, pixel_rgba, process_param, region_rgba,
                        require_plugins, rgba_mean, set_curve, set_option, UnexpectedPass)
 
@@ -85,13 +87,14 @@ def fill_premult_not_automatic(app):
           "(Un)premult was set on by a premultiplied RGBA input, A unchecked")
 
 
-def premult_disables_a(app, plugin_id, major):
-    """The A checkbox is disabled while (Un)premult is on, and enabled again when it is off.
+def premult_not_automatic(app, plugin_id, major):
+    """Connecting a premultiplied RGBA input leaves (Un)premult off (PREMULT_MANUAL_PLUGINS).
 
-    The rule of Fill and ColorLookup 2
-    (https://github.com/NatronGitHub/openfx-supportext/issues/414): with (Un)premult, alpha
-    keeps its input value, so A would have no effect. Python's set() reaches the plug-in's
-    instanceChanged as a plug-in edit, which the plug-ins handle like a user edit.
+    Unlike premult_fresh: these majors follow the reference (un)premult rule
+    (https://github.com/NatronGitHub/openfx-supportext/issues/414), and their A is checked by
+    default, so that by default they process the four channels, alpha included. The node is
+    created by create_reference_rule(), so that an older major or build is a failure that
+    says so.
 
     Args:
         app: the Natron app.
@@ -99,7 +102,34 @@ def premult_disables_a(app, plugin_id, major):
         major: its major version.
     """
     require_plugins(plugin_id, CONSTANT)
-    node = create(app, plugin_id, major)
+    node = create_reference_rule(app, plugin_id, major)
+    check(not param(node, "premult").get(), "(Un)premult is on by default")
+    check(process_param(node, "A").get(), "A is unchecked by default")
+    connect(node, constant(app, (0.5, 0.25, 0.125, 0.5)))
+    check(not param(node, "premult").get(),
+          "(Un)premult was set on by a premultiplied RGBA input")
+
+
+def premult_disables_a(app, plugin_id, major):
+    """The A checkbox is disabled while (Un)premult is on, and enabled again when it is off.
+
+    The rule of Fill and of PREMULT_MANUAL_PLUGINS
+    (https://github.com/NatronGitHub/openfx-supportext/issues/414): with (Un)premult, alpha
+    keeps its input value, so A would have no effect. Python's set() reaches the plug-in's
+    instanceChanged as a plug-in edit, which the plug-ins handle like a user edit. The plug-ins
+    of PREMULT_MANUAL_PLUGINS are created by create_reference_rule(), so that an older major or
+    build is a failure that says so (Fill's (Un)premult hint is its own).
+
+    Args:
+        app: the Natron app.
+        plugin_id: the plug-in.
+        major: its major version.
+    """
+    require_plugins(plugin_id, CONSTANT)
+    if (plugin_id, major) in PREMULT_MANUAL_PLUGINS:
+        node = create_reference_rule(app, plugin_id, major)
+    else:
+        node = create(app, plugin_id, major)
     connect(node, constant(app, (0.5, 0.25, 0.125, 0.5)))
     a = process_param(node, "A")
     check(a.getIsEnabled(), "A is disabled with (Un)premult off")
@@ -180,7 +210,8 @@ def hue_correct_channels(app):
 # case name -> (function, extra arguments after app)
 CASES = dict(per_plugin([premult_fresh], PREMULT_PLUGINS),
              **per_plugin([channels_fresh], CHANNEL_PLUGINS))
-CASES.update(per_plugin([premult_disables_a], [(FILL, 1), ("net.sf.openfx.ColorLookupPlugin", 2)]))
+CASES.update(per_plugin([premult_not_automatic], PREMULT_MANUAL_PLUGINS))
+CASES.update(per_plugin([premult_disables_a], [(FILL, 1)] + PREMULT_MANUAL_PLUGINS))
 CASES.update((f.__name__, (f, ())) for f in (fill_premult_not_automatic, color_lookup_channels,
                                              hue_correct_channels))
 
