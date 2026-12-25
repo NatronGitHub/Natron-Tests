@@ -406,6 +406,210 @@
    "node": "Roto",
    "output": "alpha"
   },
+  "clip_bbox": {
+   "bg": {
+    "color": [
+     0.2,
+     0.4,
+     0.6,
+     1.0
+    ],
+    "crop": [
+     30,
+     0,
+     70,
+     100
+    ]
+   },
+   "clip": "bbox",
+   "doc": "Clip To bbox: a shape wider than its Bg, which is cropped to 30-70 in x (black outside); the shape is clipped to x 30-69, without the crop's one-pixel black border, which clip_intersect keeps",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       10,
+       40,
+       10,
+       40,
+       10,
+       40
+      ],
+      [
+       90,
+       40,
+       90,
+       40,
+       90,
+       40
+      ],
+      [
+       90,
+       60,
+       90,
+       60,
+       90,
+       60
+      ],
+      [
+       10,
+       60,
+       10,
+       60,
+       10,
+       60
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "clip_format": {
+   "bg": {
+    "color": [
+     0.2,
+     0.4,
+     0.6,
+     1.0
+    ],
+    "crop": [
+     30,
+     0,
+     70,
+     100
+    ]
+   },
+   "clip": "format",
+   "doc": "Clip To format (the reference host's default): a shape wider than its Bg, which is cropped to 30-70 in x (black outside); inside the compared format, Clip To none and union bbox+format give the same pixels, so they have no case",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       10,
+       40,
+       10,
+       40,
+       10,
+       40
+      ],
+      [
+       90,
+       40,
+       90,
+       40,
+       90,
+       40
+      ],
+      [
+       90,
+       60,
+       90,
+       60,
+       90,
+       60
+      ],
+      [
+       10,
+       60,
+       10,
+       60,
+       10,
+       60
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "clip_intersect": {
+   "bg": {
+    "color": [
+     0.2,
+     0.4,
+     0.6,
+     1.0
+    ],
+    "crop": [
+     30,
+     0,
+     70,
+     100
+    ]
+   },
+   "clip": "intersect",
+   "doc": "Clip To intersect bbox+format: a shape wider than its Bg, which is cropped to 30-70 in x (black outside); the shape is clipped to x 29-70, the crop's one-pixel black border included, which clip_bbox leaves out",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       10,
+       40,
+       10,
+       40,
+       10,
+       40
+      ],
+      [
+       90,
+       40,
+       90,
+       40,
+       90,
+       40
+      ],
+      [
+       90,
+       60,
+       90,
+       60,
+       90,
+       60
+      ],
+      [
+       10,
+       60,
+       10,
+       60,
+       10,
+       60
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
   "clone_time_offset": {
    "bg": {
     "color": [
@@ -7242,6 +7446,59 @@
    "node": "Roto",
    "output": "alpha"
   },
+  "roto_feather_0_falloff_0p5": {
+   "doc": "feather 0 with a fall-off of 0.5: the fall-off has no effect",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 0.5,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
   "roto_feather_10": {
    "doc": "outward feather of 10 pixels, falloff 1",
    "items": [
@@ -7887,6 +8144,68 @@
    "node": "Roto",
    "output": "alpha"
   },
+  "roto_lifetime_single": {
+   "doc": "a square drawn on frame 3 only",
+   "frames": [
+    2,
+    3,
+    4
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "lifetime": {
+      "frame": 3,
+      "type": "single"
+     },
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
   "roto_lifetime_to_end": {
    "doc": "a square drawn from frame 4 on",
    "frames": [
@@ -8394,6 +8713,59 @@
    ],
    "node": "Roto",
    "output": "alpha"
+  },
+  "roto_triangle": {
+   "bg": {
+    "color": [
+     0.1,
+     0.2,
+     0.3,
+     1.0
+    ]
+   },
+   "doc": "a triangle, three cusp points (acute corners, slanted edges), colour (0.9, 0.5, 0.1), opacity 0.6, over an RGBA Bg",
+   "items": [
+    {
+     "color": [
+      0.9,
+      0.5,
+      0.1
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 0.6,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       25,
+       20,
+       25,
+       20,
+       25
+      ],
+      [
+       50,
+       80,
+       50,
+       80,
+       50,
+       80
+      ],
+      [
+       80,
+       25,
+       80,
+       25,
+       80,
+       25
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
   },
   "shape_transform": {
    "doc": "shape transform: translate 8, -5, rotate 30, scale 1.2, 0.8 about 50, 50",

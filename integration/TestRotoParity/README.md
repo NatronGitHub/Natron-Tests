@@ -2,13 +2,18 @@
 
 Roto and RotoPaint against the reference compositing host, scene by scene.
 
-- `cases.json`: 99 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the
-  bottom up), the background (`"channels": "alpha"` for an alpha-only one), mask and frames, and optionally a Merge
-  that takes the node as its A input over a plate (`merge`). Bezier points are `x, y, left tangent x, y, right
-  tangent x, y` in absolute coordinates (feather points the same); `broken` lists the points whose tangents are
-  broken (not aligned), and `falloff_curve` is the feather's fall-off curve (Natron's name: `linear`, `easeIn`,
-  `easeOut`, `smooth`). Stroke points are `x, y, pressure`. A Roto with an alpha output has only its alpha compared,
-  unless the case says `"compare": "rgba"` (the black colour channels of an alpha-only output).
+- `cases.json`: 105 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the bottom
+  up), the background (`"channels": "alpha"` for an alpha-only one, `"crop": [x1, y1, x2, y2]` for one cropped to that
+  box, black outside), mask and frames, optionally a Merge that takes the node as its A input over a plate (`merge`),
+  and the reference host's Clip To (`clip`: `format` (its default), `none`, `bbox`, `union` or `intersect`, the last two
+  with the format). Natron's Roto never clips its output. The comparison covers only the format, where `none`, `format`
+  and `union` give the same pixels, so only `format` has a case; `bbox` and `intersect` can't be set up in Natron. There
+  are no open shapes: measured with the reference host 17.1v3, its Python API, which makes the references, can't make an
+  open spline (`refgen.py` refuses an `open` shape). Bezier points are `x, y, left tangent x, y, right tangent x, y` in
+  absolute coordinates (feather points the same); `broken` lists the points whose tangents are broken (not aligned), and
+  `falloff_curve` is the feather's fall-off curve (Natron's name: `linear`, `easeIn`, `easeOut`, `smooth`). Stroke
+  points are `x, y, pressure`. A Roto with an alpha output has only its alpha compared, unless the case says `"compare":
+  "rgba"` (the black colour channels of an alpha-only output).
 - `references/<case>_<frame>.png`: the render of the case by the reference host, 16-bit RGBA, linear values (no
   colour conversion), clipped to [0, 1], with no metadata. 16 bits keep the small differences (antialiasing,
   ramps) visible; the alpha is kept. The reference of an alpha-only output has black colour channels (what the

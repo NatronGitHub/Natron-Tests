@@ -88,8 +88,10 @@ class Scene:
             for point in (shape[i].center, shape[i].leftTangent, shape[i].rightTangent, shape[i].featherCenter):
                 point.setFlag(rp.FlagType.eBreakFlag, True)
         if item.get("open"):
-            shape.setFlag(rp.FlagType.eOpenFlag, True)
-            self.attr(shape, "osw", item.get("width", 10.))
+            # measured with 17.1v3: the open flag is accepted, but the shape still renders as a closed, filled one,
+            # and the Python API has no other way to make an open spline: refuse (no EXR is written), rather than make
+            # a wrong reference
+            raise ValueError("no open spline through the Python API (the open flag renders a closed fill)")
         self.add_on_top(shape, item)
         self.attr(shape, "kOpacityAttribute", item["opacity"])
         for key, value in zip(RGB, item["color"]):
@@ -198,6 +200,13 @@ class Scene:
         node["output"].setValue(case["output"])
         if case.get("premultiply"):
             node["premultiply"].setValue("rgb")
+        if case.get("clip"):  # Clip To; "union" and "intersect" are with the format
+            full = {"union": "union bbox+format", "intersect": "intersect bbox+format"}
+            wanted = full.get(case["clip"], case["clip"])
+            node["cliptype"].setValue(wanted)
+            if node["cliptype"].value() != wanted:  # a value the reference host didn't take: a wrong reference
+                self.log["warnings"].append("cliptype %r: the reference host has %r"
+                                            % (wanted, node["cliptype"].value()))
         if case.get("bg"):
             node.setInput(0, background(case["bg"]))
         if case.get("bg2"):
@@ -231,13 +240,20 @@ class Scene:
 
 
 def background(bg):
-    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha"), with an optional Rectangle on it."""
+    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha"), cropped to bg["crop"] if set, with an
+    optional Rectangle on it."""
     constant = nuke.nodes.Constant(format="parity")
     if bg.get("channels") == "alpha":  # an alpha-only image: its colour knob then has one value, the alpha
         constant["channels"].setValue("alpha")
         constant["color"].setValue(bg["color"][3])
     else:
         constant["color"].setValue(bg["color"])
+    if "crop" in bg:  # the region of definition of the background, black outside (a transparent border of 1 pixel)
+        crop = nuke.nodes.Crop()
+        crop.setInput(0, constant)
+        crop["box"].setValue(bg["crop"])
+        crop["crop"].setValue(True)
+        constant = crop
     if "rect" not in bg:
         return constant
     rect = nuke.nodes.Rectangle()
