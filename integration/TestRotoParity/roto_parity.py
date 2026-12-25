@@ -384,33 +384,34 @@ def build(app, case):
 
 
 def render(app, node, outdir, stem, frame, scale=None):
-    """Renders node at frame in the project format (at a render scale if scale is set); returns (width, height, RGBA
-    values, rows from the bottom)."""
+    """Renders node at frame in the project format (at a render scale if scale is set, to the writer's Proxy File);
+    returns (width, height, RGBA values, rows from the bottom)."""
     planes = []
     for comps, suffix in (("RGB", "rgb"), ("Alpha", "a")):
-        path = os.path.join(outdir, "%s_%s.pfm" % (stem, suffix))
-        writer = app.createWriter(path)
-        check(writer is not None, "createWriter(%s) failed" % path)
+        full_path = os.path.join(outdir, "%s_%s.pfm" % (stem, suffix))
+        writer = app.createWriter(full_path)
+        check(writer is not None, "createWriter(%s) failed" % full_path)
         writer.connectInput(0, node)
         writer.getParam("outputComponents").set(comps)
         writer.getParam("formatType").set("project")
         if scale is None:
+            path = full_path
             app.render(writer, frame, frame)
         else:
-            try:
-                app.render(writer, frame, frame, 1, scale)
-            except TypeError:
+            # a render at a reduced scale writes to the Proxy File, never to the File
+            proxy = writer.getParam("proxy")
+            if proxy is None:
                 writer.destroy()
-                raise Unsupported("app.render() has no render scale argument (NatronGitHub/Natron#2413)")
-            if not os.path.isfile(path):
-                # Natron prints "cannot render at the render scale": openfx-io's writers render only at scale 1. That
-                # is the reason only if the same writer renders at scale 1; otherwise check() below fails the case.
-                app.render(writer, frame, frame)
-                if os.path.isfile(path):
-                    writer.destroy()
-                    raise Unsupported("nothing was written at the render scale %g, but the same writer renders at "
-                                      "scale 1: openfx-io's writers render only at scale 1 (NatronGitHub/Natron#2413)"
-                                      % scale)
+                raise Unsupported("the writer has no Proxy File: openfx-io's writers render at a render scale, to "
+                                  "their Proxy File, only in builds with NatronGitHub/openfx-io#830")
+            path = os.path.join(outdir, "%s_%s_proxy.pfm" % (stem, suffix))
+            proxy.set(path)
+            # the render scale that the Proxy File is for: the writer refuses another one
+            proxy_scale = writer.getParam("proxyScale")
+            check(proxy_scale is not None, "the writer has a Proxy File but no Proxy Scale (proxyScale)")
+            proxy_scale.set(scale)
+            app.render(writer, frame, frame, 1, scale)
+            check(not os.path.isfile(full_path), "the render at the scale %g wrote the File %s" % (scale, full_path))
         check(os.path.isfile(path), "nothing was rendered to %s (is OCIO set?)" % path)
         planes.append(read_pfm(path))
         writer.destroy()
