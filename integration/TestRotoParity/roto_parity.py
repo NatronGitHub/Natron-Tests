@@ -51,7 +51,7 @@ HERE = os.environ.get("ROTO_PARITY_DIR") or os.getcwd()  # NatronRenderer -t def
 NAME = os.environ.get("ROTO_PARITY_NAME") or "TestRotoParity"  # the prefix of the results
 FORMAT = "RotoParity"
 PLUGINS = ("net.sf.openfx.RotoPlugin", "net.sf.openfx.MergePlugin", "net.sf.openfx.ConstantPlugin",
-           "net.sf.openfx.Rectangle", "fr.inria.openfx.WriteOIIO")
+           "net.sf.openfx.Rectangle", "net.sf.openfx.CropPlugin", "fr.inria.openfx.WriteOIIO")
 STROKES = {
     "solid": "eRotoStrokeTypeSolid", "eraser": "eRotoStrokeTypeEraser", "clone": "eRotoStrokeTypeClone",
     "reveal": "eRotoStrokeTypeReveal", "blur": "eRotoStrokeTypeBlur", "sharpen": "eRotoStrokeTypeSharpen",
@@ -152,11 +152,21 @@ def set_choice(param, option):
 
 def make_background(app, bg):
     """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha"), with an optional rectangle on it (box x1 y1
-    x2 y2, color, keys frame: box)."""
+    x2 y2, color, keys frame: box), cropped to bg["crop"] (x1 y1 x2 y2, black outside) if set."""
     constant = app.createNode("net.sf.openfx.ConstantPlugin")
     constant.getParam("color").set(*bg["color"])
     if bg.get("channels") == "alpha":  # an alpha-only image
         set_choice(constant.getParam("outputComponents"), "Alpha")
+    if "crop" in bg:
+        x1, y1, x2, y2 = bg["crop"]
+        crop = app.createNode("net.sf.openfx.CropPlugin")
+        crop.connectInput(0, constant)
+        crop.getParam("bottomLeft").set(x1, y1)
+        crop.getParam("size").set(x2 - x1, y2 - y1)
+        # black outside: a transparent border of one pixel, so that the image is black outside the box in the
+        # reference host too (it repeats the edge pixels of an image outside its region of definition)
+        crop.getParam("blackOutside").set(True)
+        constant = crop
     if "rect" not in bg:
         return constant
     rect = app.createNode("net.sf.openfx.Rectangle")
@@ -314,6 +324,10 @@ def add_stroke(roto, item):
     return stroke
 
 
+# the clip types (the reference host's "Clip To") that give the same pixels as Natron's unclipped output: the
+# comparison covers only the format, where not clipping, clipping to the format and clipping to the union of the bbox
+# and the format are the same
+UNCLIPPED = ("format", "none", "union")
 LIFETIMES = {"single": "Single", "from_start": "From start", "to_end": "To end"}
 
 
@@ -356,6 +370,13 @@ def build(app, case):
     node.getParam("NatronOfxParamProcessA").set(True)
     if case.get("premultiply"):
         node.getParam("premultiply").set(True)
+    if case.get("clip", "format") not in UNCLIPPED:
+        # Natron's Roto never clips its output (see UNCLIPPED)
+        param = node.getParam("clipType")
+        if param is None:
+            raise Unsupported("the Roto node has no Clip To parameter, clip to %s (NatronGitHub/Natron#2657)"
+                              % case["clip"])
+        set_choice(param, case["clip"])
     out = node
     if case.get("merge"):  # the node as the A input of a Merge over a plate
         out = app.createNode("net.sf.openfx.MergePlugin")

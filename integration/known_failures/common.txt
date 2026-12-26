@@ -17,6 +17,8 @@ TestRotoParity/roto_inverted # no inverted shapes, NatronGitHub/Natron#2657
 TestRotoParity/roto_motionblur # no shape motion blur, NatronGitHub/Natron#2657
 TestRotoParity/paint_sharpen # no Sharpen strokes, NatronGitHub/Natron#1909
 TestRotoParity/layer_transform # layers have no transform, NatronGitHub/Natron#2657
+TestRotoParity/clip_bbox # the Roto node has no Clip To, NatronGitHub/Natron#2657
+TestRotoParity/clip_intersect # the Roto node has no Clip To, NatronGitHub/Natron#2657
 TestRotoParity/proxy_shape # no render scale for a Write, NatronGitHub/Natron#2413
 
 # TestRotoPaintParity (RotoPaint strokes against the reference host, NatronGitHub/Natron#2330): one line per case.
