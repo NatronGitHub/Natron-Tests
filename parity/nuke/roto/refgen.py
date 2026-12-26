@@ -210,7 +210,13 @@ class Scene:
                 self.log["warnings"].append("cliptype %r: the reference host has %r"
                                             % (wanted, node["cliptype"].value()))
         if case.get("bg"):
-            node.setInput(0, background(case["bg"]))
+            bg = background(case["bg"])
+            if case.get("bg_transform"):  # a Transform node between the background and the node
+                transform = nuke.nodes.Transform()
+                transform.setInput(0, bg)
+                transform["translate"].setValue(case["bg_transform"]["translate"])
+                bg = transform
+            node.setInput(0, bg)
         if case.get("bg2"):
             node.setInput(case.get("bg2_input", 2), background(case["bg2"]))
         if case.get("bg3"):
@@ -242,14 +248,21 @@ class Scene:
 
 
 def background(bg):
-    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha"), cropped to bg["crop"] if set, with an
-    optional Rectangle on it."""
+    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha"), over bg["extent"] if set (larger than the
+    format), cropped to bg["crop"] if set, with an optional Rectangle on it."""
     constant = nuke.nodes.Constant(format="parity")
     if bg.get("channels") == "alpha":  # an alpha-only image: its colour knob then has one value, the alpha
         constant["channels"].setValue("alpha")
         constant["color"].setValue(bg["color"][3])
     else:
         constant["color"].setValue(bg["color"])
+    if "extent" in bg:  # a background larger than the format (x1 y1 x2 y2): a Crop that enlarges its box, not black
+        # outside, so that the image repeats the Constant's edge pixels there
+        extent = nuke.nodes.Crop()
+        extent.setInput(0, constant)
+        extent["box"].setValue(bg["extent"])
+        extent["crop"].setValue(False)
+        constant = extent
     if "crop" in bg:  # the region of definition of the background, black outside (a transparent border of 1 pixel)
         crop = nuke.nodes.Crop()
         crop.setInput(0, constant)

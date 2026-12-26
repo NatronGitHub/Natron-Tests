@@ -151,12 +151,18 @@ def set_choice(param, option):
 
 
 def make_background(app, bg):
-    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha"), with an optional rectangle on it (box x1 y1
-    x2 y2, color, keys frame: box), cropped to bg["crop"] (x1 y1 x2 y2, black outside) if set."""
+    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha"), over bg["extent"] (x1 y1 x2 y2, larger
+    than the format) if set, with an optional rectangle on it (box x1 y1 x2 y2, color, keys frame: box), cropped to
+    bg["crop"] (x1 y1 x2 y2, black outside) if set."""
     constant = app.createNode("net.sf.openfx.ConstantPlugin")
     constant.getParam("color").set(*bg["color"])
     if bg.get("channels") == "alpha":  # an alpha-only image
         set_choice(constant.getParam("outputComponents"), "Alpha")
+    if "extent" in bg:  # larger than the format: x1 y1 x2 y2
+        x1, y1, x2, y2 = bg["extent"]
+        set_choice(constant.getParam("extent"), "size")
+        constant.getParam("bottomLeft").set(x1, y1)
+        constant.getParam("size").set(x2 - x1, y2 - y1)
     if "crop" in bg:
         x1, y1, x2, y2 = bg["crop"]
         crop = app.createNode("net.sf.openfx.CropPlugin")
@@ -353,7 +359,15 @@ def build(app, case):
     node = app.createNode(plugin)
     check(node is not None, "createNode(%s) failed" % plugin)
     if case.get("bg"):
-        node.connectInput(0, make_background(app, case["bg"]))
+        bg = make_background(app, case["bg"])
+        if case.get("bg_transform"):  # a Transform node between the background and the node
+            transform = app.createNode("net.sf.openfx.TransformPlugin")
+            check(transform is not None, "createNode(Transform) failed")
+            transform.connectInput(0, bg)
+            tr = case["bg_transform"]
+            transform.getParam("translate").set(*tr["translate"])
+            bg = transform
+        node.connectInput(0, bg)
     if case.get("bg2"):
         node.connectInput(1, make_background(app, case["bg2"]))
     if case.get("bg3"):

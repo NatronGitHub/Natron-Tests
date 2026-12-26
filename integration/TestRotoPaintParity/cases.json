@@ -4542,6 +4542,227 @@
    "node": "RotoPaint",
    "output": "rgba"
   },
+  "rp_clone_upstream_transform": {
+   "bg": {
+    "color": [
+     0.1,
+     0.1,
+     0.1,
+     1.0
+    ],
+    "extent": [
+     -10,
+     -10,
+     110,
+     110
+    ],
+    "rect": {
+     "box": [
+      40,
+      40,
+      70,
+      70
+     ],
+     "color": [
+      0.9,
+      0.6,
+      0.3,
+      1.0
+     ]
+    }
+   },
+   "bg_transform": {
+    "translate": [
+     0.37,
+     0.21
+    ]
+   },
+   "doc": "a Clone stroke, its source rotated 30 degrees and scaled 0.8 about (50, 50), of a translated image (a Transform node by (0.37, 0.21) before the RotoPaint node, over a background larger than the format, so that the translation leaves no edge in the format): Natron concatenates the two transforms and resamples the image once; the reference host resamples it twice (measured: its render equals, to the bit, its render of the two transforms with a Grade between them, which stops its concatenation), a difference within the standard tolerance here (Natron 2.6, Linux x86_64 and macOS arm64: mean 0.0014, signed 0.0009)",
+   "items": [
+    {
+     "brush": "clone",
+     "clone_center": [
+      50.0,
+      50.0
+     ],
+     "clone_rotate": 30.0,
+     "clone_scale": [
+      0.8,
+      0.8
+     ],
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       20,
+       55,
+       1.0
+      ],
+      [
+       22,
+       55,
+       1.0
+      ],
+      [
+       24,
+       55,
+       1.0
+      ],
+      [
+       26,
+       55,
+       1.0
+      ],
+      [
+       28,
+       55,
+       1.0
+      ],
+      [
+       30,
+       55,
+       1.0
+      ],
+      [
+       32,
+       55,
+       1.0
+      ],
+      [
+       34,
+       55,
+       1.0
+      ],
+      [
+       36,
+       55,
+       1.0
+      ],
+      [
+       38,
+       55,
+       1.0
+      ],
+      [
+       40,
+       55,
+       1.0
+      ],
+      [
+       42,
+       55,
+       1.0
+      ],
+      [
+       44,
+       55,
+       1.0
+      ],
+      [
+       46,
+       55,
+       1.0
+      ],
+      [
+       48,
+       55,
+       1.0
+      ],
+      [
+       50,
+       55,
+       1.0
+      ],
+      [
+       52,
+       55,
+       1.0
+      ],
+      [
+       54,
+       55,
+       1.0
+      ],
+      [
+       56,
+       55,
+       1.0
+      ],
+      [
+       58,
+       55,
+       1.0
+      ],
+      [
+       60,
+       55,
+       1.0
+      ],
+      [
+       62,
+       55,
+       1.0
+      ],
+      [
+       64,
+       55,
+       1.0
+      ],
+      [
+       66,
+       55,
+       1.0
+      ],
+      [
+       68,
+       55,
+       1.0
+      ],
+      [
+       70,
+       55,
+       1.0
+      ],
+      [
+       72,
+       55,
+       1.0
+      ],
+      [
+       74,
+       55,
+       1.0
+      ],
+      [
+       76,
+       55,
+       1.0
+      ],
+      [
+       78,
+       55,
+       1.0
+      ],
+      [
+       80,
+       55,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 30.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
   "rp_closed_loop": {
    "bg": {
     "color": [
