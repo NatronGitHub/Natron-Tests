@@ -305,8 +305,9 @@ def add_stroke(roto, item):
         set_choice(stroke.getParam("sourceType"), "background 2")
     if "source" in item:
         set_choice(stroke.getParam("sourceType"), item["source"])
-    if "spacing" in item:
-        stroke.getParam("brushSpacing").set(item["spacing"])
+    # the spacing of the reference renders (refgen.py): 0.1 unless the case gives one, also for a Smear stroke, whose
+    # new strokes get 0.05
+    stroke.getParam("brushSpacing").set(item.get("spacing", 0.1))
     if "pressure_hardness" in item:
         stroke.getParam("pressureHardness").set(item["pressure_hardness"])
     if "buildup" in item:
