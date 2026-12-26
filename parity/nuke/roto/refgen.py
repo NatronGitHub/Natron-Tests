@@ -13,12 +13,14 @@ import nuke
 import nuke.rotopaint as rp
 
 A = rp.AnimAttributes
-# the reference host's values of the blending modes, brush tools (brush type, paint source, blending mode), sources
-# (Natron's names), fall-off curves (Natron's names) and lifetimes
+# the reference host's values of the blending modes, brush tools (brush type, paint source, blending mode; the source of
+# each tool is the default of the reference host's tool, from the "toolbox" knob of a new RotoPaint node: clone
+# foreground, eraser background, reveal the second background), sources (Natron's names), fall-off curves (Natron's
+# names) and lifetimes
 BLEND = {"over": 0, "max": 1, "multiply": 2, "color-burn": 3, "min": 4, "screen": 5, "color-dodge": 6, "plus": 7,
          "overlay": 8, "soft-light": 9, "hard-light": 10, "from": 11, "minus": 12, "difference": 13, "exclusion": 14}
 TOOLS = {"solid": (0, 0, None), "smear": (1, 2, None), "blur": (2, 1, None), "sharpen": (3, 1, None),
-         "clone": (0, 2, None), "reveal": (0, 3, None), "eraser": (0, 2, None), "dodge": (0, 2, "color-dodge"),
+         "clone": (0, 1, None), "reveal": (0, 3, None), "eraser": (0, 2, None), "dodge": (0, 2, "color-dodge"),
          "burn": (0, 2, "color-burn")}
 SOURCES = {"foreground": 1, "background": 2, "background 2": 3, "background 3": 4}
 FALLOFF_CURVES = {"linear": 0, "easeIn": 1, "easeOut": 2, "smooth": 3}

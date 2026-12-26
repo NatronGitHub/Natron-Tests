@@ -9,8 +9,8 @@ script, the measures and the standard tolerances of `../TestRotoParity` (see its
   where a stroke ends, pressure on the hardness and on size and opacity together, build-up, closed and sparse
   strokes, strokes and shapes in both orders (in one layer and in two), the blending modes of strokes, alpha
   output, a background with alpha, animated opacity, size, hardness, colour and translation, the lifetimes of
-  strokes and of a shape, write-on, the sources of clone and reveal (foreground, Bg2, Bg3), a masked reveal, effect
-  strength, and proxy rendering.
+  strokes and of a shape, write-on, the sources of clone and reveal (foreground, Bg2, Bg3), the Clone tool's default
+  source over a shape, a masked reveal, effect strength, and proxy rendering.
 - Keys, in addition to those of `TestRotoParity`:
   - strokes: `spacing`, `pressure_hardness`, `buildup`, `operator` (blending mode), `source` (Natron's names:
     `foreground`, `background`, `background 2`, ...), `write_on` (visible portion, start and end), `keys` (frame:
