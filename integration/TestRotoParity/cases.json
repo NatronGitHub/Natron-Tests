@@ -471,6 +471,12 @@
      "type": "bezier"
     }
    ],
+   "known": {
+    "bound": {
+     "signed": 0.0029
+    },
+    "note": "the reference host keeps its Crop's black-outside border black when it clips to the bbox (the shape stops at x 30-69), and draws over it with intersect bbox+format; Natron's Crop has no such flag, its border is a black pixel of the image, and the shape is drawn over it, x 29-70, as in clip_intersect: two columns of 20 pixels (measured with Natron 2.6 on Linux x86_64: largest difference over the flat regions 0, mean 0.00275, signed 0.00275), NatronGitHub/Natron#2330"
+   },
    "node": "Roto",
    "output": "rgba"
   },
@@ -483,14 +489,18 @@
      1.0
     ],
     "crop": [
-     30,
      0,
-     70,
+     0,
+     40,
+     100
+    ],
+    "format": [
+     60,
      100
     ]
    },
    "clip": "format",
-   "doc": "Clip To format (the reference host's default): a shape wider than its Bg, which is cropped to 30-70 in x (black outside); inside the compared format, Clip To none and union bbox+format give the same pixels, so they have no case",
+   "doc": "Clip To format (the reference host's default): a shape from x 10 to 90 over a background whose format is 60x100 (smaller than the project's) and which is cropped to 0-40 in x (black outside); the shape is clipped to the background's format, x 0-59, neither to its bounding box (clip_bbox) nor to the project format",
    "items": [
     {
      "color": [
@@ -609,6 +619,754 @@
    ],
    "node": "Roto",
    "output": "rgba"
+  },
+  "clip_intersect_mask": {
+   "bg": {
+    "color": [
+     0.2,
+     0.4,
+     0.6,
+     1.0
+    ],
+    "crop": [
+     30,
+     0,
+     70,
+     100
+    ]
+   },
+   "clip": "intersect",
+   "doc": "Clip To intersect bbox+format with a Mask (left 55 px), over a background cropped to 30-70 in x (black outside): with a Mask, only the shape is clipped, and the mask mixes the clipped output with the background; the shape (x 10-90) shows where the mask is 1, clipped to x 29-55 (the crop's one-pixel black border included, as in clip_intersect), and the background where the mask is 0 (measured with the reference host); past the format, where the mask is 1, Natron is black and the reference host repeats the last column of the format (clip_mask_island_past, clip_mask_edge_repeat)",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       10,
+       40,
+       10,
+       40,
+       10,
+       40
+      ],
+      [
+       90,
+       40,
+       90,
+       40,
+       90,
+       40
+      ],
+      [
+       90,
+       60,
+       90,
+       60,
+       90,
+       60
+      ],
+      [
+       10,
+       60,
+       10,
+       60,
+       10,
+       60
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "mask": {
+    "box": [
+     0,
+     0,
+     55,
+     100
+    ]
+   },
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "clip_intersect_paint": {
+   "bg": {
+    "color": [
+     0.2,
+     0.4,
+     0.6,
+     1.0
+    ],
+    "crop": [
+     30,
+     0,
+     70,
+     100
+    ]
+   },
+   "clip": "intersect",
+   "doc": "Clip To intersect bbox+format clips paint strokes too: a solid stroke from x -20 to 128 at y 50, size 12, over a background cropped to 30-70 in x (black outside); it is clipped to x 29-70, the crop's one-pixel black border included",
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       -20,
+       50,
+       1.0
+      ],
+      [
+       -16,
+       50,
+       1.0
+      ],
+      [
+       -12,
+       50,
+       1.0
+      ],
+      [
+       -8,
+       50,
+       1.0
+      ],
+      [
+       -4,
+       50,
+       1.0
+      ],
+      [
+       0,
+       50,
+       1.0
+      ],
+      [
+       4,
+       50,
+       1.0
+      ],
+      [
+       8,
+       50,
+       1.0
+      ],
+      [
+       12,
+       50,
+       1.0
+      ],
+      [
+       16,
+       50,
+       1.0
+      ],
+      [
+       20,
+       50,
+       1.0
+      ],
+      [
+       24,
+       50,
+       1.0
+      ],
+      [
+       28,
+       50,
+       1.0
+      ],
+      [
+       32,
+       50,
+       1.0
+      ],
+      [
+       36,
+       50,
+       1.0
+      ],
+      [
+       40,
+       50,
+       1.0
+      ],
+      [
+       44,
+       50,
+       1.0
+      ],
+      [
+       48,
+       50,
+       1.0
+      ],
+      [
+       52,
+       50,
+       1.0
+      ],
+      [
+       56,
+       50,
+       1.0
+      ],
+      [
+       60,
+       50,
+       1.0
+      ],
+      [
+       64,
+       50,
+       1.0
+      ],
+      [
+       68,
+       50,
+       1.0
+      ],
+      [
+       72,
+       50,
+       1.0
+      ],
+      [
+       76,
+       50,
+       1.0
+      ],
+      [
+       80,
+       50,
+       1.0
+      ],
+      [
+       84,
+       50,
+       1.0
+      ],
+      [
+       88,
+       50,
+       1.0
+      ],
+      [
+       92,
+       50,
+       1.0
+      ],
+      [
+       96,
+       50,
+       1.0
+      ],
+      [
+       100,
+       50,
+       1.0
+      ],
+      [
+       104,
+       50,
+       1.0
+      ],
+      [
+       108,
+       50,
+       1.0
+      ],
+      [
+       112,
+       50,
+       1.0
+      ],
+      [
+       116,
+       50,
+       1.0
+      ],
+      [
+       120,
+       50,
+       1.0
+      ],
+      [
+       124,
+       50,
+       1.0
+      ],
+      [
+       128,
+       50,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 12.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "clip_mask_edge_repeat": {
+   "bg": {
+    "color": [
+     0.2,
+     0.4,
+     0.6,
+     1.0
+    ],
+    "rect": {
+     "box": [
+      110,
+      0,
+      130,
+      100
+     ],
+     "color": [
+      0.7,
+      0.7,
+      0.7,
+      1.0
+     ],
+     "expand": true
+    },
+    "translate": [
+     30,
+     0
+    ]
+   },
+   "clip": "format",
+   "doc": "clip_mask_island_past over a background whose column 99 is not black: a background of 0.2 moved to x 30-130, with a rectangle of 0.7 from x 110 to 130; with Clip To format and a Mask that is 1 everywhere, the reference host repeats column 99 of its output (0.2) past the format, out to the end of the background (x 130), over the island and the rectangle; Natron is black there, as clip_mask_island_past measures where the repetition is black",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       70,
+       40,
+       70,
+       40,
+       70,
+       40
+      ],
+      [
+       85,
+       40,
+       85,
+       40,
+       85,
+       40
+      ],
+      [
+       85,
+       60,
+       85,
+       60,
+       85,
+       60
+      ],
+      [
+       70,
+       60,
+       70,
+       60,
+       70,
+       60
+      ]
+     ],
+     "type": "bezier"
+    },
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       104,
+       40,
+       104,
+       40,
+       104,
+       40
+      ],
+      [
+       110,
+       40,
+       110,
+       40,
+       110,
+       40
+      ],
+      [
+       110,
+       60,
+       110,
+       60,
+       110,
+       60
+      ],
+      [
+       104,
+       60,
+       104,
+       60,
+       104,
+       60
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "known": {
+    "exclude": [
+     40,
+     0,
+     71,
+     100
+    ],
+    "exclude_value": 0.0,
+    "note": "past the format, with Clip To format and a Mask, the reference host repeats the last column of the format out to the end of the background's region (x 100-130, compared at x 40-70), a defect that Natron doesn't copy: it is black there (measured with Natron 2.6 on Linux x86_64: largest difference over the flat regions 1, mean and signed 0.1705, 31 columns of 0.2, 0.4, 0.6, 1), and its twin compares the image without those columns, where Natron must stay black (within 0.01, no NaN), NatronGitHub/Natron#2330"
+   },
+   "mask": {
+    "box": [
+     -60,
+     -60,
+     220,
+     160
+    ],
+    "expand": true
+   },
+   "node": "Roto",
+   "output": "rgba",
+   "shift": [
+    -60,
+    0
+   ]
+  },
+  "clip_mask_island_past": {
+   "bg": {
+    "color": [
+     0.2,
+     0.4,
+     0.6,
+     1.0
+    ],
+    "crop": [
+     30,
+     0,
+     90,
+     100
+    ],
+    "rect": {
+     "box": [
+      110,
+      0,
+      130,
+      100
+     ],
+     "color": [
+      0.7,
+      0.7,
+      0.7,
+      1.0
+     ],
+     "expand": true
+    }
+   },
+   "clip": "format",
+   "doc": "Clip To format with a Mask that is 1 everywhere (past the format too), moved by -60 in x by a Transform after the node, to compare x 60-159: a square at x 70-85 inside the format, and an island at x 104-110 past it, over a background of 0.2 from x 30 to 90 (black from 90 to 110, so that column 99 is black) with a rectangle of 0.7 from x 110 to 130: past the format, the reference host repeats column 99 of its output, here black, out to the end of the background (x 130), so neither the island nor the background shows there, as in Natron, which is black there; the region of definition grows by the background's, where the mask mixes it in; clip_mask_edge_repeat has a column 99 that is not black",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       70,
+       40,
+       70,
+       40,
+       70,
+       40
+      ],
+      [
+       85,
+       40,
+       85,
+       40,
+       85,
+       40
+      ],
+      [
+       85,
+       60,
+       85,
+       60,
+       85,
+       60
+      ],
+      [
+       70,
+       60,
+       70,
+       60,
+       70,
+       60
+      ]
+     ],
+     "type": "bezier"
+    },
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       104,
+       40,
+       104,
+       40,
+       104,
+       40
+      ],
+      [
+       110,
+       40,
+       110,
+       40,
+       110,
+       40
+      ],
+      [
+       110,
+       60,
+       110,
+       60,
+       110,
+       60
+      ],
+      [
+       104,
+       60,
+       104,
+       60,
+       104,
+       60
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "mask": {
+    "box": [
+     -60,
+     -60,
+     220,
+     160
+    ],
+    "expand": true
+   },
+   "node": "Roto",
+   "output": "rgba",
+   "shift": [
+    -60,
+    0
+   ]
+  },
+  "clip_wedge_none": {
+   "bg": {
+    "color": [
+     0.2,
+     0.4,
+     0.6,
+     1.0
+    ],
+    "translate": [
+     30,
+     0
+    ]
+   },
+   "clip": "none",
+   "doc": "No Clip: a wedge from x -20 to 150 (y 20 to 30, its top rising to y 60 at x 150) over a background moved to x 30-130; inside the format, both hosts draw the whole shape over the background",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       -20,
+       20,
+       -20,
+       20,
+       -20,
+       20
+      ],
+      [
+       150,
+       20,
+       150,
+       20,
+       150,
+       20
+      ],
+      [
+       150,
+       60,
+       150,
+       60,
+       150,
+       60
+      ],
+      [
+       100,
+       30,
+       100,
+       30,
+       100,
+       30
+      ],
+      [
+       -20,
+       30,
+       -20,
+       30,
+       -20,
+       30
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "clip_wedge_none_past": {
+   "bg": {
+    "color": [
+     0.2,
+     0.4,
+     0.6,
+     1.0
+    ],
+    "translate": [
+     30,
+     0
+    ]
+   },
+   "clip": "none",
+   "doc": "clip_wedge_none, moved by -60 in x by a Transform after the node, to compare x 60-159, past the format: the reference host draws the whole wedge there, as Natron does (a file that it writes from the node directly repeats the edge pixels of the wedge past the format instead)",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       -20,
+       20,
+       -20,
+       20,
+       -20,
+       20
+      ],
+      [
+       150,
+       20,
+       150,
+       20,
+       150,
+       20
+      ],
+      [
+       150,
+       60,
+       150,
+       60,
+       150,
+       60
+      ],
+      [
+       100,
+       30,
+       100,
+       30,
+       100,
+       30
+      ],
+      [
+       -20,
+       30,
+       -20,
+       30,
+       -20,
+       30
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba",
+   "shift": [
+    -60,
+    0
+   ]
   },
   "clone_time_offset": {
    "bg": {
@@ -2112,6 +2870,307 @@
      100
     ]
    },
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "open_clip_intersect": {
+   "bg": {
+    "color": [
+     0.2,
+     0.4,
+     0.6,
+     1.0
+    ],
+    "crop": [
+     30,
+     0,
+     70,
+     100
+    ]
+   },
+   "clip": "intersect",
+   "doc": "Clip To intersect bbox+format: an open Bezier across a background cropped to 30-70 in x (black outside), from (5, 50) to (95, 50), brush size 20; it is clipped to x 29-70, the crop's one-pixel black border included",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "opacity": 1.0,
+     "open": true,
+     "operator": "over",
+     "points": [
+      [
+       5,
+       50,
+       5,
+       50,
+       5,
+       50
+      ],
+      [
+       95,
+       50,
+       95,
+       50,
+       95,
+       50
+      ]
+     ],
+     "size": 20.0,
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "open_curve": {
+   "doc": "an open Bezier, an S curve from (15, 25) to (85, 75), painted with a brush of size 12 (the reference host's open spline of width 6, round ends, no feather)",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "opacity": 1.0,
+     "open": true,
+     "operator": "over",
+     "points": [
+      [
+       15,
+       25,
+       15,
+       25,
+       45,
+       25
+      ],
+      [
+       85,
+       75,
+       55,
+       75,
+       85,
+       75
+      ]
+     ],
+     "size": 12.0,
+     "type": "bezier"
+    }
+   ],
+   "known": {
+    "bound": {
+     "mean": 0.0066,
+     "signed": 0.0048
+    },
+    "note": "Natron paints an open Bezier with its brush (round dabs along the curve), the reference host draws an open spline as a ribbon: Natron's edge is up to about half a pixel further out along the sides and up to a pixel short at the round ends (measured with Natron 2.6 on Linux x86_64: largest difference 0, mean 0.0060, signed 0.0043), NatronGitHub/Natron#2330"
+   },
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "open_curve_color": {
+   "bg": {
+    "color": [
+     0.2,
+     0.4,
+     0.6,
+     1.0
+    ]
+   },
+   "doc": "an open Bezier, an arc through (10, 50), (50, 80) and (90, 50), orange at opacity 0.7, brush size 16, over a blue background",
+   "items": [
+    {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "opacity": 0.7,
+     "open": true,
+     "operator": "over",
+     "points": [
+      [
+       10,
+       50,
+       10,
+       50,
+       10,
+       65
+      ],
+      [
+       50,
+       80,
+       30,
+       80,
+       70,
+       80
+      ],
+      [
+       90,
+       50,
+       90,
+       65,
+       90,
+       50
+      ]
+     ],
+     "size": 16.0,
+     "type": "bezier"
+    }
+   ],
+   "known": {
+    "bound": {
+     "max": 0.27,
+     "mean": 0.0195,
+     "signed": 0.0083
+    },
+    "note": "Natron paints an open Bezier with its brush (round dabs along the curve), the reference host draws an open spline as a ribbon: Natron's edge is up to about half a pixel further out along the sides and up to a pixel short at the round ends (measured with Natron 2.6 on Linux x86_64: largest difference 0.24, at an end, mean 0.0177, signed 0.0075), NatronGitHub/Natron#2330"
+   },
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "open_paint": {
+   "bg": {
+    "color": [
+     0.2,
+     0.4,
+     0.6,
+     1.0
+    ]
+   },
+   "doc": "open_curve in a RotoPaint node",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "opacity": 1.0,
+     "open": true,
+     "operator": "over",
+     "points": [
+      [
+       15,
+       25,
+       15,
+       25,
+       45,
+       25
+      ],
+      [
+       85,
+       75,
+       55,
+       75,
+       85,
+       75
+      ]
+     ],
+     "size": 12.0,
+     "type": "bezier"
+    }
+   ],
+   "known": {
+    "bound": {
+     "mean": 0.003,
+     "signed": 0.0022
+    },
+    "note": "Natron paints an open Bezier with its brush (round dabs along the curve), the reference host draws an open spline as a ribbon: Natron's edge is up to about half a pixel further out along the sides and up to a pixel short at the round ends (measured with Natron 2.6 on Linux x86_64: largest difference 0, mean 0.0027, signed 0.0019), NatronGitHub/Natron#2330"
+   },
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "open_polyline": {
+   "doc": "an open Bezier with three corner points, (20, 30), (50, 75) and (80, 30), brush size 10: the two segments meet at an angle at (50, 75)",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "opacity": 1.0,
+     "open": true,
+     "operator": "over",
+     "points": [
+      [
+       20,
+       30,
+       20,
+       30,
+       20,
+       30
+      ],
+      [
+       50,
+       75,
+       50,
+       75,
+       50,
+       75
+      ],
+      [
+       80,
+       30,
+       80,
+       30,
+       80,
+       30
+      ]
+     ],
+     "size": 10.0,
+     "type": "bezier"
+    }
+   ],
+   "known": {
+    "bound": {
+     "mean": 0.0037
+    },
+    "note": "Natron paints an open Bezier with its brush (round dabs along the curve), the reference host draws an open spline as a ribbon: Natron's edge is up to about half a pixel further out along the sides and up to a pixel short at the round ends (measured with Natron 2.6 on Linux x86_64: largest difference 0, mean 0.0034, signed 0.0014), NatronGitHub/Natron#2330"
+   },
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "open_square_caps": {
+   "doc": "open_curve with square ends (the reference host's start and end types), which Natron's open Beziers don't have",
+   "items": [
+    {
+     "caps": [
+      "square",
+      "square"
+     ],
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "opacity": 1.0,
+     "open": true,
+     "operator": "over",
+     "points": [
+      [
+       15,
+       25,
+       15,
+       25,
+       45,
+       25
+      ],
+      [
+       85,
+       75,
+       55,
+       75,
+       85,
+       75
+      ]
+     ],
+     "size": 12.0,
+     "type": "bezier"
+    }
+   ],
    "node": "Roto",
    "output": "alpha"
   },

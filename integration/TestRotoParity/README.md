@@ -2,16 +2,30 @@
 
 Roto and RotoPaint against the reference compositing host, scene by scene.
 
-- `cases.json`: 105 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the
-  bottom up), the background (`"channels": "alpha"` for an alpha-only one, `"crop": [x1, y1, x2, y2]` for one cropped
-  to that box, black outside, `"extent": [x1, y1, x2, y2]` for one larger than the format), mask and frames,
-  optionally a Merge that takes the node as its A input over a plate (`merge`), and the reference host's Clip To
-  (`clip`: `format` (its default), `none`, `bbox`, `union` or `intersect`, the last two with the format). Natron's
-  Roto never clips its output. The comparison covers only the format, where `none`, `format` and `union` give the same
-  pixels, so only `format` has a case; `bbox` and `intersect` can't be set up in Natron. There are no open shapes:
-  measured with the reference host 17.1v3, its Python API, which makes the references, can't make an open spline
-  (`refgen.py` refuses an `open` shape). Bezier points are `x, y, left tangent x, y, right tangent x, y` in absolute
-  coordinates (feather points the same); `broken` lists the points whose tangents are broken (not aligned), and
+- `cases.json`: 117 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the bottom
+  up), the background (`"channels": "alpha"` for an alpha-only one, `"crop": [x1, y1, x2, y2]` for one cropped to that
+  box, black outside, `"extent": [x1, y1, x2, y2]` for one larger than the format), mask and frames, optionally a Merge
+  that takes the node as its A input over a plate (`merge`), and the reference host's Clip To (`clip`: `format` (its
+  default, and Natron's), `none`, `bbox`, `union` or `intersect`, the last two with the format), which sets Natron's
+  Clip To to the same option. The format of the
+  background is the project's, or `"format": [w, h]` (from 0, 0): `clip_format` uses a smaller one, so that Clip To
+  format clips to it; `"translate": [x, y]` moves the background by whole pixels. `"shift": [x, y]` moves the output
+  by whole pixels before it is compared, so that a case can compare what lies past the format. `"expand": true` lets
+  the rectangle of a background, or the mask, reach past the format (the reference host's Rectangle is clipped to the
+  format unless it is set to No Clip; Natron's Rectangle then expands its region of definition). With a Mask that is 1
+  past the format and Clip To format, the output's region of definition covers the background's, and past the format
+  the reference host repeats the last column of the format out to its end, over the shapes and the background there:
+  a defect that Natron doesn't copy (it is black there). `clip_mask_island_past`, whose column 99 is black, passes;
+  `clip_mask_edge_repeat`, whose column 99 is not, is a known failure, and its twin leaves out the repeated columns.
+  With No Clip and no Mask, a file that the reference host writes from the node directly repeats, past the format,
+  the edge pixels of a shape that crosses the format edge; through a Transform after the node
+  (`clip_wedge_none_past`, a shape from x -20 to 150), the whole shape is there, as in Natron: that repetition comes
+  from the writing, not from the node.
+  Open shapes (`"open": true`) are painted in Natron with the brush, of size `size` and hardness 1; the reference host
+  draws them as open splines of width `size / 2` (its width goes from the curve to the edge, measured), with round
+  ends unless `caps` says `square`. Its Python API can't make an open spline: `refgen.py` writes its curves script
+  (see `../../parity/nuke/roto/README.md`). Bezier points are `x, y, left tangent x, y, right tangent x, y` in
+  absolute coordinates (feather points the same); `broken` lists the points whose tangents are broken (not aligned), and
   `falloff_curve` is the feather's fall-off curve (Natron's name: `linear`, `easeIn`, `easeOut`, `smooth`). Stroke
   points are `x, y, pressure`. A Roto with an alpha output has only its alpha compared, unless the case says
   `"compare": "rgba"` (the black colour channels of an alpha-only output).
@@ -31,7 +45,10 @@ Roto and RotoPaint against the reference compositing host, scene by scene.
   lacks fails with the reason (the script probes the Python API that would add it). The known differences are in
   `../known_failures/common.txt`, each with its NatronGitHub/Natron issue. A case that differs from the reference host
   also has a twin, `TestRotoParity/<case>_bound`, which must pass: its tolerance (`known.bound` in `cases.json`) is
-  set just above the largest difference measured on the CI platforms, so that a difference that grows fails, and
+  set just above the largest difference measured on the CI platforms, so that a difference that grows fails, or it
+  compares the image without the box where the images differ (`known.exclude`, x1 y1 x2 y2 in pixels of the compared
+  image, rows from the bottom) and checks that Natron's render in the box stays within 0.01 of `known.exclude_value`,
+  what Natron draws there (a NaN fails), and
   `known.note` says what differs, by how much, why, and the issue (the rules: `../../parity/README.md`). A case that
   can't be built has nothing to measure, so it has no twin. A failed case leaves its render and its reference in the
   failures folder (`TestRotoParity-<case>_<frame>-output.png`, `-reference.png`).
