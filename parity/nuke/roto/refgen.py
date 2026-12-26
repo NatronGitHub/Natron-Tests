@@ -352,14 +352,18 @@ def open_spline_script(item, name):
     The reference host's Python API can't make an open spline (17.1v3: it takes the open flag, but the shape then
     renders as a closed fill, or not at all), so the script is written as the host writes one, copied from an open
     spline drawn with the Open Spline tool in its GUI and saved (gui_openspline.py): the flags of the curve group and
-    of its curve (OPEN_SPLINE_GROUP_FLAGS, OPEN_SPLINE_CURVE_FLAGS), each point's width factor (osw, 1) and feather
-    (osf, 0), the feather curve "idem", and the spline's pivot (spx, spy), which the GUI set to the centre of the
+    of its curve (OPEN_SPLINE_GROUP_FLAGS, OPEN_SPLINE_CURVE_FLAGS), each point's width factor (osw, item["widths"],
+    1 by default) and feather (osf, in pixels, item["feathers"], 0 by default), the feather curve "idem", and the spline's pivot (spx, spy), which the GUI set to the centre of the
     format. The transform is the identity: the GUI saved the shape's centre in it ({tx 1 54.5 27.6}), which an
     identity transform doesn't use, so it is written as {tx 1 0 0}."""
     points = []
-    for p in item["points"]:
+    widths, feathers = item.get("widths", []), item.get("feathers", [])
+    for i, p in enumerate(item["points"]):
+        w = widths[i] if i < len(widths) else 1.
+        f = feathers[i] if i < len(feathers) else 0.
         points += ["{%s %s}" % (float_hex(p[2] - p[0]), float_hex(p[3] - p[1])),
-                   "{{a osw\n {{1 x3f800000}}\t osf\n {{1 0}}}     %s %s}" % (float_hex(p[0]), float_hex(p[1])),
+                   "{{a osw\n {{1 %s}}\t osf\n {{1 %s}}}     %s %s}" % (float_hex(w), float_hex(f), float_hex(p[0]),
+                                                                      float_hex(p[1])),
                    "{%s %s}" % (float_hex(p[4] - p[0]), float_hex(p[5] - p[1]))]
     start, end = (CAPS[c] for c in item.get("caps", ["round", "round"]))
     fmt = nuke.root().format()

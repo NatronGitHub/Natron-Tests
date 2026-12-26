@@ -233,8 +233,8 @@ def set_points(bezier, frame, points, feather_points):
 
 
 def add_open_bezier(roto, item, frame):
-    """An open Bezier along item["points"], painted with the brush of size item["size"] and hardness 1 (a hard edge),
-    where the reference host draws an open spline of width item["size"] / 2."""
+    """An open Bezier along item["points"], drawn as the reference host's open spline: a ribbon of width
+    item["size"] / 2 on each side of the curve, with the ends of item["caps"] (rounded unless "square")."""
     points = item["points"]
     bezier = roto.createOpenBezier(points[0][0], points[0][1], frame)
     check(bezier is not None, "createOpenBezier() failed")
@@ -244,10 +244,14 @@ def add_open_bezier(roto, item, frame):
         bezier.setPointAtIndex(i, frame, *p)
     for i in item.get("broken", []):
         bezier.setPointBroken(i, True)
-    bezier.getParam("brushSize").set(item["size"])
-    bezier.getParam("brushHardness").set(1.)
-    if any(cap != "round" for cap in item.get("caps", ())):
-        raise Unsupported("open Beziers have only round ends, no start or end type (NatronGitHub/Natron#2330)")
+    bezier.getParam("openSplineWidth").set(item["size"] / 2.)
+    # the width factors and feathers of the points (1 and 0 by default)
+    for i, w in enumerate(item.get("widths", [])):
+        bezier.setPointOpenSplineWidth(i, w)
+    for i, f in enumerate(item.get("feathers", [])):
+        bezier.setPointOpenSplineFeather(i, f)
+    for name, cap in zip(("openSplineStartType", "openSplineEndType"), item.get("caps", ("round", "round"))):
+        set_choice(bezier.getParam(name), {"round": "rounded", "square": "square"}[cap])
     bezier.setOpacity(item["opacity"], frame)
     bezier.setColor(frame, *item["color"])
     set_choice(bezier.getCompositingOperatorParam(), item["operator"])

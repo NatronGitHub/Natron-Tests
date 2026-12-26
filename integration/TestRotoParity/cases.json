@@ -2889,7 +2889,7 @@
     ]
    },
    "clip": "intersect",
-   "doc": "Clip To intersect bbox+format: an open Bezier across a background cropped to 30-70 in x (black outside), from (5, 50) to (95, 50), brush size 20; it is clipped to x 29-70, the crop's one-pixel black border included",
+   "doc": "Clip To intersect bbox+format: an open Bezier across a background cropped to 30-70 in x (black outside), from (5, 50) to (95, 50), of width 10 (its size 20 is the full width); it is clipped to x 29-70, the crop's one-pixel black border included",
    "items": [
     {
      "color": [
@@ -2926,7 +2926,7 @@
    "output": "rgba"
   },
   "open_curve": {
-   "doc": "an open Bezier, an S curve from (15, 25) to (85, 75), painted with a brush of size 12 (the reference host's open spline of width 6, round ends, no feather)",
+   "doc": "an open Bezier, an S curve from (15, 25) to (85, 75), of size 12: a ribbon of width 6 on each side of the curve, with rounded ends and no feather, as the reference host's open spline",
    "items": [
     {
      "color": [
@@ -2959,13 +2959,6 @@
      "type": "bezier"
     }
    ],
-   "known": {
-    "bound": {
-     "mean": 0.0066,
-     "signed": 0.0048
-    },
-    "note": "Natron paints an open Bezier with its brush (round dabs along the curve), the reference host draws an open spline as a ribbon: Natron's edge is up to about half a pixel further out along the sides and up to a pixel short at the round ends (measured with Natron 2.6 on Linux x86_64: largest difference 0, mean 0.0060, signed 0.0043), NatronGitHub/Natron#2330"
-   },
    "node": "Roto",
    "output": "alpha"
   },
@@ -2978,7 +2971,7 @@
      1.0
     ]
    },
-   "doc": "an open Bezier, an arc through (10, 50), (50, 80) and (90, 50), orange at opacity 0.7, brush size 16, over a blue background",
+   "doc": "an open Bezier, an arc through (10, 50), (50, 80) and (90, 50), orange at opacity 0.7, size 16, over a blue background",
    "items": [
     {
      "color": [
@@ -3019,14 +3012,6 @@
      "type": "bezier"
     }
    ],
-   "known": {
-    "bound": {
-     "max": 0.27,
-     "mean": 0.0195,
-     "signed": 0.0083
-    },
-    "note": "Natron paints an open Bezier with its brush (round dabs along the curve), the reference host draws an open spline as a ribbon: Natron's edge is up to about half a pixel further out along the sides and up to a pixel short at the round ends (measured with Natron 2.6 on Linux x86_64: largest difference 0.24, at an end, mean 0.0177, signed 0.0075), NatronGitHub/Natron#2330"
-   },
    "node": "Roto",
    "output": "rgba"
   },
@@ -3072,18 +3057,11 @@
      "type": "bezier"
     }
    ],
-   "known": {
-    "bound": {
-     "mean": 0.003,
-     "signed": 0.0022
-    },
-    "note": "Natron paints an open Bezier with its brush (round dabs along the curve), the reference host draws an open spline as a ribbon: Natron's edge is up to about half a pixel further out along the sides and up to a pixel short at the round ends (measured with Natron 2.6 on Linux x86_64: largest difference 0, mean 0.0027, signed 0.0019), NatronGitHub/Natron#2330"
-   },
    "node": "RotoPaint",
    "output": "rgba"
   },
   "open_polyline": {
-   "doc": "an open Bezier with three corner points, (20, 30), (50, 75) and (80, 30), brush size 10: the two segments meet at an angle at (50, 75)",
+   "doc": "an open Bezier with three corner points, (20, 30), (50, 75) and (80, 30), size 10: the two segments meet at an angle at (50, 75)",
    "items": [
     {
      "color": [
@@ -3124,17 +3102,11 @@
      "type": "bezier"
     }
    ],
-   "known": {
-    "bound": {
-     "mean": 0.0037
-    },
-    "note": "Natron paints an open Bezier with its brush (round dabs along the curve), the reference host draws an open spline as a ribbon: Natron's edge is up to about half a pixel further out along the sides and up to a pixel short at the round ends (measured with Natron 2.6 on Linux x86_64: largest difference 0, mean 0.0034, signed 0.0014), NatronGitHub/Natron#2330"
-   },
    "node": "Roto",
    "output": "alpha"
   },
   "open_square_caps": {
-   "doc": "open_curve with square ends (the reference host's start and end types), which Natron's open Beziers don't have",
+   "doc": "open_curve with square ends (Start Type and End Type)",
    "items": [
     {
      "caps": [
@@ -3168,6 +3140,98 @@
       ]
      ],
      "size": 12.0,
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "open_taper_feather": {
+   "doc": "a held-out open Bezier with per-point widths and feathers (added after the ribbon was fitted to the other cases): an S curve through three points of width factors 1.5, 0.5 and 1 and feathers 0, 4 and 2 px, of size 16 (a ribbon of width 8 times the factor on each side)",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "feathers": [
+      0.0,
+      4.0,
+      2.0
+     ],
+     "opacity": 1.0,
+     "open": true,
+     "operator": "over",
+     "points": [
+      [
+       15,
+       40,
+       15,
+       40,
+       30,
+       62
+      ],
+      [
+       50,
+       55,
+       38,
+       55,
+       62,
+       55
+      ],
+      [
+       85,
+       40,
+       72,
+       62,
+       85,
+       40
+      ]
+     ],
+     "size": 16.0,
+     "type": "bezier",
+     "widths": [
+      1.5,
+      0.5,
+      1.0
+     ]
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "open_tight_curve": {
+   "doc": "a held-out open Bezier (added after the ribbon was fitted to the other cases): a C curve from (65, 40) to (65, 60) through (42.5, 50), of size 32 (a ribbon of width 16), whose radius of curvature at its apex (5 px) is smaller than its width, so that the inner side of the ribbon folds over itself",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "opacity": 1.0,
+     "open": true,
+     "operator": "over",
+     "points": [
+      [
+       65,
+       40,
+       65,
+       40,
+       35,
+       40
+      ],
+      [
+       65,
+       60,
+       35,
+       60,
+       65,
+       60
+      ]
+     ],
+     "size": 32.0,
      "type": "bezier"
     }
    ],

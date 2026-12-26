@@ -2,7 +2,7 @@
 
 Roto and RotoPaint against the reference compositing host, scene by scene.
 
-- `cases.json`: 117 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the bottom
+- `cases.json`: 119 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the bottom
   up), the background (`"channels": "alpha"` for an alpha-only one, `"crop": [x1, y1, x2, y2]` for one cropped to that
   box, black outside, `"extent": [x1, y1, x2, y2]` for one larger than the format), mask and frames, optionally a Merge
   that takes the node as its A input over a plate (`merge`), and the reference host's Clip To (`clip`: `format` (its
@@ -21,9 +21,10 @@ Roto and RotoPaint against the reference compositing host, scene by scene.
   the edge pixels of a shape that crosses the format edge; through a Transform after the node
   (`clip_wedge_none_past`, a shape from x -20 to 150), the whole shape is there, as in Natron: that repetition comes
   from the writing, not from the node.
-  Open shapes (`"open": true`) are painted in Natron with the brush, of size `size` and hardness 1; the reference host
-  draws them as open splines of width `size / 2` (its width goes from the curve to the edge, measured), with round
-  ends unless `caps` says `square`. Its Python API can't make an open spline: `refgen.py` writes its curves script
+  Open shapes (`"open": true`) are drawn, in Natron and in the reference host, as open splines: a ribbon of width
+  `size / 2` on each side of the curve (Natron's Width, the reference host's width), with rounded ends unless `caps`
+  says `square` (Start Type and End Type), and optionally the width factor (`widths`) and the feather in pixels
+  (`feathers`) of each point. Its Python API can't make an open spline: `refgen.py` writes its curves script
   (see `../../parity/nuke/roto/README.md`). Bezier points are `x, y, left tangent x, y, right tangent x, y` in
   absolute coordinates (feather points the same); `broken` lists the points whose tangents are broken (not aligned), and
   `falloff_curve` is the feather's fall-off curve (Natron's name: `linear`, `easeIn`, `easeOut`, `smooth`). Stroke

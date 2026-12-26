@@ -18,7 +18,7 @@ They need the reference host, so they run locally, when a case is added or chang
   (`open_spline_script()`): learnt from one drawn with the Open Spline tool in the host's GUI and saved, by
   `gui_openspline.py` (run with the wrapper's GUI mode, which needs the maintainer's OK or an idle Mac: check
   `/tmp/ff9/gui-ok.sh` first; `NUKE_GUI=1 OUT=/tmp/ff9/openspline ~/ff9/nuke-run.sh
-  gui_openspline.py`; only the saved script is read). Its width is half the case's `size` (Natron's brush size):
+  gui_openspline.py`; only the saved script is read). Its width is half the case's `size`, as Natron's Width:
   measured, the host's width goes from the curve to the edge.
 - `ref2png.py`: run by `NatronRenderer -t`, converts the EXRs of `$CONV_DIR` into the 16-bit PNGs of `$CONV_OUT`
   (ReadOIIO, no colour conversion, no metadata), at the format of `$CASES_JSON` times the case's `render_scale`.
