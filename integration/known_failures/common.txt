@@ -17,7 +17,3 @@ TestRotoParity/roto_motionblur # no shape motion blur, NatronGitHub/Natron#2657
 TestRotoParity/layer_transform # layers have no transform, NatronGitHub/Natron#2657
 TestRotoParity/clip_bbox # the reference host keeps the black-outside border of its Crop black when it clips to the bbox, NatronGitHub/Natron#2330
 TestRotoParity/clip_mask_edge_repeat # with Clip To format and a Mask, the reference host repeats the last column of the format past it; Natron is black there, NatronGitHub/Natron#2330
-TestRotoParity/proxy_shape # no render scale for a Write, NatronGitHub/Natron#2413
-
-# TestRotoPaintParity (RotoPaint strokes against the reference host, NatronGitHub/Natron#2330): one line per case.
-TestRotoPaintParity/rp_proxy # NatronRenderer can't render at a render scale (proxy), NatronGitHub/Natron#2413
