@@ -13,6 +13,13 @@ They need the reference host, so they run locally, when a case is added or chang
   with 1 if a case failed (the wrapper failed or wrote no log; the log has no `RESULT` line, or one that can't be
   read; the `RESULT` has an error, a warning, which would make the reference wrong, or no EXR), with 2 on a usage
   error.
+- Open splines: the reference host's Python API can't make one (17.1v3: it takes the open flag, but the shape then
+  renders as a closed fill, or not at all), so `refgen.py` writes its curves script as the host writes an open spline
+  (`open_spline_script()`): learnt from one drawn with the Open Spline tool in the host's GUI and saved, by
+  `gui_openspline.py` (run with the wrapper's GUI mode, which needs the maintainer's OK or an idle Mac: check
+  `/tmp/ff9/gui-ok.sh` first; `NUKE_GUI=1 OUT=/tmp/ff9/openspline ~/ff9/nuke-run.sh
+  gui_openspline.py`; only the saved script is read). Its width is half the case's `size`, as Natron's Width:
+  measured, the host's width goes from the curve to the edge.
 - `ref2png.py`: run by `NatronRenderer -t`, converts the EXRs of `$CONV_DIR` into the 16-bit PNGs of `$CONV_OUT`
   (ReadOIIO, no colour conversion, no metadata), at the format of `$CASES_JSON` times the case's `render_scale`.
 

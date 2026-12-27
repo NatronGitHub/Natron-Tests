@@ -24,7 +24,8 @@ a plate.
 A case whose scene uses a feature that Natron lacks fails with the reason; the script probes the Python API that the
 feature's issue would add, so that a fix shows as UNEXPECTED PASS. Known failures are listed in ../known_failures/
 with their issue, as for every test of this repository. A case that differs from the reference host also has a
-passing twin, "<case>_bound", at the looser tolerance of its "known" entry (see bound_line()).
+passing twin, "<case>_bound", at the looser tolerance of its "known" entry, or on the image without the region where
+they differ, where it checks Natron's own value (see bound_line()).
 
 Env:
 - ROTO_PARITY_DIR: this folder (default: the current directory);
@@ -36,6 +37,7 @@ Env:
   its cases).
 """
 import json
+import math
 import os
 import shutil
 import struct
@@ -51,7 +53,8 @@ HERE = os.environ.get("ROTO_PARITY_DIR") or os.getcwd()  # NatronRenderer -t def
 NAME = os.environ.get("ROTO_PARITY_NAME") or "TestRotoParity"  # the prefix of the results
 FORMAT = "RotoParity"
 PLUGINS = ("net.sf.openfx.RotoPlugin", "net.sf.openfx.MergePlugin", "net.sf.openfx.ConstantPlugin",
-           "net.sf.openfx.Rectangle", "net.sf.openfx.CropPlugin", "fr.inria.openfx.WriteOIIO")
+           "net.sf.openfx.Rectangle", "net.sf.openfx.CropPlugin", "net.sf.openfx.TransformPlugin",
+           "fr.inria.openfx.WriteOIIO")
 STROKES = {
     "solid": "eRotoStrokeTypeSolid", "eraser": "eRotoStrokeTypeEraser", "clone": "eRotoStrokeTypeClone",
     "reveal": "eRotoStrokeTypeReveal", "blur": "eRotoStrokeTypeBlur", "sharpen": "eRotoStrokeTypeSharpen",
@@ -151,12 +154,24 @@ def set_choice(param, option):
 
 
 def make_background(app, bg):
-    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha"), with an optional rectangle on it (box x1 y1
-    x2 y2, color, keys frame: box), cropped to bg["crop"] (x1 y1 x2 y2, black outside) if set."""
+    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha"), of the format bg["format"] (w h, from 0 0)
+    if set, else the project's, over bg["extent"] (x1 y1 x2 y2, larger than the format) if set, cropped to bg["crop"]
+    (x1 y1 x2 y2, black outside) if set, and moved by bg["translate"] (whole pixels) if set, then with an optional
+    rectangle on it (bg["rect"]: box x1 y1 x2 y2, color, keys frame: box), which is neither cropped nor moved."""
     constant = app.createNode("net.sf.openfx.ConstantPlugin")
     constant.getParam("color").set(*bg["color"])
+    if "format" in bg:  # the Constant's region of definition, and its format (reformat)
+        set_choice(constant.getParam("extent"), "size")
+        constant.getParam("bottomLeft").set(0., 0.)
+        constant.getParam("size").set(*bg["format"])
+        constant.getParam("reformat").set(True)
     if bg.get("channels") == "alpha":  # an alpha-only image
         set_choice(constant.getParam("outputComponents"), "Alpha")
+    if "extent" in bg:  # larger than the format: x1 y1 x2 y2
+        x1, y1, x2, y2 = bg["extent"]
+        set_choice(constant.getParam("extent"), "size")
+        constant.getParam("bottomLeft").set(x1, y1)
+        constant.getParam("size").set(x2 - x1, y2 - y1)
     if "crop" in bg:
         x1, y1, x2, y2 = bg["crop"]
         crop = app.createNode("net.sf.openfx.CropPlugin")
@@ -167,6 +182,8 @@ def make_background(app, bg):
         # reference host too (it repeats the edge pixels of an image outside its region of definition)
         crop.getParam("blackOutside").set(True)
         constant = crop
+    if "translate" in bg:
+        constant = translated(app, constant, bg["translate"])
     if "rect" not in bg:
         return constant
     rect = app.createNode("net.sf.openfx.Rectangle")
@@ -181,10 +198,21 @@ def make_background(app, bg):
             rect.getParam("size").set(x2 - x1, y2 - y1)
     rect.getParam("softness").set(0.)
     # the RoD of the Constant: the reference host's Rectangle doesn't add a transparent border to it, which a blur that
-    # extends the image beyond its edges would spread
-    rect.getParam("expandRoD").set(False)
+    # extends the image beyond its edges would spread; with "expand", the union with the rectangle, which may reach
+    # past the format
+    rect.getParam("expandRoD").set(bool(bg["rect"].get("expand")))
     rect.getParam("color1").set(*bg["rect"]["color"])
     return rect
+
+
+def translated(app, node, offset):
+    """node moved by offset (whole pixels: no filtering)."""
+    transform = app.createNode("net.sf.openfx.TransformPlugin")
+    check(transform is not None, "createNode(Transform) failed")
+    transform.connectInput(0, node)
+    transform.getParam("translate").set(*offset)
+    set_choice(transform.getParam("filter"), "impulse")
+    return transform
 
 
 def set_transform(item, tr, frame=None):
@@ -202,6 +230,34 @@ def set_points(bezier, frame, points, feather_points):
     for i, p in enumerate(points):
         bezier.setPointAtIndex(i, frame, *p)
         bezier.setFeatherPointAtIndex(i, frame, *(feather_points[i] if feather_points else p))
+
+
+def add_open_bezier(roto, item, frame):
+    """An open Bezier along item["points"], drawn as the reference host's open spline: a ribbon of width
+    item["size"] / 2 on each side of the curve, with the ends of item["caps"] (rounded unless "square")."""
+    points = item["points"]
+    bezier = roto.createOpenBezier(points[0][0], points[0][1], frame)
+    check(bezier is not None, "createOpenBezier() failed")
+    for p in points[1:]:
+        bezier.addControlPoint(p[0], p[1])
+    for i, p in enumerate(points):
+        bezier.setPointAtIndex(i, frame, *p)
+    for i in item.get("broken", []):
+        bezier.setPointBroken(i, True)
+    bezier.getParam("openSplineWidth").set(item["size"] / 2.)
+    # the width factors and feathers of the points (1 and 0 by default)
+    for i, w in enumerate(item.get("widths", [])):
+        bezier.setPointOpenSplineWidth(i, w)
+    for i, f in enumerate(item.get("feathers", [])):
+        bezier.setPointOpenSplineFeather(i, f)
+    for name, cap in zip(("openSplineStartType", "openSplineEndType"), item.get("caps", ("round", "round"))):
+        set_choice(bezier.getParam(name), {"round": "rounded", "square": "square"}[cap])
+    bezier.setOpacity(item["opacity"], frame)
+    bezier.setColor(frame, *item["color"])
+    set_choice(bezier.getCompositingOperatorParam(), item["operator"])
+    if "lifetime" in item:
+        set_lifetime(bezier, item["lifetime"])
+    return bezier
 
 
 def add_bezier(roto, item, frame):
@@ -299,8 +355,9 @@ def add_stroke(roto, item):
         set_choice(stroke.getParam("sourceType"), "background 2")
     if "source" in item:
         set_choice(stroke.getParam("sourceType"), item["source"])
-    if "spacing" in item:
-        stroke.getParam("brushSpacing").set(item["spacing"])
+    # the spacing of the reference renders (refgen.py): 0.1 unless the case gives one, also for a Smear stroke, whose
+    # new strokes get 0.05
+    stroke.getParam("brushSpacing").set(item.get("spacing", 0.1))
     if "pressure_hardness" in item:
         stroke.getParam("pressureHardness").set(item["pressure_hardness"])
     if "buildup" in item:
@@ -324,10 +381,6 @@ def add_stroke(roto, item):
     return stroke
 
 
-# the clip types (the reference host's "Clip To") that give the same pixels as Natron's unclipped output: the
-# comparison covers only the format, where not clipping, clipping to the format and clipping to the union of the bbox
-# and the format are the same
-UNCLIPPED = ("format", "none", "union")
 LIFETIMES = {"single": "Single", "from_start": "From start", "to_end": "To end"}
 
 
@@ -353,14 +406,23 @@ def build(app, case):
     node = app.createNode(plugin)
     check(node is not None, "createNode(%s) failed" % plugin)
     if case.get("bg"):
-        node.connectInput(0, make_background(app, case["bg"]))
+        bg = make_background(app, case["bg"])
+        if case.get("bg_transform"):  # a Transform node between the background and the node
+            transform = app.createNode("net.sf.openfx.TransformPlugin")
+            check(transform is not None, "createNode(Transform) failed")
+            transform.connectInput(0, bg)
+            tr = case["bg_transform"]
+            transform.getParam("translate").set(*tr["translate"])
+            bg = transform
+        node.connectInput(0, bg)
     if case.get("bg2"):
         node.connectInput(1, make_background(app, case["bg2"]))
     if case.get("bg3"):
         node.connectInput(2, make_background(app, case["bg3"]))
     if case.get("mask"):
         mask = make_background(app, {"color": [0., 0., 0., 0.],
-                                     "rect": {"box": case["mask"]["box"], "color": [1., 1., 1., 1.]}})
+                                     "rect": {"box": case["mask"]["box"], "color": [1., 1., 1., 1.],
+                                              "expand": case["mask"].get("expand", False)}})
         inputs = [node.getInputLabel(i) for i in range(node.getMaxInputCount())]
         node.connectInput(inputs.index("Mask"), mask)
         node.getParam("enableMask_Mask").set(True)
@@ -370,11 +432,10 @@ def build(app, case):
     node.getParam("NatronOfxParamProcessA").set(True)
     if case.get("premultiply"):
         node.getParam("premultiply").set(True)
-    if case.get("clip", "format") not in UNCLIPPED:
-        # Natron's Roto never clips its output (see UNCLIPPED)
+    if "clip" in case:  # Clip To (by default Format, the reference host's default too)
         param = node.getParam("clipType")
         if param is None:
-            raise Unsupported("the Roto node has no Clip To parameter, clip to %s (NatronGitHub/Natron#2657)"
+            raise Unsupported("the Roto node has no Clip To parameter, clip to %s (NatronGitHub/Natron#2330)"
                               % case["clip"])
         set_choice(param, case["clip"])
     out = node
@@ -384,6 +445,8 @@ def build(app, case):
         set_choice(out.getParam("operation"), case["merge"]["operator"])
         out.connectInput(0, make_background(app, case["merge"]["plate"]))  # B
         out.connectInput(1, node)  # A
+    if case.get("shift"):  # the output moved by shift, to compare what lies past the format
+        out = translated(app, out, case["shift"])
     roto = node.getRotoContext()
     if case.get("layer_transform"):
         layer = roto.createLayer()  # selected: the items go into it
@@ -393,7 +456,12 @@ def build(app, case):
     frame = case.get("frames", [1])[0]
     layers = {}
     for item in case["items"]:
-        made = add_bezier(roto, item, frame) if item["type"] == "bezier" else add_stroke(roto, item)
+        if item["type"] != "bezier":
+            made = add_stroke(roto, item)
+        elif item.get("open"):
+            made = add_open_bezier(roto, item, frame)
+        else:
+            made = add_bezier(roto, item, frame)
         if "layer" in item:
             # its own layer in the base layer, the layers in the order they first appear (the first at the bottom);
             # the item goes on top of its layer, as items do in the base layer
@@ -433,16 +501,20 @@ def render(app, node, outdir, stem, frame, scale=None):
     return w, h, values
 
 
-def compare(case, mine, ref):
+def compare(case, mine, ref, exclude=None):
     """(largest difference over the flat regions of the reference, mean absolute difference, absolute value of the
-    mean signed difference) of the compared channels."""
+    mean signed difference) of the compared channels, leaving out the pixels in the box exclude (x1, y1, x2, y2, in
+    pixels of the compared image, rows from the bottom) if set."""
     w, h, a = mine
     rw, rh, b = ref
     check((w, h) == (rw, rh), "sizes %dx%d and %dx%d" % (w, h, rw, rh))
     channels = (3,) if case.get("compare", case["output"]) == "alpha" else (0, 1, 2, 3)
-    flat_max, total, signed = 0., 0., 0.
+    flat_max, total, signed, count = 0., 0., 0., 0
     for y in range(h):
         for x in range(w):
+            if exclude and exclude[0] <= x < exclude[2] and exclude[1] <= y < exclude[3]:
+                continue
+            count += len(channels)
             for k in channels:
                 j = (y * w + x) * 4 + k
                 delta = min(max(a[j], 0.), 1.) - b[j]
@@ -454,8 +526,24 @@ def compare(case, mine, ref):
                 v = b[j]
                 if all(abs(b[((y + dy) * w + x + dx) * 4 + k] - v) < 1e-6 for dy in (-1, 0, 1) for dx in (-1, 0, 1)):
                     flat_max = d
-    count = w * h * len(channels)
+    check(count > 0, "the box %s leaves out the whole image" % (exclude,))
     return flat_max, total / count, abs(signed) / count
+
+
+def excluded_deviation(case, mine, box, value):
+    """The largest difference between the compared channels of mine and value over the pixels in the box (x1, y1, x2,
+    y2, in pixels of the compared image, rows from the bottom), not clipped; infinite if one of them is NaN."""
+    w, h, a = mine
+    channels = (3,) if case.get("compare", case["output"]) == "alpha" else (0, 1, 2, 3)
+    worst = 0.
+    for y in range(max(box[1], 0), min(box[3], h)):
+        for x in range(max(box[0], 0), min(box[2], w)):
+            for k in channels:
+                v = a[(y * w + x) * 4 + k]
+                if math.isnan(v):
+                    return float("inf")
+                worst = max(worst, abs(v - value))
+    return worst
 
 
 def crossings(image, line, channel, level):
@@ -528,8 +616,18 @@ def run_case(app, name, case, spec, outdir, failed_dir):
         failed = not within(measures[str(frame)], tol)
         if "known" in case:
             bound = dict(tol)
-            bound.update(case["known"]["bound"])
-            measures["bound"] = measures.get("bound", True) and within(measures[str(frame)], bound)
+            bound.update(case["known"].get("bound", {}))
+            twin = measures[str(frame)]
+            inside = True
+            if "exclude" in case["known"]:  # the twin leaves out the region of the difference, and bounds it
+                box = case["known"]["exclude"]
+                check("exclude_value" in case["known"], "an excluded box needs its exclude_value")
+                twin = dict(twin)
+                twin["max"], twin["mean"], twin["signed"] = compare(case, mine, reference_image, box)
+                twin["excluded"] = excluded_deviation(case, mine, box, case["known"]["exclude_value"])
+                inside = twin["excluded"] <= tol["max"]
+                measures[str(frame)]["twin"] = twin
+            measures["bound"] = measures.get("bound", True) and within(twin, bound) and inside
         if failed:
             passed = False
             if failed_dir:
@@ -543,7 +641,11 @@ def bound_line(name, case, measures):
 
     A case that differs from the reference host is a strict expected failure (listed in ../known_failures/) at the
     standard tolerance, and has a twin, "<case>_bound", which must pass: case["known"]["bound"] is a looser tolerance
-    (max, mean, signed, extent), set just above the measured difference, so that a difference that grows fails.
+    (max, mean, signed, extent), set just above the measured difference, so that a difference that grows fails; or
+    case["known"]["exclude"] is the box (x1, y1, x2, y2, in pixels of the compared image, rows from the bottom) where
+    the images differ, which the twin leaves out (at the standard tolerance, unless "bound" loosens it), and bounds:
+    there, every compared channel of Natron's render must be within the standard largest difference (0.01) of
+    case["known"]["exclude_value"], what Natron draws there, and a NaN fails.
     case["known"]["note"] says what differs, by how much, why, and its issue. A case that can't be built
     ("unsupported") has no "known" entry, hence no twin: it has nothing to measure. A case with a "known" entry that
     raises has no measures, so its twin fails.

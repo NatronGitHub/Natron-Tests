@@ -7,18 +7,21 @@ reference wrong) and the error, if any.
 import json
 import os
 import re
+import struct
 import traceback
 
 import nuke
 import nuke.rotopaint as rp
 
 A = rp.AnimAttributes
-# the reference host's values of the blending modes, brush tools (brush type, paint source, blending mode), sources
-# (Natron's names), fall-off curves (Natron's names) and lifetimes
+# the reference host's values of the blending modes, brush tools (brush type, paint source, blending mode; the source of
+# each tool is the default of the reference host's tool, from the "toolbox" knob of a new RotoPaint node: clone
+# foreground, eraser background, reveal the second background), sources (Natron's names), fall-off curves (Natron's
+# names) and lifetimes
 BLEND = {"over": 0, "max": 1, "multiply": 2, "color-burn": 3, "min": 4, "screen": 5, "color-dodge": 6, "plus": 7,
          "overlay": 8, "soft-light": 9, "hard-light": 10, "from": 11, "minus": 12, "difference": 13, "exclusion": 14}
 TOOLS = {"solid": (0, 0, None), "smear": (1, 2, None), "blur": (2, 1, None), "sharpen": (3, 1, None),
-         "clone": (0, 2, None), "reveal": (0, 3, None), "eraser": (0, 2, None), "dodge": (0, 2, "color-dodge"),
+         "clone": (0, 1, None), "reveal": (0, 3, None), "eraser": (0, 2, None), "dodge": (0, 2, "color-dodge"),
          "burn": (0, 2, "color-burn")}
 SOURCES = {"foreground": 1, "background": 2, "background 2": 3, "background 3": 4}
 FALLOFF_CURVES = {"linear": 0, "easeIn": 1, "easeOut": 2, "smooth": 3}
@@ -38,6 +41,7 @@ class Scene:
         self.curves = None
         self.layer = None  # the layer the items go into: the base layer, or the case's transformed layer
         self.layers = {}  # the items' own layers, by name
+        self.opened = 1  # the number of the next open spline
 
     def attr(self, item, key, value, time=None):
         """Sets an attribute of a shape or stroke (at a time: a key); a refused attribute is a warning."""
@@ -72,6 +76,27 @@ class Scene:
         self.attr(element, "kLifeTimeNAttribute", first)
         self.attr(element, "kLifeTimeMAttribute", last)
 
+    def add_open_spline(self, item):
+        """An open spline, on top of the base layer: its curves script (see open_spline_script()), then its
+        attributes."""
+        if "layer" in item or self.case.get("layer_transform"):
+            raise ValueError("an open spline goes into the base layer only")
+        script = self.curves.toScript()
+        # the base layer's own attributes end its header: the items follow, the first one on top (index 0)
+        start = script.index("{layer Root")
+        header = re.compile(r"\{a[^{}]*\}").search(script, start)
+        script = script[:header.end()] + "\n" + open_spline_script(item, "OpenSpline%d" % self.opened) + script[header.end():]
+        self.opened += 1
+        self.curves.fromScript(script)
+        self.layer = self.curves.rootLayer
+        spline = self.layer[0]
+        self.attr(spline, "kOpacityAttribute", item["opacity"])
+        for key, value in zip(RGB, item["color"]):
+            self.attr(spline, key, value)
+        self.attr(spline, "kBlendingModeAttribute", BLEND[item["operator"]])
+        self.set_lifetime(spline, item)
+        return spline
+
     def add_shape(self, item):
         """A Bezier shape, its points, feather, attributes, keys and transform."""
         shape = rp.Shape(self.curves)
@@ -87,11 +112,6 @@ class Scene:
         for i in item.get("broken", []):  # the points whose tangents aren't aligned
             for point in (shape[i].center, shape[i].leftTangent, shape[i].rightTangent, shape[i].featherCenter):
                 point.setFlag(rp.FlagType.eBreakFlag, True)
-        if item.get("open"):
-            # measured with 17.1v3: the open flag is accepted, but the shape still renders as a closed, filled one,
-            # and the Python API has no other way to make an open spline: refuse (no EXR is written), rather than make
-            # a wrong reference
-            raise ValueError("no open spline through the Python API (the open flag renders a closed fill)")
         self.add_on_top(shape, item)
         self.attr(shape, "kOpacityAttribute", item["opacity"])
         for key, value in zip(RGB, item["color"]):
@@ -208,7 +228,13 @@ class Scene:
                 self.log["warnings"].append("cliptype %r: the reference host has %r"
                                             % (wanted, node["cliptype"].value()))
         if case.get("bg"):
-            node.setInput(0, background(case["bg"]))
+            bg = background(case["bg"])
+            if case.get("bg_transform"):  # a Transform node between the background and the node
+                transform = nuke.nodes.Transform()
+                transform.setInput(0, bg)
+                transform["translate"].setValue(case["bg_transform"]["translate"])
+                bg = transform
+            node.setInput(0, bg)
         if case.get("bg2"):
             node.setInput(case.get("bg2_input", 2), background(case["bg2"]))
         if case.get("bg3"):
@@ -218,6 +244,8 @@ class Scene:
             mask["area"].setValue(case["mask"]["box"])
             mask["color"].setValue([1, 1, 1, 1])
             mask["softness"].setValue(0)
+            if case["mask"].get("expand"):  # past the format too (a Rectangle is clipped to the format by default)
+                mask["cliptype"].setValue("no clip")
             node.setInput(1, mask)  # the mask input (measured: input 1 masks, with maskChannelMask)
             node["maskChannelMask"].setValue("rgba.alpha")
         self.curves = node["curves"]
@@ -227,33 +255,64 @@ class Scene:
             self.curves.rootLayer.append(self.layer)
             transform_keys(self.layer.getTransform(), case["layer_transform"])
         for item in case["items"]:
-            element = self.add_shape(item) if item["type"] == "bezier" else self.add_stroke(item)
+            if item["type"] != "bezier":
+                element = self.add_stroke(item)
+            elif item.get("open"):
+                element = self.add_open_spline(item)
+            else:
+                element = self.add_shape(item)
             for key, value in item.get("ref_attrs", {}).items():
                 self.attr(element, key, value)
         self.curves.changed()
-        if not case.get("merge"):
-            return node
-        merge = nuke.nodes.Merge2(operation=case["merge"]["operator"])
-        merge.setInput(0, background(case["merge"]["plate"]))  # B
-        merge.setInput(1, node)  # A
-        return merge
+        out = node
+        if case.get("merge"):
+            out = nuke.nodes.Merge2(operation=case["merge"]["operator"])
+            out.setInput(0, background(case["merge"]["plate"]))  # B
+            out.setInput(1, node)  # A
+        if case.get("shift"):  # the output moved by shift, to compare what lies past the format
+            out = translated(out, case["shift"])
+        return out
+
+
+def translated(node, offset):
+    """node moved by offset (whole pixels: no filtering)."""
+    transform = nuke.nodes.Transform()
+    transform.setInput(0, node)
+    transform["translate"].setValue(offset)
+    transform["filter"].setValue("Impulse")
+    return transform
 
 
 def background(bg):
-    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha"), cropped to bg["crop"] if set, with an
-    optional Rectangle on it."""
-    constant = nuke.nodes.Constant(format="parity")
+    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha"), over bg["extent"] if set (larger than the
+    format), cropped to bg["crop"] if set, moved by bg["translate"] (whole pixels) if set, then with an optional
+    Rectangle on it (bg["rect"]), which is neither cropped nor moved. Its format is bg["format"] (w h) if set, else the
+    project's."""
+    fmt = "parity"
+    if "format" in bg:
+        fmt = "bg_%dx%d" % tuple(bg["format"])
+        nuke.addFormat("%d %d 1 %s" % (bg["format"][0], bg["format"][1], fmt))
+    constant = nuke.nodes.Constant(format=fmt)
     if bg.get("channels") == "alpha":  # an alpha-only image: its colour knob then has one value, the alpha
         constant["channels"].setValue("alpha")
         constant["color"].setValue(bg["color"][3])
     else:
         constant["color"].setValue(bg["color"])
+    if "extent" in bg:  # a background larger than the format (x1 y1 x2 y2): a Crop that enlarges its box, not black
+        # outside, so that the image repeats the Constant's edge pixels there
+        extent = nuke.nodes.Crop()
+        extent.setInput(0, constant)
+        extent["box"].setValue(bg["extent"])
+        extent["crop"].setValue(False)
+        constant = extent
     if "crop" in bg:  # the region of definition of the background, black outside (a transparent border of 1 pixel)
         crop = nuke.nodes.Crop()
         crop.setInput(0, constant)
         crop["box"].setValue(bg["crop"])
         crop["crop"].setValue(True)
         constant = crop
+    if "translate" in bg:
+        constant = translated(constant, bg["translate"])
     if "rect" not in bg:
         return constant
     rect = nuke.nodes.Rectangle()
@@ -267,7 +326,51 @@ def background(bg):
         rect["area"].setValue(bg["rect"]["box"])
     rect["color"].setValue(bg["rect"]["color"])
     rect["softness"].setValue(0)
+    if bg["rect"].get("expand"):  # past the format too (a Rectangle is clipped to the format by default)
+        rect["cliptype"].setValue("no clip")
     return rect
+
+
+def float_hex(v):
+    """A float of a curves script: x and its 32 bits in hexadecimal, 0 for zero."""
+    return "x%08x" % struct.unpack(">I", struct.pack(">f", v))[0] if v else "0"
+
+
+# the start and end types of an open spline
+CAPS = {"round": 0, "square": 1}
+# the flags of an open spline's curve group and of its curve, copied from the GUI-saved script: 0x100200 (bits 9 and
+# 20) and 0x102020 (bits 5, 13 and 20; bit 5 is the open flag of the API's FlagType)
+OPEN_SPLINE_GROUP_FLAGS = 0x100200
+OPEN_SPLINE_CURVE_FLAGS = 0x102020
+
+
+def open_spline_script(item, name):
+    """The curves script of an open spline, for the base layer: the points of item (absolute, as for a shape) keyed at
+    frame 1, a width of half item["size"] (Natron's brush size: the reference host's width is from the curve to the
+    edge, measured), and its start and end types ("caps", round by default).
+
+    The reference host's Python API can't make an open spline (17.1v3: it takes the open flag, but the shape then
+    renders as a closed fill, or not at all), so the script is written as the host writes one, copied from an open
+    spline drawn with the Open Spline tool in its GUI and saved (gui_openspline.py): the flags of the curve group and
+    of its curve (OPEN_SPLINE_GROUP_FLAGS, OPEN_SPLINE_CURVE_FLAGS), each point's width factor (osw, item["widths"],
+    1 by default) and feather (osf, in pixels, item["feathers"], 0 by default), the feather curve "idem", and the spline's pivot (spx, spy), which the GUI set to the centre of the
+    format. The transform is the identity: the GUI saved the shape's centre in it ({tx 1 54.5 27.6}), which an
+    identity transform doesn't use, so it is written as {tx 1 0 0}."""
+    points = []
+    widths, feathers = item.get("widths", []), item.get("feathers", [])
+    for i, p in enumerate(item["points"]):
+        w = widths[i] if i < len(widths) else 1.
+        f = feathers[i] if i < len(feathers) else 0.
+        points += ["{%s %s}" % (float_hex(p[2] - p[0]), float_hex(p[3] - p[1])),
+                   "{{a osw\n {{1 %s}}\t osf\n {{1 %s}}}     %s %s}" % (float_hex(w), float_hex(f), float_hex(p[0]),
+                                                                      float_hex(p[1])),
+                   "{%s %s}" % (float_hex(p[4] - p[0]), float_hex(p[5] - p[1]))]
+    start, end = (CAPS[c] for c in item.get("caps", ["round", "round"]))
+    fmt = nuke.root().format()
+    return ("{curvegroup %s %d bezier\n {{cc\n {f %d}\n {px 1\n %s}}     idem}\n {tx 1 0 0}\n"
+            " {a osbe %d osee %d osw %s osf 0 str 1 spx %s spy %s sf x40000000 sb 1}}"
+            % (name, OPEN_SPLINE_GROUP_FLAGS, OPEN_SPLINE_CURVE_FLAGS, "\n ".join(points),
+               start, end, float_hex(item["size"] / 2.), float_hex(fmt.width() / 2.), float_hex(fmt.height() / 2.)))
 
 
 def transform_keys(transform, tr, time=1):

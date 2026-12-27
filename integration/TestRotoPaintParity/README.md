@@ -9,8 +9,10 @@ script, the measures and the standard tolerances of `../TestRotoParity` (see its
   where a stroke ends, pressure on the hardness and on size and opacity together, build-up, closed and sparse
   strokes, strokes and shapes in both orders (in one layer and in two), the blending modes of strokes, alpha
   output, a background with alpha, animated opacity, size, hardness, colour and translation, the lifetimes of
-  strokes and of a shape, write-on, the sources of clone and reveal (foreground, Bg2, Bg3), a masked reveal, effect
-  strength, and proxy rendering.
+  strokes and of a shape, write-on, the sources of clone and reveal (foreground, Bg2, Bg3), the Clone tool's default
+  source over a shape, a clone through an upstream Transform, a masked reveal, effect strength, soft, sparse and
+  diagonal smears, sharpen strokes (also over an edge of the alpha), blur and sharpen strokes with a large effect, and
+  proxy rendering.
 - Keys, in addition to those of `TestRotoParity`:
   - strokes: `spacing`, `pressure_hardness`, `buildup`, `operator` (blending mode), `source` (Natron's names:
     `foreground`, `background`, `background 2`, ...), `write_on` (visible portion, start and end), `keys` (frame:
@@ -18,7 +20,8 @@ script, the measures and the standard tolerances of `../TestRotoParity` (see its
   - strokes and shapes: `lifetime` (`single`, `from_start` or `to_end` with `frame`, or `range` with the first and
     last frames), `layer` (a number: the item goes into that layer of the base layer, the lower numbers below;
     when one item of a scene has a layer, all have one);
-  - scenes: `bg3` (the Bg3 input), `extents` (rows or columns along which the ends of the painted region must
+  - scenes: `bg3` (the Bg3 input), `bg_transform` (`translate`: a Transform node between the background and the
+    node), `extents` (rows or columns along which the ends of the painted region must
     match, see `../TestRotoParity/roto_parity.py`).
 - `references/<case>_<frame>.png`: the render of the case by the reference host, as in `TestRotoParity`.
 - `script.sh`: runs `../TestRotoParity/script.sh` on this folder; the results are
