@@ -1,0 +1,2 @@
+# Known failures of openfx-io's Natron tests on every platform (see README.md): one test name per line, as in
+# summary.txt, with the reason and the issue.
