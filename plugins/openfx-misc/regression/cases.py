@@ -4,7 +4,10 @@ Params restored from a project, then the Source clip connected: some hosts
 connect the clips after restoring a project's params, and report the connection
 as a user edit. Quantize, PLogLin, Log2Lin, Clamp and ClipTest then overwrote
 the restored Premult or R, G, B, A
-(https://github.com/NatronGitHub/openfx-misc/issues/460). hostDemo cannot
+(https://github.com/NatronGitHub/openfx-misc/issues/460). premult_restored also
+runs on the later plug-ins of PREMULT_PLUGINS (Crosstalk, Toe, Histogram), which
+never had that bug: they keep a restored Premult through the same premultChanged
+code, which the case guards for every plug-in that has it. hostDemo cannot
 reproduce that order. In Natron, Python param.set() changes a value as a project
 load restores it (not as a user edit), and connectInput() then sends the clip's
 instanceChanged as a user edit.
