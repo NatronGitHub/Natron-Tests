@@ -2,12 +2,13 @@
 
 - A new node takes Premult and R, G, B, A from its first input, through the
   clip's instanceChanged that connectInput() sends as a user edit
-  (https://github.com/NatronGitHub/openfx-misc/issues/462). Fill, and Clamp 3,
-  Invert 3, ColorMatrix 3 and ColorLookup 2, whose A is checked by default, do
-  not (the colour-corrector rule of
-  https://github.com/NatronGitHub/openfx-supportext/issues/414): connecting
-  an input never changes their (Un)premult, and their A checkbox is disabled
-  while (Un)premult is on.
+  (https://github.com/NatronGitHub/openfx-misc/issues/462), and Crosstalk, Toe
+  and Histogram (whose A is unchecked by default or missing) take Premult from
+  it. Fill, and Clamp 3, Invert 3, ColorMatrix 3, ColorLookup 2, Dither and
+  RolloffContrast, whose A is checked by default, do not (the colour-corrector
+  rule of https://github.com/NatronGitHub/openfx-supportext/issues/414):
+  connecting an input never changes their (Un)premult. Their A checkbox, and
+  that of Toe and Histogram, is disabled while (Un)premult is on.
 - ColorLookup, HueCorrect and HueKeyer, which smoketest and rendertest do not
   render (hostDemo has parametric params only with --parametric, #569): the
   R, G, B, A checkboxes of ColorLookup and the R, G, B checkboxes of
@@ -44,7 +45,8 @@ Issue numbers (#NNN) are those of https://github.com/NatronGitHub/openfx-misc/is
 """
 
 from natronlib import (CHANNEL_PLUGINS, CONSTANT, DIRBLUR, DIRBLUR_MAJOR, DIRBLUR_MAJOR_PARAM,
-                       FILL, LAYER_RENAME, PREMULT_MANUAL_PLUGINS, PREMULT_PLUGINS, SHUFFLE,
+                       FILL, LAYER_RENAME, PREMULT_A_UNCHECKED_PLUGINS, PREMULT_MANUAL_PLUGINS,
+                       PREMULT_PLUGINS, SHUFFLE,
                        STATISTICS, TOLERANCE, check, check_rgba, connect, constant, create,
                        create_reference_rule, ExpectedFailure, layer_source,
                        natron_bug_2286, param, per_plugin, pixel_rgba, process_param, region_rgba,
@@ -139,6 +141,34 @@ def premult_disables_a(app, plugin_id, major):
     check(a.getIsEnabled(), "A is still disabled after (Un)premult was turned off")
 
 
+def premult_set_disables_a(app, plugin_id, major):
+    """A is disabled while (Un)premult is on, for PREMULT_A_UNCHECKED_PLUGINS.
+
+    premult_disables_a for plug-ins whose (Un)premult the connection turns on
+    (premult_fresh): (Un)premult is set on explicitly after the connection, so
+    that the checks don't depend on the connection rule. These plug-ins follow
+    the reference (un)premult rule
+    (https://github.com/NatronGitHub/openfx-supportext/issues/414), so the node is
+    created by create_reference_rule().
+
+    Args:
+        app: the Natron app.
+        plugin_id: the plug-in.
+        major: its major version.
+    """
+    require_plugins(plugin_id, CONSTANT)
+    node = create_reference_rule(app, plugin_id, major)
+    connect(node, constant(app, (0.5, 0.25, 0.125, 0.5)))
+    a = process_param(node, "A")
+    premult = param(node, "premult")
+    premult.set(True)
+    check(not a.getIsEnabled(), "A is enabled with (Un)premult on")
+    premult.set(False)
+    check(a.getIsEnabled(), "A is still disabled after (Un)premult was turned off")
+    premult.set(True)
+    check(not a.getIsEnabled(), "A is enabled after (Un)premult was turned on again")
+
+
 def channels_fresh(app, plugin_id, major):
     """A new node takes its channels from its first input: A only for an Alpha input (#462).
 
@@ -212,6 +242,7 @@ CASES = dict(per_plugin([premult_fresh], PREMULT_PLUGINS),
              **per_plugin([channels_fresh], CHANNEL_PLUGINS))
 CASES.update(per_plugin([premult_not_automatic], PREMULT_MANUAL_PLUGINS))
 CASES.update(per_plugin([premult_disables_a], [(FILL, 1)] + PREMULT_MANUAL_PLUGINS))
+CASES.update(per_plugin([premult_set_disables_a], PREMULT_A_UNCHECKED_PLUGINS))
 CASES.update((f.__name__, (f, ())) for f in (fill_premult_not_automatic, color_lookup_channels,
                                              hue_correct_channels))
 

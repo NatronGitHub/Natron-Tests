@@ -224,6 +224,10 @@ PREMULT_PLUGINS = [
     ("net.sf.openfx.AddPlugin", 2),
     ("net.sf.openfx.Clamp", 2),
     ("net.sf.openfx.ClipTestPlugin", 2),
+    # A off by default (Toe, Histogram) or no A (Crosstalk), with the reference (un)premult rule
+    ("net.sf.openfx.Crosstalk", 1),
+    ("net.sf.openfx.Toe", 1),
+    ("net.sf.openfx.Histogram", 1),
 ]
 # The majors of the colour plug-ins whose A is checked by default and that follow the
 # reference (un)premult rule of https://github.com/NatronGitHub/openfx-supportext/issues/414
@@ -231,12 +235,21 @@ PREMULT_PLUGINS = [
 # premultiplied RGBA input no longer turns their (Un)premult on, so that by default they
 # process the four channels. Clamp 3 and Invert 3 are new majors (Clamp 2 is in
 # PREMULT_PLUGINS); ColorMatrix 3 and ColorLookup 2, which no release has shipped, changed
-# in place.
+# in place; Dither 1 and RolloffContrast 1 are new plug-ins.
 PREMULT_MANUAL_PLUGINS = [
     ("net.sf.openfx.Clamp", 3),
     ("net.sf.openfx.Invert", 3),
     ("net.sf.openfx.ColorMatrixPlugin", 3),
     ("net.sf.openfx.ColorLookupPlugin", 2),
+    ("net.sf.openfx.Dither", 1),
+    ("net.sf.openfx.RolloffContrast", 1),
+]
+# The plug-ins of PREMULT_PLUGINS whose A is unchecked by default and that follow the reference
+# (un)premult rule: the connection turns their (Un)premult on (premult_fresh), and, as for
+# PREMULT_MANUAL_PLUGINS, their A is disabled while (Un)premult is on
+PREMULT_A_UNCHECKED_PLUGINS = [
+    ("net.sf.openfx.Toe", 1),
+    ("net.sf.openfx.Histogram", 1),
 ]
 # A sentence of the (Un)premult hint of the plug-in versions with that rule (SupportExt's
 # kParamPremultHintReference, ofxsMaskMix.h), which have no param of their own: it must follow

@@ -54,9 +54,11 @@ past bug or contract each.
     the output layer is the color plane and the output is the channels of A that the menus select
     (the output layer of Shuffle 3 and 4 was "none" and the render failed).
 - `functional/cases.py`:
-  - a new node still takes Premult and R, G, B, A from its first input; connecting an input never
-    changes the (Un)premult of Fill, Clamp 3, Invert 3, ColorMatrix 3 and ColorLookup 2, and their
-    A checkbox is disabled while (Un)premult is on;
+  - a new node still takes Premult and R, G, B, A from its first input, and Crosstalk, Toe and
+    Histogram (whose A is unchecked by default or missing) take Premult from it; connecting an
+    input never changes the (Un)premult of Fill, Clamp 3, Invert 3, ColorMatrix 3, ColorLookup 2,
+    Dither and RolloffContrast; their A checkbox, and that of Toe and Histogram, is disabled while
+    (Un)premult is on;
   - each of the R, G, B, A checkboxes of ColorLookup, and of the R, G, B checkboxes of HueCorrect,
     changes only its channel;
   - the curves of ColorLookup, HueCorrect and HueKeyer;
