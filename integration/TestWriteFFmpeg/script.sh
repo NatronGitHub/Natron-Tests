@@ -58,11 +58,9 @@ PNG_OPTS=("-sws_flags" "+accurate_rnd+bitexact" "-pix_fmt" "rgb48be" "-pred" "mi
 # Natron 2.6; MSYS2's rolling ffmpeg on Windows may move ahead): the encoders and swscale change
 # between versions. Never regenerate them with an FFmpeg that lacks the 10-bit IDCT fix of
 # NatronGitHub/Natron#1601 (MacPorts ffmpeg 9.0.2_5 has it): mov_AVdn would then record the bug.
-# The current references were made on macOS arm64 with openfx-io 9d32605 (after openfx-io#323,
-# which changed the writer's conversions) and MacPorts ffmpeg 9.0.2_5, except the ProRes ones
-# (mov_apco, mov_apcs, mov_apcn, mov_apch; mov_ap4h's output did not change), which were made with
-# openfx-io c552f45 (after openfx-io#816, where each ProRes profile keeps its own data rate) and
-# MacPorts ffmpeg 9.1_0.
+# The current references have the pixels of openfx-io ebc72dc (after openfx-io#828: the writer
+# unpremultiplies every alpha in (0, 1)) and MacPorts ffmpeg 9.1_0 on macOS arm64; the frames that
+# #828 didn't change kept their older files, which have the same pixels.
 # To regenerate them, run the test, then in each formats/<name>/ directory:
 #   for i in output[0-9]*.png; do cp "$i" "reference${i#output}"; done
 idiff_opts() {
