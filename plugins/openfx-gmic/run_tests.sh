@@ -35,6 +35,11 @@ if [ -z "${NATRON_BIN_DIR:-}" ] || [ ! -x "$renderer" ]; then
   echo "SKIP: no NatronRenderer in NATRON_BIN_DIR (${NATRON_BIN_DIR:-unset})"
   exit 77
 fi
+# absolute paths for the executables, the plug-in directories, OUT and the wrapper: the tests run in
+# their own directories
+bin_dir=$(cd "$NATRON_BIN_DIR" && pwd) || exit 1
+renderer=$bin_dir/$(basename "$renderer")
+natron=$bin_dir/$(basename "$natron")
 no_skip=${NATRON_TESTS_NO_SKIP:-0}
 plugin_path=${OFX_PLUGIN_PATH:-}
 # the plug-in under test: exactly one GMICn.ofx.bundle in the plug-in directories, so that no other
@@ -52,8 +57,20 @@ if [ ${#bundles[@]} != 1 ]; then
   echo "FAIL: not one GMICn.ofx.bundle in OFX_PLUGIN_PATH (${OFX_PLUGIN_PATH-unset}): ${bundles[*]:-none}"
   exit 1
 fi
+plugin_path=
+for d in ${dirs[@]+"${dirs[@]}"}; do
+  [ -n "$d" ] || continue
+  [ -d "$d" ] || { echo "FAIL: $d (in OFX_PLUGIN_PATH) is not a directory"; exit 1; }
+  plugin_path=$plugin_path${plugin_path:+:}$(cd "$d" && pwd)
+done
+mkdir -p "$out" && out=$(cd "$out" && pwd) || exit 1
 # shellcheck disable=SC2206  # a command and its arguments
 wrapper=(${NATRON_TEST_WRAPPER:-})
+if [ ${#wrapper[@]} != 0 ] && [[ ${wrapper[0]} == */* ]]; then
+  d=$(cd "$(dirname "${wrapper[0]}")" && pwd) ||
+    { echo "FAIL: the directory of NATRON_TEST_WRAPPER's ${wrapper[0]} does not exist"; exit 1; }
+  wrapper[0]=$d/$(basename "${wrapper[0]}")
+fi
 # Natron's default settings (--test implies --no-settings; NatronRenderer would read the user's, with
 # their OpenFX plug-in paths), with its "Enable default OpenFX plugins location" preference off: no
 # plug-ins from the default OpenFX locations (/usr/OFX/Plugins, /Library/OFX/Plugins or
@@ -119,8 +136,9 @@ for t in "$@"; do
   if [ ${#cmd[@]} = 0 ]; then
     rc=77; echo "no display or no Natron GUI: skipped" > "$o/log.txt"
   else
-    ( cd "$o" && unset XDG_CACHE_HOME XDG_DATA_HOME GMIC_PATH && HOME="$o/home" XDG_CONFIG_HOME="$o/home/.config" OFX_PLUGIN_PATH="$plugin_path" NATRON_PLUGIN_PATH="$out/empty-natron-path" \
-        NATRON_DISK_CACHE_PATH="$cache" GMIC_TEST_OUT="$o" NATRON_GUI_TESTS=1 NATRON_TEST_TIMEOUT="$tmo" \
+    ( cd "$o" && unset XDG_CACHE_HOME XDG_DATA_HOME GMIC_PATH && HOME="$o/home" XDG_CONFIG_HOME="$o/home/.config" \
+        OFX_PLUGIN_PATH="$plugin_path" NATRON_PLUGIN_PATH="$out/empty-natron-path" NATRON_DISK_CACHE_PATH="$cache" \
+        GMIC_TEST_OUT="$o" NATRON_GUI_TESTS=1 NATRON_TEST_TIMEOUT="$tmo" \
         timeout -s TERM -k 60 $((tmo + 60)) ${wrapper[@]+"${wrapper[@]}"} "${cmd[@]}" < /dev/null > "$o/log.txt" 2>&1 )
     rc=$?
   fi
