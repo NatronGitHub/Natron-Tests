@@ -419,6 +419,35 @@ if [ "$1" = "clean" ]; then
     exit 0
 fi
 
+# The version of the Natron under test, for the confs that need a minimum version (see README.md):
+# the first "version X.Y[.Z]" that NatronRenderer --version prints ("Natron version 2.6 at commit
+# ..."; Natron 2.5 exits with status 1 after printing it). Empty if it can't be read: the confs that
+# need a minimum version then fail, and so does the run (see CONF ERRORS below); the others run.
+NATRON_VERSION=$($TIMEOUT -s TERM 300 "$RENDERER_BIN" --version 2> /dev/null < /dev/null \
+    | grep -o -E '[Vv]ersion [0-9]+(\.[0-9]+)*' | head -n 1 | sed -e 's/^[Vv]ersion //' || true)
+if [ -n "$NATRON_VERSION" ]; then
+    echo "Natron version under test: $NATRON_VERSION"
+else
+    echo "WARNING: cannot read the Natron version from $RENDERER_BIN --version: the tests whose conf needs a minimum Natron version will fail, and so will the run"
+fi
+
+# version_ge A B: whether the version A (numbers separated by dots) is B or later, comparing each
+# number in turn (2.10 is later than 2.6; a missing number is 0, so 2.6 and 2.6.0 are the same)
+version_ge() {
+    local IFS=.
+    local -a a b
+    local i n
+    read -r -a a <<< "$1"
+    read -r -a b <<< "$2"
+    n=${#a[@]}
+    [ "${#b[@]}" -le "$n" ] || n=${#b[@]}
+    for ((i = 0; i < n; i++)); do
+        if [ $((10#${a[i]:-0})) -gt $((10#${b[i]:-0})) ]; then return 0; fi
+        if [ $((10#${a[i]:-0})) -lt $((10#${b[i]:-0})) ]; then return 1; fi
+    done
+    return 0
+}
+
 # Known failures (see known_failures/README.md): the tests listed in known_failures/common.txt, in
 # the platform's list (macos.txt, linux.txt, windows.txt) and in the CPU architecture's list
 # (arm64.txt, x86_64.txt) are reported as "KNOWN FAIL" when they fail, and as "UNEXPECTED PASS"
@@ -475,12 +504,15 @@ TMP_SCRIPT="$TMP_DIR/tmpScript.py"
 WRITER_PLUGINID="fr.inria.openfx.WriteOIIO"
 WRITER_NODE_NAME="__script_write_node__"
 DEFAULT_QUALITY="85"
-IMAGES_FILE_EXT="jpg"
 
+# the confs that runTests.sh can't use (too short, or a minimum Natron version that can't be
+# checked): their tests fail, and so does the run, even when they are known failures
+conf_errors=""
 for t in $TEST_DIRS; do
     pushd "$t"
 
     failseq=0
+    nrun=0
 
 
     echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** ===================$t========================"
@@ -500,17 +532,57 @@ for t in $TEST_DIRS; do
     CWD="$PWD"
     QUALITY=""
     BIT_DEPTH=""
+    MIN_VERSION=""
+    NATRONPROJ=""
+    FIRST_FRAME=""
+    LAST_FRAME=""
+    OUTPUTNODE=""
+    IMAGES_FILE_EXT=""
+    # each read fails at the end of the file, also when the last line has no newline but is still
+    # read (see https://stackoverflow.com/questions/12916352/shell-script-read-missing-last-line):
+    # set -e must not stop the run then; a missing line leaves its variables empty, checked below
     for i in 1; do
-        read -r NATRONPROJ
-        read -r FIRST_FRAME LAST_FRAME
-        read -r OUTPUTNODE
-        read -r IMAGES_FILE_EXT BIT_DEPTH
-        read -r QUALITY || [ -n "$QUALITY" ] # sometimes the last line contains no new line but can still be read, see https://stackoverflow.com/questions/12916352/shell-script-read-missing-last-line
+        read -r NATRONPROJ || true
+        # optional first line: "min-natron-version X.Y[.Z]"
+        case "$NATRONPROJ" in
+            min-natron-version|min-natron-version[[:space:]]*)
+                read -r _ MIN_VERSION <<< "$NATRONPROJ"
+                [ -n "$MIN_VERSION" ] || MIN_VERSION="(none)"
+                read -r NATRONPROJ || true
+                ;;
+        esac
+        read -r FIRST_FRAME LAST_FRAME || true
+        read -r OUTPUTNODE || true
+        read -r IMAGES_FILE_EXT BIT_DEPTH || true
+        read -r QUALITY || true # optional
     done < "$CONFFILE"
+    if [ -z "$NATRONPROJ" ] || [ -z "$LAST_FRAME" ] || [ -z "$OUTPUTNODE" ] || [ -z "$IMAGES_FILE_EXT" ]; then
+        echo "Error: $t/$CONFFILE is too short: it needs a project, a frame range, a node and an extension, see the README"
+        failseq=1
+        conf_errors="$conf_errors $t/$CONFFILE"
+        continue
+    fi
     NATRONPROJ="$CWD/$NATRONPROJ"
     if [[ -z $QUALITY ]]; then
         QUALITY=$DEFAULT_QUALITY
     fi
+    if [ -n "$MIN_VERSION" ]; then
+        if ! [[ $MIN_VERSION =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "Error: $t/$CONFFILE: min-natron-version must be a version such as 2.6 or 2.6.1, not $MIN_VERSION"
+            failseq=1
+            conf_errors="$conf_errors $t/$CONFFILE"
+            continue
+        elif [ -z "$NATRON_VERSION" ]; then
+            echo "Error: $t/$CONFFILE needs Natron $MIN_VERSION or later, and the version of $RENDERER_BIN is unknown"
+            failseq=1
+            conf_errors="$conf_errors $t/$CONFFILE"
+            continue
+        elif ! version_ge "$NATRON_VERSION" "$MIN_VERSION"; then
+            echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** SKIP $t/$CONFFILE: needs Natron $MIN_VERSION or later, this is Natron $NATRON_VERSION"
+            continue
+        fi
+    fi
+    nrun=$((nrun + 1))
 
     rm res &> /dev/null || true
 
@@ -658,12 +730,16 @@ for t in $TEST_DIRS; do
     done # for CONFFILE in conf conf2 conf3
     #############################################
     
-    if [ "$failseq" != "1" ]; then
-        echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** PASS $t"
-        echo "$t : PASS" >> "$RESULTS"
-    else
+    if [ "$failseq" = "1" ]; then
         echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** FAIL $t"
         echo "$t : FAIL" >> "$RESULTS"
+    elif [ "$nrun" = 0 ]; then
+        # every conf needs a later Natron
+        echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** SKIP $t"
+        echo "$t : SKIP" >> "$RESULTS"
+    else
+        echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** PASS $t"
+        echo "$t : PASS" >> "$RESULTS"
     fi
     failseq="0"
     popd # "$t"
@@ -697,8 +773,8 @@ for x in $CUSTOM_DIRS; do
     popd # "$x"
 done
 
-npass=0; nfail=0; nknown=0; nunexpected=0
-failed_tests=""; unexpected_tests=""; seen=" "
+npass=0; nfail=0; nknown=0; nunexpected=0; nskip=0
+failed_tests=""; unexpected_tests=""; skipped_tests=""; seen=" "
 : > "$RESULTS.tmp"
 while IFS= read -r line; do
     # a custom test's script may write CRLF (Python's text mode on Windows): strip the CR, or the
@@ -707,6 +783,7 @@ while IFS= read -r line; do
     case "$line" in
         *" : PASS") t=${line% : PASS}; st=PASS ;;
         *" : FAIL") t=${line% : FAIL}; st=FAIL ;;
+        *" : SKIP") t=${line% : SKIP}; st=SKIP ;;
         *) echo "$line" >> "$RESULTS.tmp"; continue ;;
     esac
     seen="$seen$t "
@@ -714,7 +791,10 @@ while IFS= read -r line; do
         *" $t "*) is_known=1 ;;
         *) is_known=0 ;;
     esac
-    if [ "$st" = PASS ] && [ "$is_known" = 1 ]; then
+    if [ "$st" = SKIP ]; then
+        # needs a later Natron: neither a failure nor a pass, a known failure included
+        echo "$t : SKIP" >> "$RESULTS.tmp"; nskip=$((nskip + 1)); skipped_tests="$skipped_tests $t"
+    elif [ "$st" = PASS ] && [ "$is_known" = 1 ]; then
         echo "$t : UNEXPECTED PASS" >> "$RESULTS.tmp"; nunexpected=$((nunexpected + 1)); unexpected_tests="$unexpected_tests $t"
     elif [ "$st" = PASS ]; then
         echo "$t : PASS" >> "$RESULTS.tmp"; npass=$((npass + 1))
@@ -734,9 +814,10 @@ if [ -z "${TEST:-}${TESTCUSTOM:-}" ]; then
 fi
 
 # FAIL if a test failed that is not a known failure (a regression), or if a known failure passed (an
-# unexpected pass: the lists in known_failures/ must be updated); also the exit status
+# unexpected pass: the lists in known_failures/ must be updated), or if a conf can't be used (CONF
+# ERRORS); also the exit status
 result=PASS
-if [ "$nfail" -gt 0 ] || [ "$nunexpected" -gt 0 ]; then
+if [ "$nfail" -gt 0 ] || [ "$nunexpected" -gt 0 ] || [ -n "$conf_errors" ]; then
     result=FAIL
 fi
 
@@ -747,7 +828,9 @@ cat "$RESULTS"
     echo "FAIL: $nfail${failed_tests:+ ($failed_tests )}"
     echo "KNOWN FAIL: $nknown"
     echo "UNEXPECTED PASS: $nunexpected${unexpected_tests:+ ($unexpected_tests ) -- remove them from known_failures/}"
+    echo "SKIP: $nskip${skipped_tests:+ ($skipped_tests ) -- their conf needs a later Natron}"
     if [ -n "$notrun" ]; then echo "KNOWN FAILURES NOT RUN:$notrun -- remove them from known_failures/ if they no longer exist"; fi
+    if [ -n "$conf_errors" ]; then echo "CONF ERRORS:$conf_errors -- see the errors in the output"; fi
     echo "RESULT: $result"
 } > "$ROOTDIR/summary.txt"
 echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** SUMMARY (known failures: known_failures/common.txt, $kf_platform.txt and $kf_arch.txt):"
@@ -757,6 +840,9 @@ if [ "$nfail" -gt 0 ]; then
 fi
 if [ "$nunexpected" -gt 0 ]; then
     echo "ERROR: known failures that passed (UNEXPECTED PASS, $nunexpected):$unexpected_tests. Remove them from known_failures/ (or move them to the lists of the platforms or architectures where they still fail) and update their issues."
+fi
+if [ -n "$conf_errors" ]; then
+    echo "ERROR: configuration files that can't be used, which fail the run even for known failures:$conf_errors"
 fi
 
 # Exit status: 1 if RESULT is FAIL

@@ -12,8 +12,17 @@
 #   itself, and so does a test that writes no result (it tested nothing);
 # - the example data of Spaceship and BayMax is downloaded only for a run that renders them, never
 #   by "runTests.sh clean";
-# - the log lists only the environment variables that the tests read (no token).
-# Needs timeout (gtimeout on macOS) and seq, as runTests.sh does.
+# - the log lists only the environment variables that the tests read (no token);
+# - a conf without its optional quality line runs, and so does one whose last line has no newline;
+#   a conf that lacks a required line fails, and so does the run (CONF ERRORS), even for a known
+#   failure, but the other tests run;
+# - a conf whose first line is "min-natron-version X.Y" runs only on Natron X.Y or later, read from
+#   NatronRenderer --version (a stub that prints a given version, as Natron 2.5 and 2.6 print it),
+#   and is skipped on an older one; a test whose every conf is skipped is a SKIP, neither a pass nor
+#   a failure, a known failure included; a conf that needs a version fails when the version can't be
+#   read, or when its field is not a version, and so does the run, even for a known failure.
+# Needs timeout (gtimeout on macOS) and seq, as runTests.sh does. runTests.sh runs with the bash
+# that runs this script.
 # Usage: bash runTests_test.sh (exit status 0 if every check passed)
 
 set -eu
@@ -24,7 +33,9 @@ trap 'rm -rf "$WORK"' EXIT
 cp "$HERE/runTests.sh" "$WORK/"
 cp -R "$HERE/known_failures" "$WORK/"
 printf '%s\n' 'FakeCRLF/known # a known failure that fails' 'FakeCRLF/fixed # a known failure that passes' \
-    'FakeKnown/known # a known failure that fails' >> "$WORK/known_failures/common.txt"
+    'FakeKnown/known # a known failure that fails' \
+    'FakeShort # a known failure whose conf is too short' 'FakeBadField # a known failure whose min-natron-version is not a version' \
+    'FakeKnownGated # a known failure that needs Natron 2.6' >> "$WORK/known_failures/common.txt"
 mkdir "$WORK/FakeCRLF"
 cat > "$WORK/FakeCRLF/script.sh" << 'EOF'
 printf '%s\r\n' 'FakeCRLF/pass : PASS' 'FakeCRLF/fail : FAIL' 'FakeCRLF/known : FAIL' 'FakeCRLF/fixed : PASS' >> "$RESULTS"
@@ -57,7 +68,7 @@ chmod +x "$WORK/renderer" "$WORK/bin/fc-cache" "$WORK/bin/curl"
 
 status=0
 (cd "$WORK" && unset SRCDIR TEST && PATH="$WORK/bin:$PATH" GH_TOKEN=runTests-test-not-logged TESTCUSTOM="FakeCRLF FakeKnown FakeNoFailLine FakeCrash FakeNoResult" \
-    bash runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log" 2>&1) || status=$?
+    "$BASH" runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log" 2>&1) || status=$?
 
 errors=0
 check() { # check DESCRIPTION COMMAND...
@@ -81,15 +92,99 @@ check "the log has the variables that the tests read, not the others (GH_TOKEN)"
 check "no download for the custom tests" [ ! -e "$WORK/curl.log" ]
 # "runTests.sh clean" downloads nothing
 (cd "$WORK" && unset SRCDIR TEST TESTCUSTOM && PATH="$WORK/bin:$PATH" \
-    bash runTests.sh clean < /dev/null > "$WORK/log-clean" 2>&1) || true
+    "$BASH" runTests.sh clean < /dev/null > "$WORK/log-clean" 2>&1) || true
 check "clean: no download" [ ! -e "$WORK/curl.log" ]
 # a run of Spaceship alone downloads its data (the stub curl fails, and so does the run), not BayMax's
 spstatus=0
 (cd "$WORK" && unset SRCDIR TESTCUSTOM && PATH="$WORK/bin:$PATH" TEST=Spaceship \
-    bash runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log-spaceship" 2>&1) || spstatus=$?
+    "$BASH" runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log-spaceship" 2>&1) || spstatus=$?
 check "TEST=Spaceship: the download of its data is tried, and its failure stops the run" \
     eval "[ $spstatus != 0 ] && grep -q Natron_2.3.12_Spaceship.zip '$WORK/curl.log'"
 check "TEST=Spaceship: no download of BayMax's data" eval "! grep -q BayMax '$WORK/curl.log'"
+
+# render tests, rendered by a stub NatronRenderer that writes output1.jpg and compared by a stub
+# idiff that passes; the stub's --version prints "Natron version $FAKE_VERSION ..." and exits with
+# status 1, as Natron 2.5 does (Natron 2.6 exits with status 0)
+printf '%s\n' '#!/bin/sh' 'if [ "$1" = --version ]; then echo "Natron version $FAKE_VERSION at commit 0123abc on branch RB-2.6"; exit 1; fi' \
+    'touch output1.jpg' > "$WORK/vrenderer"
+printf '#!/bin/sh\ntouch "$4"\n' > "$WORK/bin/idiff"
+chmod +x "$WORK/vrenderer" "$WORK/bin/idiff"
+# fake_conf_test NAME [MIN_VERSION...]: a render test with one conf per MIN_VERSION ("-": none);
+# no conf has the optional quality line
+fake_conf_test() {
+    local n=$1 c=conf v
+    shift
+    mkdir "$WORK/$n"
+    for v in "$@"; do
+        { [ "$v" = - ] || echo "min-natron-version $v"; printf '%s\n' test.ntp '1 1' Blur1 jpg; } > "$WORK/$n/$c"
+        case $c in conf) c=conf2 ;; *) c=conf$((${c#conf} + 1)) ;; esac
+    done
+}
+fake_conf_test FakePlain -
+# a conf whose last line has no newline, and one that lacks its extension line
+printf '%s\n%s\n%s\n%s' test.ntp '1 1' Blur1 jpg > "$WORK/FakePlain/conf2"
+mkdir "$WORK/FakeShort"
+printf '%s\n' test.ntp '1 1' Blur1 > "$WORK/FakeShort/conf"
+rstatus=0
+(cd "$WORK" && unset SRCDIR TESTCUSTOM && PATH="$WORK/bin:$PATH" FAKE_VERSION=2.6 TEST="FakePlain FakeShort" \
+    "$BASH" runTests.sh "$WORK/vrenderer" < /dev/null > "$WORK/log-render" 2>&1) || rstatus=$?
+check "confs without the optional quality line, and without a final newline: FakePlain : PASS" \
+    grep -qx 'FakePlain : PASS' "$WORK/result.txt"
+check "FakePlain/conf2 (no final newline) was rendered" grep -q 'START render FakePlain/conf2$' "$WORK/log-render"
+check "a conf that is too short: FakeShort : KNOWN FAIL, and the run goes on to its summary" \
+    eval "grep -qx 'FakeShort : KNOWN FAIL' '$WORK/result.txt' && grep -q 'too short' '$WORK/log-render'"
+check "a conf that is too short fails the run, even for a known failure" \
+    eval "[ $rstatus = 1 ] && grep -qx 'RESULT: FAIL' '$WORK/summary.txt' && grep -qx 'CONF ERRORS: FakeShort/conf -- see the errors in the output' '$WORK/summary.txt'"
+
+# min-natron-version
+fake_conf_test FakeNeeds26 2.6
+fake_conf_test FakeNeeds210 2.10
+fake_conf_test FakeMixed - 2.6
+fake_conf_test FakeBadField two
+fake_conf_test FakeKnownGated 2.6
+vtests="FakePlain FakeNeeds26 FakeNeeds210 FakeMixed FakeBadField FakeKnownGated"
+# check_version VERSION EXPECTED_SKIP_COUNT EXPECTED_CONF_ERRORS TEST:RESULT...: run the fake tests
+# on Natron VERSION; FakeBadField's conf is always a conf error, which fails the run
+check_version() {
+    local v=$1 nskip=$2 errs=$3 r vstatus=0
+    shift 3
+    (cd "$WORK" && unset SRCDIR TESTCUSTOM && PATH="$WORK/bin:$PATH" FAKE_VERSION="$v" TEST="$vtests" \
+        "$BASH" runTests.sh "$WORK/vrenderer" < /dev/null > "$WORK/log-version-$v" 2>&1) || vstatus=$?
+    for r in "$@"; do
+        check "Natron $v: ${r%%:*} : ${r#*:}" grep -qx "${r%%:*} : ${r#*:}" "$WORK/result.txt"
+    done
+    check "Natron $v: SKIP: $nskip in summary.txt" grep -E -q "^SKIP: $nskip( |\$)" "$WORK/summary.txt"
+    check "Natron $v: CONF ERRORS:$errs" grep -qx "CONF ERRORS:$errs -- see the errors in the output" "$WORK/summary.txt"
+    check "Natron $v: exit status 1 and RESULT: FAIL (conf errors)" \
+        eval "[ $vstatus = 1 ] && grep -qx 'RESULT: FAIL' '$WORK/summary.txt'"
+}
+# 2.5: FakeBadField, a known failure, is the only failure: its conf error alone fails the run;
+# FakeKnownGated, a known failure, is skipped: neither KNOWN FAIL nor UNEXPECTED PASS
+check_version 2.5 3 " FakeBadField/conf" FakePlain:PASS FakeNeeds26:SKIP FakeNeeds210:SKIP FakeMixed:PASS \
+    FakeBadField:"KNOWN FAIL" FakeKnownGated:SKIP
+check "Natron 2.5: FAIL: 0 and no other failure counted" \
+    eval "grep -qx 'FAIL: 0' '$WORK/summary.txt' && grep -qx 'UNEXPECTED PASS: 0' '$WORK/summary.txt' && grep -qx 'KNOWN FAIL: 1' '$WORK/summary.txt'"
+check "Natron 2.5: the log says why FakeNeeds26 is skipped" \
+    grep -q 'SKIP FakeNeeds26/conf: needs Natron 2.6 or later, this is Natron 2.5$' "$WORK/log-version-2.5"
+check "Natron 2.5: FakeMixed/conf2 is skipped, FakeMixed/conf runs" \
+    eval "grep -q 'SKIP FakeMixed/conf2:' '$WORK/log-version-2.5' && grep -q 'START render FakeMixed/conf\$' '$WORK/log-version-2.5'"
+# 2.6 is older than 2.10
+check_version 2.6 1 " FakeBadField/conf" FakePlain:PASS FakeNeeds26:PASS FakeNeeds210:SKIP FakeMixed:PASS \
+    FakeBadField:"KNOWN FAIL" FakeKnownGated:"UNEXPECTED PASS"
+check_version 2.10.1 0 " FakeBadField/conf" FakePlain:PASS FakeNeeds26:PASS FakeNeeds210:PASS FakeMixed:PASS \
+    FakeBadField:"KNOWN FAIL" FakeKnownGated:"UNEXPECTED PASS"
+# a run without a bad conf: the skipped confs don't fail it
+cstatus=0
+(cd "$WORK" && unset SRCDIR TESTCUSTOM && PATH="$WORK/bin:$PATH" FAKE_VERSION=2.5 TEST="FakePlain FakeNeeds26 FakeMixed" \
+    "$BASH" runTests.sh "$WORK/vrenderer" < /dev/null > "$WORK/log-clean" 2>&1) || cstatus=$?
+check "Natron 2.5, no bad conf: exit status 0 and RESULT: PASS" \
+    eval "[ $cstatus = 0 ] && grep -qx 'RESULT: PASS' '$WORK/summary.txt'"
+check "Natron 2.5, no bad conf: no CONF ERRORS line" eval "! grep -q '^CONF ERRORS' '$WORK/summary.txt'"
+# a version that can't be read: the confs that need one fail, and so does the run, even for a
+# known failure (FakeKnownGated); the others run
+check_version garbage 0 " FakeNeeds26/conf FakeNeeds210/conf FakeMixed/conf2 FakeBadField/conf FakeKnownGated/conf" \
+    FakePlain:PASS FakeNeeds26:FAIL FakeNeeds210:FAIL FakeMixed:FAIL FakeBadField:"KNOWN FAIL" FakeKnownGated:"KNOWN FAIL"
+check "unreadable version: a warning in the log" grep -q '^WARNING: cannot read the Natron version' "$WORK/log-version-garbage"
 if [ "$errors" != 0 ]; then
     echo "--- summary.txt:"; cat "$WORK/summary.txt" 2> /dev/null || true
     echo "--- result.txt:"; cat "$WORK/result.txt" 2> /dev/null || true

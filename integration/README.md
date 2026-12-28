@@ -9,7 +9,9 @@ To run the tests, you need a fully-featured Natron (with its bundled plug-ins) a
 
 Known failures are listed in `known_failures/` (see its README.md): `runTests.sh` reports them as `KNOWN FAIL`, a listed test that passes as `UNEXPECTED PASS`, writes the counts and `RESULT: PASS` or `RESULT: FAIL` to `summary.txt`, and exits with status 1 when a test that isn't listed fails or a listed test passes.
 
-`bash runTests_test.sh` checks this counting without Natron, on the results of fake custom tests (see "Adding a new test"), one of them written with CRLF line endings (as Python writes them on Windows).
+A test whose configuration files all need a later Natron (see `min-natron-version` in "Adding a new test") is reported as `SKIP`, counted on the `SKIP:` line of `summary.txt`, and is neither a pass nor a failure.
+
+`bash runTests_test.sh` checks this counting without Natron, on the results of fake custom tests (see "Adding a new test"), one of them written with CRLF line endings (as Python writes them on Windows), and on fake render tests with and without `min-natron-version`.
 
 `runTests.sh` works in the current directory: from the repository root, run
 
@@ -29,15 +31,29 @@ Each test is a sub-directory which should contain the following:
 to the .ntp file and refer to them correctly in the Reader node using relative paths. 
 
 - A configuration file named "conf" containing the following line:
+    - Optional first line: `min-natron-version X.Y` (or `X.Y.Z`), the oldest Natron that the test runs on. The lines below then follow it. `runTests.sh` reads the version of the Natron under test from `NatronRenderer --version` (it prints "Natron version 2.6 at commit ..."), compares the numbers one by one (2.10 is later than 2.6, and 2.6 is the same as 2.6.0), and skips the configuration file on an older Natron, printing why. That version is the one that the Natron build reports, set in `Global/Macros.h` on its branch, and a development build between two releases reports the last version set there: write the version that the branch reports when the feature or fix that the test needs lands, not the number of the next release, or the builds that have the fix would skip the test until the version is bumped. If the version can't be read, the configuration files that need a minimum version fail, and so does the run (`CONF ERRORS` in `summary.txt`), even for a known failure; the other configuration files run. A value that isn't a version fails in the same way.
     - Line 1: the filename of the Natron project.
     - Line 2: the frame-range to test against the reference images. For example if you want to test the project against all reference images going from 1 to 10 (included), use 1 10 
     - Line 3: The script-name of the node in the project which has produced the reference frames.
     - Line 4: The file-extension of the reference images. This should be something that the Write node of Natron can output.
       It may be followed by the bit depth to write, as an option of WriteOIIO's "bitDepth" parameter: `png 16i` writes 16-bit PNGs (the FFmpeg reader tests, `TestRead*`, use it so that the comparison doesn't go through a lossy 8-bit JPEG). Without it, the writer chooses the bit depth (8 bits for jpg and png).
-    - Line 5: (optional) The quality level (0-100) of the image to write for compression methods that allow a variable amount of compression. The default value used will be 10.
+    - Line 5: (optional) The quality level (0-100) of the image to write for compression methods that allow a variable amount of compression. The default is 85.
+
+Lines 1 to 4 are required: a configuration file that lacks one fails, and so does the run (`CONF ERRORS` in `summary.txt`), even for a known failure. The last line may lack its newline.
 
 A correct configuration file could be as such:
 
+    test.ntp
+    1 1
+    Blur1
+    jpg
+    10
+
+A test may have up to four more configuration files, `conf2` to `conf5`, in the same format, each with its own frame range and output node; the test passes when they all pass. Each may have its own `min-natron-version`: a test whose every configuration file is skipped is a `SKIP`, and one where some are skipped and the others pass is a `PASS`.
+
+A configuration file that needs Natron 2.6 or later:
+
+    min-natron-version 2.6
     test.ntp
     1 1
     Blur1
