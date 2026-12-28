@@ -22,6 +22,8 @@ Test data and scripts for [Natron](https://github.com/NatronGitHub/Natron) and i
 - `plugins/<repository>/`: the tests of an OpenFX plug-in repository's plug-ins that run in
   Natron (NatronRenderer or Natron, Natron's Python API, `.ntp` projects), for what a minimal
   OpenFX host can't test (viewer interacts, undo, dynamic choices, project loads, layers):
+  [`plugins/openfx-arena/`](plugins/openfx-arena/README.md) for what openfx-arena's plug-ins need
+  from the package (ReadPDF's poppler-data),
   [`plugins/openfx-gmic/`](plugins/openfx-gmic/README.md) for the G'MIC plug-in,
   [`plugins/openfx-io/`](plugins/openfx-io/README.md) for openfx-io's readers and writers, and
   [`plugins/openfx-misc/`](plugins/openfx-misc/README.md) for openfx-misc's plug-ins. The plug-in

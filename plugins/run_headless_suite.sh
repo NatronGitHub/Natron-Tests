@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs the Natron tests of a plug-in suite whose tests are headless_*.py scripts (NatronRenderer -t):
-# openfx-io's, whose run_tests.sh calls it (see its README.md).
+# openfx-io's and openfx-arena's, whose run_tests.sh call it (see their README.md).
 # Usage: run_headless_suite.sh SUITE_DIR BUNDLE OUT_VAR [test.py ...]
 #   SUITE_DIR  the suite (plugins/<repository>), with functional/, regression/ and known_failures/
 #   BUNDLE     the plug-in under test, e.g. IO for IO.ofx.bundle

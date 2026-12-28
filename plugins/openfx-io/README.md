@@ -61,8 +61,8 @@ NATRON_BIN_DIR=/path/to/natron OFX_PLUGIN_PATH=/path/to/openfx-io/Plugins \
   without one is skipped, with that reason.
 - The other variables (`NATRON_COMMIT`, `NATRON_TEST_WRAPPER`, `OUT`, `TEST_TIMEOUT`,
   `NATRON_TESTS_NO_SKIP`, `KNOWN_FAILURES_ARCH`) are those of the other suites: see the comment at
-  the top of `plugins/run_headless_suite.sh`, the runner that this suite's `run_tests.sh` calls,
-  and Natron-Tests' `README.md`.
+  the top of `plugins/run_headless_suite.sh`, the runner that this suite's `run_tests.sh` and
+  the openfx-arena suite's share, and Natron-Tests' `README.md`.
 
 A test whose plug-ins are not in `OFX_PLUGIN_PATH` is skipped, and says which ones are missing;
 with `NATRON_TESTS_NO_SKIP=1`, as in Natron's workflows, a skipped test fails. Each test's log,
