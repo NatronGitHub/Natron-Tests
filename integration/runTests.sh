@@ -47,7 +47,8 @@ echo "Operating System: $PKGOS ($(uname -srm))"
 echo "Environment:"
 for v in PATH OFX_PLUGIN_PATH NATRON_PLUGIN_PATH OCIO TEST TESTCUSTOM SRCDIR COMPARE FFMPEG \
          KNOWN_FAILURES_ARCH NATRON_DISK_CACHE_PATH TMPDIR MSYSTEM MSYSTEM_CARCH LANG LC_ALL \
-         PYTHONHOME PYTHONPATH QT_QPA_PLATFORM DISPLAY ROTO_PARITY_CASES ROTO_PARITY_OUT; do
+         PYTHONHOME PYTHONPATH QT_QPA_PLATFORM DISPLAY ROTO_PARITY_CASES ROTO_PARITY_OUT \
+         RUN_WITH_BACKTRACE TEST_TIME_LIMIT; do
     if [ -n "${!v+x}" ]; then
         echo "$v=${!v}"
     fi
@@ -74,6 +75,23 @@ for tool in "$TIMEOUT" "$SEQ_BIN"; do
         exit 1
     fi
 done
+# The time limit of each render and of each custom test: TEST_TIME_LIMIT seconds (default 3600).
+# With RUN_WITH_BACKTRACE, the path of Natron's tools/jenkins/run-with-backtrace.sh (which Natron's
+# package scripts set), one that still runs at the limit prints the backtraces of its threads
+# before it is stopped; else timeout stops it, with SIGTERM, then SIGKILL 60 s later.
+TEST_TIME_LIMIT=${TEST_TIME_LIMIT:-3600}
+if [ -n "${RUN_WITH_BACKTRACE:-}" ] && [ ! -f "$RUN_WITH_BACKTRACE" ]; then
+    echo "Error: RUN_WITH_BACKTRACE is $RUN_WITH_BACKTRACE, which is not a file"
+    exit 1
+fi
+# run_limited COMMAND [ARGS...]: COMMAND within the time limit; its exit status, 124 at the limit
+run_limited() {
+    if [ -n "${RUN_WITH_BACKTRACE:-}" ]; then
+        TIMEOUT="$TIMEOUT" bash "$RUN_WITH_BACKTRACE" "$TEST_TIME_LIMIT" "$@"
+    else
+        "$TIMEOUT" -s TERM -k 60 "$TEST_TIME_LIMIT" "$@"
+    fi
+}
 
 if [ "${COMPARE:-}" != "" ]; then
     IDIFF_BIN="$COMPARE"
@@ -637,7 +655,7 @@ for t in $TEST_DIRS; do
     #NATRON_PLUGIN_PATH is passed through unchanged: the projects only use the PyPlugs that ship with Natron
     echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** START render $t/$CONFFILE"
     renderfail=0
-    $TIMEOUT -s KILL 3600 "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} -w "$WRITER_NODE_NAME" -l "$TMP_SCRIPT" "$NATRONPROJ" || renderfail=1
+    run_limited "$RENDERER_BIN" ${OPTS[@]+"${OPTS[@]}"} -w "$WRITER_NODE_NAME" -l "$TMP_SCRIPT" "$NATRONPROJ" || renderfail=1
     if [ "$renderfail" != "1" ]; then
         echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** END render $t/$CONFFILE"
     else
@@ -756,7 +774,7 @@ for x in $CUSTOM_DIRS; do
     echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** START $x"
     nbefore=$(wc -l < "$RESULTS")
     status=0
-    $TIMEOUT -s KILL 3600 bash script.sh "$RENDERER_BIN" "$FFMPEG_BIN" "$IDIFF_BIN" || status=$?
+    run_limited bash script.sh "$RENDERER_BIN" "$FFMPEG_BIN" "$IDIFF_BIN" || status=$?
     rm -f ofxPluginLog.txt ofxTestLog.txt
     nsub=$(( $(wc -l < "$RESULTS") - nbefore ))
     subfail=0
