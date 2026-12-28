@@ -24,9 +24,11 @@ at the end of the output, and **fails the run** (exit status 1, `RESULT: FAIL` i
 like a test that fails and isn't listed: the lists no longer describe the build. Remove the test
 from the list, or move it to the lists of the platforms or architectures where it still fails, and
 update its issue. A listed test that didn't run at all (when all the tests run) is reported as
-`KNOWN FAILURES NOT RUN`; that doesn't fail the run. A listed test with a configuration file that
-can't be used (too short) fails the run (`CONF ERRORS` in `summary.txt`), like a test that isn't
-listed.
+`KNOWN FAILURES NOT RUN`; that doesn't fail the run. A listed test whose configuration files all
+need a later Natron (`min-natron-version`, see ../README.md) is reported as `SKIP`, and is neither
+a known failure, an unexpected pass nor a test that didn't run. A listed test with a configuration
+file that can't be used (too short, or a minimum Natron version that can't be checked) fails the
+run (`CONF ERRORS` in `summary.txt`), like a test that isn't listed.
 
 Every entry cites an open NatronGitHub/Natron issue: when its issue is closed, either the test
 passes again (remove the entry) or the entry needs another open issue.
