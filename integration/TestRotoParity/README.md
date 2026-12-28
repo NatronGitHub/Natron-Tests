@@ -2,7 +2,7 @@
 
 Roto and RotoPaint against the reference compositing host, scene by scene.
 
-- `cases.json`: 125 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the bottom
+- `cases.json`: 133 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the bottom
   up), the background (`"channels": "alpha"` for an alpha-only one, `"rgb"` for an RGB-only one, `"crop": [x1, y1,
   x2, y2]` for one cropped to that box, black outside, `"extent": [x1, y1, x2, y2]` for one larger than the format),
   mask and frames, optionally a Merge that takes the node as its A input over a plate (`merge`), and the reference

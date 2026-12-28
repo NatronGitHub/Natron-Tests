@@ -2000,6 +2000,109 @@
    "node": "Roto",
    "output": "alpha"
   },
+  "feather_points_concave_notch": {
+   "doc": "a concave shape (a notch from the top down to (50, 50)) whose bottom side's feather crosses it, from outside at (10, 20) to inside at (69, 68), through the notch",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "feather_points": [
+      [
+       10,
+       20,
+       10,
+       20,
+       10,
+       20
+      ],
+      [
+       69,
+       68,
+       69,
+       68,
+       69,
+       68
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       50,
+       50,
+       50,
+       50,
+       50,
+       50
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       50,
+       50,
+       50,
+       50,
+       50,
+       50
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
   "feather_points_in": {
    "doc": "feather points 10 px inside each corner",
    "items": [
@@ -2173,10 +2276,10 @@
    ],
    "known": {
     "bound": {
-     "max": 0.042,
-     "mean": 0.0039
+     "max": 0.04,
+     "mean": 0.0033
     },
-    "note": "the feather points are inside the shape at one end of a segment and outside at the other: where the feather crosses the shape's edge, Natron's ramp differs from the reference host's (measured with Natron 2.6 on macOS arm64 and Linux x86_64, the same on both: largest difference 0.038, mean 0.0035, signed 0.0011), NatronGitHub/Natron#2428"
+    "note": "the feather points are inside the shape at one end of a segment and outside at the other: near where the feather crosses the shape's edge, the reference host's ramp depends on how the shape lies on the pixel grid (this case turned by a quarter turn renders up to 0.90 differently there, at 219 pixels past 0.02, once turned back) and has hard steps inside the feather, a defect that Natron doesn't copy: its ramp is the bilinear patch between each segment of the shape and its feather segment (measured with Natron 2.6 on Linux x86-64, and on macOS arm64 with an earlier version of the change that renders these cases identically on Linux, so the same there by inference: largest difference 0.0381, mean 0.0032, signed 0.0012; the bounds are about 3 % above, rounded up); analysed in NatronGitHub/Natron#2428, NatronGitHub/Natron#2330"
    },
    "node": "Roto",
    "output": "alpha"
@@ -2267,13 +2370,107 @@
    ],
    "known": {
     "bound": {
-     "max": 0.036,
-     "mean": 0.0035
+     "max": 0.031,
+     "mean": 0.0029
     },
-    "note": "the feather points are inside the shape at one end of a segment and outside at the other: where the feather crosses the shape's edge, Natron's ramp differs from the reference host's (measured with Natron 2.6 on macOS arm64 and Linux x86_64, the same on both: largest difference 0.032, mean 0.0031, signed 0.0005), NatronGitHub/Natron#2428"
+    "note": "the feather points are inside the shape at one end of a segment and outside at the other: near where the feather crosses the shape's edge, the reference host's ramp depends on how the shape lies on the pixel grid (this case turned by a quarter turn renders up to 0.97 differently there, at 207 pixels past 0.02, once turned back) and has hard steps inside the feather, a defect that Natron doesn't copy: its ramp is the bilinear patch between each segment of the shape and its feather segment (measured with Natron 2.6 on Linux x86-64, and on macOS arm64 with an earlier version of the change that renders these cases identically on Linux, so the same there by inference: largest difference 0.0294, mean 0.0028, signed 0.00085; the bounds are about 3 % above, rounded up); analysed in NatronGitHub/Natron#2428, NatronGitHub/Natron#2330"
    },
    "node": "Roto",
    "output": "alpha"
+  },
+  "feather_points_mixed_distance_rot90": {
+   "doc": "mixed feather points plus a feather distance of 5, turned by a quarter turn about the centre of the format",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 5.0,
+     "feather_points": [
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       60,
+       60,
+       60,
+       60,
+       60,
+       60
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ],
+      [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ],
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha",
+   "known": {
+    "bound": {
+     "max": 0.031,
+     "mean": 0.0032
+    },
+    "note": "feather_points_mixed_distance turned by a quarter turn: near where the feather crosses the shape's edge, the reference host's ramp depends on how the shape lies on the pixel grid: its render of this case, once turned back, differs from its render of feather_points_mixed_distance by up to 0.97 at 207 pixels past 0.02, where any rule that depends only on the geometry gives the same render. That is a defect that Natron doesn't copy: Natron renders this case exactly as feather_points_mixed_distance, turned by a quarter turn (largest difference 0 on Linux x86-64). Measured with Natron 2.6 on Linux x86-64: largest difference 0.0294, mean 0.003, signed 0.0011; the bounds are about 3 % above, rounded up; analysed in NatronGitHub/Natron#2428, NatronGitHub/Natron#2330"
+   }
   },
   "feather_points_mixed_falloff0p5": {
    "doc": "mixed feather points, falloff 0.5",
@@ -2361,12 +2558,105 @@
    ],
    "known": {
     "bound": {
-     "max": 0.022
+     "max": 0.02
     },
-    "note": "the feather points are inside the shape at one end of a segment and outside at the other: where the feather crosses the shape's edge, Natron's ramp differs from the reference host's (measured with Natron 2.6 on macOS arm64 and Linux x86_64, the same on both: largest difference 0.019, mean 0.0026, signed 0.0003), NatronGitHub/Natron#2428"
+    "note": "the feather points are inside the shape at one end of a segment and outside at the other: near where the feather crosses the shape's edge, the reference host's ramp depends on how the shape lies on the pixel grid (this case turned by a quarter turn renders up to 0.95 differently there, at 179 pixels past 0.02, once turned back) and has hard steps inside the feather, a defect that Natron doesn't copy: its ramp is the bilinear patch between each segment of the shape and its feather segment (measured with Natron 2.6 on Linux x86-64, and on macOS arm64 with an earlier version of the change that renders these cases identically on Linux, so the same there by inference: largest difference 0.0192, mean 0.0024, signed 0.00045; the bounds are about 3 % above, rounded up); analysed in NatronGitHub/Natron#2428, NatronGitHub/Natron#2330"
    },
    "node": "Roto",
    "output": "alpha"
+  },
+  "feather_points_mixed_falloff0p5_rot90": {
+   "doc": "mixed feather points, falloff 0.5, turned by a quarter turn about the centre of the format",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 0.5,
+     "feather": 0.0,
+     "feather_points": [
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       60,
+       60,
+       60,
+       60,
+       60,
+       60
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ],
+      [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ],
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha",
+   "known": {
+    "bound": {
+     "max": 0.02
+    },
+    "note": "feather_points_mixed_falloff0p5 turned by a quarter turn: near where the feather crosses the shape's edge, the reference host's ramp depends on how the shape lies on the pixel grid: its render of this case, once turned back, differs from its render of feather_points_mixed_falloff0p5 by up to 0.95 at 179 pixels past 0.02, where any rule that depends only on the geometry gives the same render. That is a defect that Natron doesn't copy: Natron renders this case exactly as feather_points_mixed_falloff0p5, turned by a quarter turn (largest difference 0 on Linux x86-64). Measured with Natron 2.6 on Linux x86-64: largest difference 0.0192, mean 0.0028, signed 0.00066; the bounds are about 3 % above, rounded up; analysed in NatronGitHub/Natron#2428, NatronGitHub/Natron#2330"
+   }
   },
   "feather_points_mixed_falloff2": {
    "doc": "mixed feather points, falloff 2",
@@ -2454,14 +2744,297 @@
    ],
    "known": {
     "bound": {
-     "max": 0.083,
-     "mean": 0.0048,
-     "signed": 0.0025
+     "max": 0.078,
+     "mean": 0.0042,
+     "signed": 0.0023
     },
-    "note": "the feather points are inside the shape at one end of a segment and outside at the other: where the feather crosses the shape's edge, Natron's ramp differs from the reference host's (measured with Natron 2.6 on macOS arm64 and Linux x86_64, the same on both: largest difference 0.075, mean 0.0044, signed 0.0022), NatronGitHub/Natron#2428"
+    "note": "the feather points are inside the shape at one end of a segment and outside at the other: near where the feather crosses the shape's edge, the reference host's ramp depends on how the shape lies on the pixel grid (this case turned by a quarter turn renders up to 0.81 differently there, at 242 pixels past 0.02, once turned back) and has hard steps inside the feather, a defect that Natron doesn't copy: its ramp is the bilinear patch between each segment of the shape and its feather segment (measured with Natron 2.6 on Linux x86-64, and on macOS arm64 with an earlier version of the change that renders these cases identically on Linux, so the same there by inference: largest difference 0.0748, mean 0.004, signed 0.0022; the bounds are about 3 % above, rounded up); analysed in NatronGitHub/Natron#2428, NatronGitHub/Natron#2330"
    },
    "node": "Roto",
    "output": "alpha"
+  },
+  "feather_points_mixed_falloff2_rot90": {
+   "doc": "mixed feather points, falloff 2, turned by a quarter turn about the centre of the format",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 2.0,
+     "feather": 0.0,
+     "feather_points": [
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       60,
+       60,
+       60,
+       60,
+       60,
+       60
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ],
+      [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ],
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha",
+   "known": {
+    "bound": {
+     "max": 0.078,
+     "mean": 0.0044,
+     "signed": 0.0025
+    },
+    "note": "feather_points_mixed_falloff2 turned by a quarter turn: near where the feather crosses the shape's edge, the reference host's ramp depends on how the shape lies on the pixel grid: its render of this case, once turned back, differs from its render of feather_points_mixed_falloff2 by up to 0.81 at 242 pixels past 0.02, where any rule that depends only on the geometry gives the same render. That is a defect that Natron doesn't copy: Natron renders this case exactly as feather_points_mixed_falloff2, turned by a quarter turn (largest difference 0 on Linux x86-64). Measured with Natron 2.6 on Linux x86-64: largest difference 0.0748, mean 0.0042, signed 0.0023; the bounds are about 3 % above, rounded up; analysed in NatronGitHub/Natron#2428, NatronGitHub/Natron#2330"
+   }
+  },
+  "feather_points_mixed_rev": {
+   "doc": "feather points outside at two opposite corners, inside at the other two, the same shape drawn the other way round",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "feather_points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       40,
+       60,
+       40,
+       60,
+       40,
+       60
+      ],
+      [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      [
+       60,
+       40,
+       60,
+       40,
+       60,
+       40
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha",
+   "known": {
+    "bound": {
+     "max": 0.04,
+     "mean": 0.0036
+    },
+    "note": "feather_points_mixed drawn the other way round: near where the feather crosses the shape's edge, the reference host's ramp depends on how the shape lies on the pixel grid: its render of this case, pixel for pixel, differs from its render of feather_points_mixed by up to 0.90 at 15 pixels, where any rule that depends only on the geometry gives the same render. That is a defect that Natron doesn't copy: Natron renders this case exactly as feather_points_mixed, drawn the other way round (largest difference 0 on Linux x86-64). Measured with Natron 2.6 on Linux x86-64: largest difference 0.0381, mean 0.0035, signed 0.0013; the bounds are about 3 % above, rounded up; analysed in NatronGitHub/Natron#2428, NatronGitHub/Natron#2330"
+   }
+  },
+  "feather_points_mixed_rot90": {
+   "doc": "feather points outside at two opposite corners, inside at the other two, turned by a quarter turn about the centre of the format",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "feather_points": [
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       60,
+       60,
+       60,
+       60,
+       60,
+       60
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ],
+      [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ],
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha",
+   "known": {
+    "bound": {
+     "max": 0.04,
+     "mean": 0.0036
+    },
+    "note": "feather_points_mixed turned by a quarter turn: near where the feather crosses the shape's edge, the reference host's ramp depends on how the shape lies on the pixel grid: its render of this case, once turned back, differs from its render of feather_points_mixed by up to 0.90 at 219 pixels past 0.02, where any rule that depends only on the geometry gives the same render. That is a defect that Natron doesn't copy: Natron renders this case exactly as feather_points_mixed, turned by a quarter turn (largest difference 0 on Linux x86-64). Measured with Natron 2.6 on Linux x86-64: largest difference 0.0381, mean 0.0035, signed 0.0013; the bounds are about 3 % above, rounded up; analysed in NatronGitHub/Natron#2428, NatronGitHub/Natron#2330"
+   }
   },
   "feather_points_out": {
    "doc": "feather points 10 px outside each corner",
@@ -2498,6 +3071,180 @@
        80,
        80,
        80
+      ],
+      [
+       20,
+       80,
+       20,
+       80,
+       20,
+       80
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "feather_points_uneven_in": {
+   "doc": "feather points dragged inward by uneven amounts (no side parallel to its feather), all inside the shape",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "feather_points": [
+      [
+       35,
+       35,
+       35,
+       35,
+       35,
+       35
+      ],
+      [
+       64,
+       38,
+       64,
+       38,
+       64,
+       38
+      ],
+      [
+       55,
+       55,
+       55,
+       55,
+       55,
+       55
+      ],
+      [
+       38,
+       64,
+       38,
+       64,
+       38,
+       64
+      ]
+     ],
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       70,
+       30,
+       70,
+       30,
+       70,
+       30
+      ],
+      [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "feather_points_uneven_out": {
+   "doc": "feather points dragged outward by uneven amounts (no side parallel to its feather), all outside the shape",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "feather_points": [
+      [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      [
+       80,
+       20,
+       80,
+       20,
+       80,
+       20
+      ],
+      [
+       95,
+       95,
+       95,
+       95,
+       95,
+       95
       ],
       [
        20,

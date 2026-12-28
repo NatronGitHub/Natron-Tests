@@ -8,11 +8,16 @@
 # TestRotoParity (Roto and RotoPaint against the reference host, NatronGitHub/Natron#2330): one line per case. A case
 # that differs from the reference host also has a passing twin, TestRotoParity/<case>_bound, which is never listed here
 # (see TestRotoParity/README.md); a case that Natron can't build has none.
-TestRotoParity/feather_points_mixed # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
-TestRotoParity/feather_points_mixed_falloff0p5 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
-TestRotoParity/feather_points_mixed_falloff2 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
-TestRotoParity/feather_points_mixed_distance # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
+TestRotoParity/feather_points_mixed # feather crossing the shape: the reference host's ramp there depends on the shape's place on the pixel grid, a defect not copied (NatronGitHub/Natron#2428), NatronGitHub/Natron#2330
+TestRotoParity/feather_points_mixed_falloff0p5 # feather crossing the shape: the reference host's ramp there depends on the shape's place on the pixel grid, a defect not copied (NatronGitHub/Natron#2428), NatronGitHub/Natron#2330
+TestRotoParity/feather_points_mixed_falloff2 # feather crossing the shape: the reference host's ramp there depends on the shape's place on the pixel grid, a defect not copied (NatronGitHub/Natron#2428), NatronGitHub/Natron#2330
+TestRotoParity/feather_points_mixed_distance # feather crossing the shape: the reference host's ramp there depends on the shape's place on the pixel grid, a defect not copied (NatronGitHub/Natron#2428), NatronGitHub/Natron#2330
 TestRotoParity/roto_motionblur # can't be set up: shape motion blur; no twin, NatronGitHub/Natron#2657
+TestRotoParity/feather_points_mixed_rot90 # a quarter turn of feather_points_mixed: the reference host's ramp near the crossing feather depends on the shape's place on the pixel grid, a defect not copied (NatronGitHub/Natron#2428), NatronGitHub/Natron#2330
+TestRotoParity/feather_points_mixed_distance_rot90 # a quarter turn of feather_points_mixed_distance: the reference host's ramp near the crossing feather depends on the shape's place on the pixel grid, a defect not copied (NatronGitHub/Natron#2428), NatronGitHub/Natron#2330
+TestRotoParity/feather_points_mixed_falloff0p5_rot90 # a quarter turn of feather_points_mixed_falloff0p5: the reference host's ramp near the crossing feather depends on the shape's place on the pixel grid, a defect not copied (NatronGitHub/Natron#2428), NatronGitHub/Natron#2330
+TestRotoParity/feather_points_mixed_falloff2_rot90 # a quarter turn of feather_points_mixed_falloff2: the reference host's ramp near the crossing feather depends on the shape's place on the pixel grid, a defect not copied (NatronGitHub/Natron#2428), NatronGitHub/Natron#2330
+TestRotoParity/feather_points_mixed_rev # feather_points_mixed drawn the other way round: the reference host's ramp near the crossing feather depends on the shape's place on the pixel grid, a defect not copied (NatronGitHub/Natron#2428), NatronGitHub/Natron#2330
 TestRotoParity/layer_transform # can't be set up: a layer transform; no twin, NatronGitHub/Natron#2657
 TestRotoParity/clip_bbox # the reference host keeps the black-outside border of its Crop black when it clips to the bbox, NatronGitHub/Natron#2330
 TestRotoParity/clip_mask_edge_repeat # with Clip To format and a Mask, the reference host repeats the last column of the format past it; Natron is black there, NatronGitHub/Natron#2330
