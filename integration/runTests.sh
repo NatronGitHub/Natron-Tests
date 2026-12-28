@@ -477,6 +477,9 @@ WRITER_NODE_NAME="__script_write_node__"
 DEFAULT_QUALITY="85"
 IMAGES_FILE_EXT="jpg"
 
+# the confs that runTests.sh can't use (too short): their tests fail, and so does the run, even
+# when they are known failures
+conf_errors=""
 for t in $TEST_DIRS; do
     pushd "$t"
 
@@ -500,13 +503,27 @@ for t in $TEST_DIRS; do
     CWD="$PWD"
     QUALITY=""
     BIT_DEPTH=""
+    NATRONPROJ=""
+    FIRST_FRAME=""
+    LAST_FRAME=""
+    OUTPUTNODE=""
+    IMAGES_FILE_EXT=""
+    # each read fails at the end of the file, also when the last line has no newline but is still
+    # read (see https://stackoverflow.com/questions/12916352/shell-script-read-missing-last-line):
+    # set -e must not stop the run then; a missing line leaves its variables empty, checked below
     for i in 1; do
-        read -r NATRONPROJ
-        read -r FIRST_FRAME LAST_FRAME
-        read -r OUTPUTNODE
-        read -r IMAGES_FILE_EXT BIT_DEPTH
-        read -r QUALITY || [ -n "$QUALITY" ] # sometimes the last line contains no new line but can still be read, see https://stackoverflow.com/questions/12916352/shell-script-read-missing-last-line
+        read -r NATRONPROJ || true
+        read -r FIRST_FRAME LAST_FRAME || true
+        read -r OUTPUTNODE || true
+        read -r IMAGES_FILE_EXT BIT_DEPTH || true
+        read -r QUALITY || true # optional
     done < "$CONFFILE"
+    if [ -z "$NATRONPROJ" ] || [ -z "$LAST_FRAME" ] || [ -z "$OUTPUTNODE" ] || [ -z "$IMAGES_FILE_EXT" ]; then
+        echo "Error: $t/$CONFFILE is too short: it needs a project, a frame range, a node and an extension, see the README"
+        failseq=1
+        conf_errors="$conf_errors $t/$CONFFILE"
+        continue
+    fi
     NATRONPROJ="$CWD/$NATRONPROJ"
     if [[ -z $QUALITY ]]; then
         QUALITY=$DEFAULT_QUALITY
@@ -734,9 +751,10 @@ if [ -z "${TEST:-}${TESTCUSTOM:-}" ]; then
 fi
 
 # FAIL if a test failed that is not a known failure (a regression), or if a known failure passed (an
-# unexpected pass: the lists in known_failures/ must be updated); also the exit status
+# unexpected pass: the lists in known_failures/ must be updated), or if a conf can't be used (CONF
+# ERRORS); also the exit status
 result=PASS
-if [ "$nfail" -gt 0 ] || [ "$nunexpected" -gt 0 ]; then
+if [ "$nfail" -gt 0 ] || [ "$nunexpected" -gt 0 ] || [ -n "$conf_errors" ]; then
     result=FAIL
 fi
 
@@ -748,6 +766,7 @@ cat "$RESULTS"
     echo "KNOWN FAIL: $nknown"
     echo "UNEXPECTED PASS: $nunexpected${unexpected_tests:+ ($unexpected_tests ) -- remove them from known_failures/}"
     if [ -n "$notrun" ]; then echo "KNOWN FAILURES NOT RUN:$notrun -- remove them from known_failures/ if they no longer exist"; fi
+    if [ -n "$conf_errors" ]; then echo "CONF ERRORS:$conf_errors -- see the errors in the output"; fi
     echo "RESULT: $result"
 } > "$ROOTDIR/summary.txt"
 echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** SUMMARY (known failures: known_failures/common.txt, $kf_platform.txt and $kf_arch.txt):"
@@ -757,6 +776,9 @@ if [ "$nfail" -gt 0 ]; then
 fi
 if [ "$nunexpected" -gt 0 ]; then
     echo "ERROR: known failures that passed (UNEXPECTED PASS, $nunexpected):$unexpected_tests. Remove them from known_failures/ (or move them to the lists of the platforms or architectures where they still fail) and update their issues."
+fi
+if [ -n "$conf_errors" ]; then
+    echo "ERROR: configuration files that can't be used, which fail the run even for known failures:$conf_errors"
 fi
 
 # Exit status: 1 if RESULT is FAIL

@@ -12,8 +12,12 @@
 #   itself, and so does a test that writes no result (it tested nothing);
 # - the example data of Spaceship and BayMax is downloaded only for a run that renders them, never
 #   by "runTests.sh clean";
-# - the log lists only the environment variables that the tests read (no token).
-# Needs timeout (gtimeout on macOS) and seq, as runTests.sh does.
+# - the log lists only the environment variables that the tests read (no token);
+# - a conf without its optional quality line runs, and so does one whose last line has no newline;
+#   a conf that lacks a required line fails, and so does the run (CONF ERRORS), even for a known
+#   failure, but the other tests run.
+# Needs timeout (gtimeout on macOS) and seq, as runTests.sh does. runTests.sh runs with the bash
+# that runs this script.
 # Usage: bash runTests_test.sh (exit status 0 if every check passed)
 
 set -eu
@@ -24,7 +28,8 @@ trap 'rm -rf "$WORK"' EXIT
 cp "$HERE/runTests.sh" "$WORK/"
 cp -R "$HERE/known_failures" "$WORK/"
 printf '%s\n' 'FakeCRLF/known # a known failure that fails' 'FakeCRLF/fixed # a known failure that passes' \
-    'FakeKnown/known # a known failure that fails' >> "$WORK/known_failures/common.txt"
+    'FakeKnown/known # a known failure that fails' \
+    'FakeShort # a known failure whose conf is too short' >> "$WORK/known_failures/common.txt"
 mkdir "$WORK/FakeCRLF"
 cat > "$WORK/FakeCRLF/script.sh" << 'EOF'
 printf '%s\r\n' 'FakeCRLF/pass : PASS' 'FakeCRLF/fail : FAIL' 'FakeCRLF/known : FAIL' 'FakeCRLF/fixed : PASS' >> "$RESULTS"
@@ -57,7 +62,7 @@ chmod +x "$WORK/renderer" "$WORK/bin/fc-cache" "$WORK/bin/curl"
 
 status=0
 (cd "$WORK" && unset SRCDIR TEST && PATH="$WORK/bin:$PATH" GH_TOKEN=runTests-test-not-logged TESTCUSTOM="FakeCRLF FakeKnown FakeNoFailLine FakeCrash FakeNoResult" \
-    bash runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log" 2>&1) || status=$?
+    "$BASH" runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log" 2>&1) || status=$?
 
 errors=0
 check() { # check DESCRIPTION COMMAND...
@@ -81,15 +86,41 @@ check "the log has the variables that the tests read, not the others (GH_TOKEN)"
 check "no download for the custom tests" [ ! -e "$WORK/curl.log" ]
 # "runTests.sh clean" downloads nothing
 (cd "$WORK" && unset SRCDIR TEST TESTCUSTOM && PATH="$WORK/bin:$PATH" \
-    bash runTests.sh clean < /dev/null > "$WORK/log-clean" 2>&1) || true
+    "$BASH" runTests.sh clean < /dev/null > "$WORK/log-clean" 2>&1) || true
 check "clean: no download" [ ! -e "$WORK/curl.log" ]
 # a run of Spaceship alone downloads its data (the stub curl fails, and so does the run), not BayMax's
 spstatus=0
 (cd "$WORK" && unset SRCDIR TESTCUSTOM && PATH="$WORK/bin:$PATH" TEST=Spaceship \
-    bash runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log-spaceship" 2>&1) || spstatus=$?
+    "$BASH" runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log-spaceship" 2>&1) || spstatus=$?
 check "TEST=Spaceship: the download of its data is tried, and its failure stops the run" \
     eval "[ $spstatus != 0 ] && grep -q Natron_2.3.12_Spaceship.zip '$WORK/curl.log'"
 check "TEST=Spaceship: no download of BayMax's data" eval "! grep -q BayMax '$WORK/curl.log'"
+
+# render tests, rendered by a stub NatronRenderer that writes output1.jpg and compared by a stub
+# idiff that passes
+printf '%s\n' '#!/bin/sh' 'touch output1.jpg' > "$WORK/vrenderer"
+printf '#!/bin/sh\ntouch "$4"\n' > "$WORK/bin/idiff"
+chmod +x "$WORK/vrenderer" "$WORK/bin/idiff"
+# fake_conf_test NAME: a render test whose conf has no optional quality line
+fake_conf_test() {
+    mkdir "$WORK/$1"
+    printf '%s\n' test.ntp '1 1' Blur1 jpg > "$WORK/$1/conf"
+}
+fake_conf_test FakePlain
+# a conf whose last line has no newline, and one that lacks its extension line
+printf '%s\n%s\n%s\n%s' test.ntp '1 1' Blur1 jpg > "$WORK/FakePlain/conf2"
+mkdir "$WORK/FakeShort"
+printf '%s\n' test.ntp '1 1' Blur1 > "$WORK/FakeShort/conf"
+rstatus=0
+(cd "$WORK" && unset SRCDIR TESTCUSTOM && PATH="$WORK/bin:$PATH" TEST="FakePlain FakeShort" \
+    "$BASH" runTests.sh "$WORK/vrenderer" < /dev/null > "$WORK/log-render" 2>&1) || rstatus=$?
+check "confs without the optional quality line, and without a final newline: FakePlain : PASS" \
+    grep -qx 'FakePlain : PASS' "$WORK/result.txt"
+check "FakePlain/conf2 (no final newline) was rendered" grep -q 'START render FakePlain/conf2$' "$WORK/log-render"
+check "a conf that is too short: FakeShort : KNOWN FAIL, and the run goes on to its summary" \
+    eval "grep -qx 'FakeShort : KNOWN FAIL' '$WORK/result.txt' && grep -q 'too short' '$WORK/log-render'"
+check "a conf that is too short fails the run, even for a known failure" \
+    eval "[ $rstatus = 1 ] && grep -qx 'RESULT: FAIL' '$WORK/summary.txt' && grep -qx 'CONF ERRORS: FakeShort/conf -- see the errors in the output' '$WORK/summary.txt'"
 if [ "$errors" != 0 ]; then
     echo "--- summary.txt:"; cat "$WORK/summary.txt" 2> /dev/null || true
     echo "--- result.txt:"; cat "$WORK/result.txt" 2> /dev/null || true
