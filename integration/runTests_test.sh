@@ -23,7 +23,9 @@
 #   read, or when its field is not a version, and so does the run, even for a known failure;
 # - a hung custom test is stopped at the time limit (TEST_TIME_LIMIT) and fails; with
 #   RUN_WITH_BACKTRACE, the renders and custom tests run through it, with the limit first; a
-#   RUN_WITH_BACKTRACE that is not a file stops the run before any test.
+#   RUN_WITH_BACKTRACE that is not a file stops the run before any test;
+# - known_failures/macos-<major>.txt is read on that macOS major version only (from a stub
+#   sw_vers), by runTests.sh and by the plug-in suites' ../plugins/known_failures.sh.
 # Needs timeout (gtimeout on macOS) and seq, as runTests.sh does. runTests.sh runs with the bash
 # that runs this script.
 # Usage: bash runTests_test.sh (exit status 0 if every check passed)
@@ -215,6 +217,34 @@ mstatus=0
     "$BASH" runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log-rwb-missing" 2>&1) || mstatus=$?
 check "RUN_WITH_BACKTRACE that is not a file: an error, before any test" \
     eval "[ $mstatus = 1 ] && grep -q 'RUN_WITH_BACKTRACE is .*not a file' '$WORK/log-rwb-missing' && ! grep -q 'START FakeKnown' '$WORK/log-rwb-missing'"
+
+# the optional list of a macOS version, macos-<major>.txt, read on that macOS version only (a stub
+# sw_vers prints $FAKE_MACOS), by runTests.sh and by the plug-in suites' known_failures.sh
+printf '#!/bin/sh\necho "$FAKE_MACOS"\n' > "$WORK/bin/sw_vers"
+chmod +x "$WORK/bin/sw_vers"
+echo 'FakeMacVersion/fails # fails on macOS 15 only' > "$WORK/known_failures/macos-15.txt"
+fake_test FakeMacVersion 1 'FakeMacVersion/fails : FAIL'
+# check_macos VERSION RESULT: FakeMacVersion/fails on macOS VERSION is RESULT
+check_macos() {
+    (cd "$WORK" && unset SRCDIR TEST && PATH="$WORK/bin:$PATH" FAKE_MACOS=$1 TESTCUSTOM=FakeMacVersion \
+        "$BASH" runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log-macos-$1" 2>&1) || true
+    check "macOS $1: FakeMacVersion/fails : $2" grep -qx "FakeMacVersion/fails : $2" "$WORK/result.txt"
+}
+# known_failure_macos VERSION: whether known_failures.sh lists FakeMacVersion/fails on macOS VERSION
+known_failure_macos() {
+    (export PATH="$WORK/bin:$PATH" FAKE_MACOS=$1 && . "$HERE/../plugins/known_failures.sh" &&
+        known_failures_load "$WORK/known_failures" > /dev/null && known_failure FakeMacVersion/fails)
+}
+if [ "$(uname -s)" = Darwin ]; then
+    check_macos 15.7.3 "KNOWN FAIL"
+    check "macOS 15.7.3: the summary names macos-15.txt" grep -q 'known failures: .*macos-15.txt' "$WORK/log-macos-15.7.3"
+    check_macos 26.2 FAIL
+    check "known_failures.sh, macOS 15.7.3: listed" known_failure_macos 15.7.3
+    check "known_failures.sh, macOS 26.2: not listed" eval '! known_failure_macos 26.2'
+else
+    check_macos 15.7.3 FAIL
+    check "known_failures.sh, not macOS: macos-15.txt is not read" eval '! known_failure_macos 15.7.3'
+fi
 if [ "$errors" != 0 ]; then
     echo "--- summary.txt:"; cat "$WORK/summary.txt" 2> /dev/null || true
     echo "--- result.txt:"; cat "$WORK/result.txt" 2> /dev/null || true
