@@ -89,7 +89,8 @@ tail -n 1 "$out/log.txt" > "$out/summary.txt"
 # The GUI tests, as openfx-gmic's run_tests.sh runs them: the tests and Natron's helpers in one
 # directory, which Natron puts on sys.path
 natron=$(cd "$NATRON_BIN_DIR" && pwd)/Natron
-[ -x "$natron" ] || [ ! -x "$natron.exe" ] || natron=$natron.exe
+# (Natron.exe on Windows, as NatronRenderer.exe above)
+[ ! -f "$natron.exe" ] || natron=$natron.exe
 shopt -s nullglob
 gui=("$here"/functional/test_*.py "$here"/regression/test_*.py)
 shopt -u nullglob

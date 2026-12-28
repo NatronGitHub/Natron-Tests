@@ -28,9 +28,10 @@ out=${OUT:-$PWD/natron-tests}
 tmo=${TEST_TIMEOUT:-600}
 natron=${NATRON_BIN_DIR:-}/Natron
 renderer=${NATRON_BIN_DIR:-}/NatronRenderer
-# Windows (Git Bash, MSYS2): the executables have a .exe suffix
-[ -x "$renderer" ] || [ ! -x "$renderer.exe" ] || renderer=$renderer.exe
-[ -x "$natron" ] || [ ! -x "$natron.exe" ] || natron=$natron.exe
+# Windows (Git Bash, MSYS2): NatronRenderer.exe and Natron.exe. Git Bash's tests also accept the
+# names without .exe, but the Python that runs the tests needs the real file names
+[ ! -f "$renderer.exe" ] || renderer=$renderer.exe
+[ ! -f "$natron.exe" ] || natron=$natron.exe
 if [ -z "${NATRON_BIN_DIR:-}" ] || [ ! -x "$renderer" ]; then
   echo "SKIP: no NatronRenderer in NATRON_BIN_DIR (${NATRON_BIN_DIR:-unset})"
   exit 77
