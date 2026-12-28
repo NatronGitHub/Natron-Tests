@@ -70,6 +70,9 @@ past bug or contract each.
     Natron's channel selector of the Mask input;
   - HueShiftOFX: Inject into mask.a (from the Mask input, from Mask From Input, and without a
     mask), and Mask From Input by a channel of another layer of the input;
+  - NoiseOFX: Mask Channel R, G or B of an RGB mask, whose channels differ, multiplies the noise
+    by that channel, and None leaves it unmasked; Mask Channel A (its default) of an RGB mask,
+    which has no alpha, fails the render (black, where a mask read as 0 would leave the Source);
   - a layer that an input loses. The plug-in keeps the option of that layer in its menus, as
     Natron 2.5 did, instead of the menu's default. A channel read from that layer fails the
     render (black). A CopyOFX To channel or Layer Copy Layer of it copies nothing. When the layer

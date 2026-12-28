@@ -23,6 +23,8 @@
   channel that Natron's channel selector of the Mask input picks.
 - HueShiftOFX: Inject (from the Mask input, from Mask From Input, and
   without a mask), and Mask From Input by a channel of another layer.
+- NoiseOFX: Mask Channel None, R, G or B of an RGB mask (hostDemo's inputs
+  are RGBA), and Mask Channel A of it, which fails the render.
 - A layer that an input loses (a node upstream changed): CopyOFX, Shuffle,
   STMap, IDistort, Premult, Unpremult and VectorBlur keep the option of that
   layer selected in their menus, as Natron 2.5 did, instead of the menu's
@@ -754,6 +756,72 @@ def hue_shift_mask_from_input_layer(app):
 
 CASES.update((f.__name__, (f, ())) for f in (hue_shift_inject, hue_shift_inject_from_input,
                                              hue_shift_inject_no_mask, hue_shift_mask_from_input_layer))
+
+
+NOISE = "net.sf.openfx.NoisePlugin"
+# the inputs of NoiseOFX: the source, then the mask
+NOISE_MASK = 1
+# the mask of the Mask Channel cases: an RGB image whose channels differ
+NOISE_MASK_RGB = (0.2, 0.5, 0.8)
+NOISE_SOURCE = (0.25, 0.25, 0.25, 1.)  # a Source that a mask read as 0 leaves
+
+
+def _noise(app):
+    """NoiseOFX with Replace on (the output is the noise value times Color, 1) and no Source connected.
+
+    A case may turn Replace off and connect a Source afterwards (noise_mask_channel_missing).
+    """
+    node = create(app, NOISE, 1)
+    param(node, "replace").set(True)
+    return node
+
+
+def _noise_rgb_mask(app, channel):
+    """_noise() masked by an RGB Constant of NOISE_MASK_RGB, Mask Channel set to channel ("none", "R"...)."""
+    node = _noise(app)
+    check(node.connectInput(NOISE_MASK, constant(app, NOISE_MASK_RGB + (1.,), "RGB")),
+          "cannot connect the mask")
+    set_option(node, "maskChannelMask", "none" if channel == "none" else COLOR_R[:-1] + channel)
+    return node
+
+
+def noise_mask_channel(app, channel):
+    """NoiseOFX: Mask Channel R, G or B of an RGB mask multiplies the noise by that channel.
+
+    The mask is constant, so the mean of the masked noise is the channel's value times the mean of
+    the same noise without a mask. Mask Channel None leaves the noise unmasked.
+    """
+    require_plugins(NOISE, CONSTANT, STATISTICS)
+    unmasked = rgba_mean(app, _noise(app))[0]
+    check(unmasked > 0.1, "the noise without a mask has a mean of %.6g, expected more than 0.1"
+          % unmasked)
+    factor = 1. if channel == "none" else NOISE_MASK_RGB["RGB".index(channel)]
+    check_rgba(rgba_mean(app, _noise_rgb_mask(app, channel)), (factor * unmasked,) * 4,
+               "Mask Channel %s" % channel)
+
+
+def noise_mask_channel_missing(app):
+    """NoiseOFX: Mask Channel A (the default) of an RGB mask, which has no alpha, fails the render.
+
+    Without Replace, with a Source, a failed render (black) differs from a mask read as 0, which
+    leaves the Source: Mask Channel A of an RGBA mask whose alpha is 0 checks that first.
+    """
+    require_plugins(NOISE, CONSTANT, STATISTICS)
+    node = _noise(app)
+    param(node, "replace").set(False)
+    check(node.connectInput(0, constant(app, NOISE_SOURCE)), "cannot connect the Source")
+    check(node.connectInput(NOISE_MASK, constant(app, NOISE_MASK_RGB + (0.,))), "cannot connect the mask")
+    set_option(node, "maskChannelMask", COLOR_R[:-1] + "A")
+    check_rgba(rgba_mean(app, node), NOISE_SOURCE, "Mask Channel A of an RGBA mask whose alpha is 0")
+    node = _noise_rgb_mask(app, "A")
+    param(node, "replace").set(False)
+    check(node.connectInput(0, constant(app, NOISE_SOURCE)), "cannot connect the Source")
+    check_rgba(rgba_mean(app, node), (0.,) * 4, "Mask Channel A of an RGB mask")
+
+
+CASES.update(("noise_mask_channel/" + channel, (noise_mask_channel, (channel,)))
+             for channel in ("none", "R", "G", "B"))
+CASES[noise_mask_channel_missing.__name__] = (noise_mask_channel_missing, ())
 
 
 RETIME = "net.sf.openfx.Retime"
