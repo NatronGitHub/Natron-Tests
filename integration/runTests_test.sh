@@ -20,7 +20,10 @@
 #   NatronRenderer --version (a stub that prints a given version, as Natron 2.5 and 2.6 print it),
 #   and is skipped on an older one; a test whose every conf is skipped is a SKIP, neither a pass nor
 #   a failure, a known failure included; a conf that needs a version fails when the version can't be
-#   read, or when its field is not a version, and so does the run, even for a known failure.
+#   read, or when its field is not a version, and so does the run, even for a known failure;
+# - a hung custom test is stopped at the time limit (TEST_TIME_LIMIT) and fails; with
+#   RUN_WITH_BACKTRACE, the renders and custom tests run through it, with the limit first; a
+#   RUN_WITH_BACKTRACE that is not a file stops the run before any test.
 # Needs timeout (gtimeout on macOS) and seq, as runTests.sh does. runTests.sh runs with the bash
 # that runs this script.
 # Usage: bash runTests_test.sh (exit status 0 if every check passed)
@@ -185,6 +188,33 @@ check "Natron 2.5, no bad conf: no CONF ERRORS line" eval "! grep -q '^CONF ERRO
 check_version garbage 0 " FakeNeeds26/conf FakeNeeds210/conf FakeMixed/conf2 FakeBadField/conf FakeKnownGated/conf" \
     FakePlain:PASS FakeNeeds26:FAIL FakeNeeds210:FAIL FakeMixed:FAIL FakeBadField:"KNOWN FAIL" FakeKnownGated:"KNOWN FAIL"
 check "unreadable version: a warning in the log" grep -q '^WARNING: cannot read the Natron version' "$WORK/log-version-garbage"
+# the time limit of each render and custom test: without RUN_WITH_BACKTRACE, timeout stops a hung
+# one at TEST_TIME_LIMIT (SIGTERM), and it fails
+mkdir "$WORK/FakeHang"
+echo 'sleep 60' > "$WORK/FakeHang/script.sh"
+hstart=$SECONDS
+(cd "$WORK" && unset SRCDIR TEST RUN_WITH_BACKTRACE && PATH="$WORK/bin:$PATH" TESTCUSTOM=FakeHang TEST_TIME_LIMIT=1 \
+    "$BASH" runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log-hang" 2>&1) || true
+check "a hung custom test is stopped at TEST_TIME_LIMIT and fails" \
+    eval "[ $((SECONDS - hstart)) -lt 30 ] && grep -qx 'FakeHang : FAIL' '$WORK/result.txt'"
+# with RUN_WITH_BACKTRACE, the renders and the custom tests run through it, with the time limit
+# first (a stub that logs its arguments and runs the command)
+printf '#!/bin/sh\necho "$*" >> "%s/rwb.log"\nshift\nexec "$@"\n' "$WORK" > "$WORK/rwb.sh"
+(cd "$WORK" && unset SRCDIR TESTCUSTOM && PATH="$WORK/bin:$PATH" FAKE_VERSION=2.6 TEST=FakePlain \
+    RUN_WITH_BACKTRACE="$WORK/rwb.sh" "$BASH" runTests.sh "$WORK/vrenderer" < /dev/null > "$WORK/log-rwb" 2>&1) || true
+check "RUN_WITH_BACKTRACE: the renders run through it, with the default limit" \
+    grep -q "^3600 $WORK/vrenderer " "$WORK/rwb.log"
+check "RUN_WITH_BACKTRACE: a render's result is unchanged" grep -qx 'FakePlain : PASS' "$WORK/result.txt"
+check "RUN_WITH_BACKTRACE is in the log" grep -q "^RUN_WITH_BACKTRACE=$WORK/rwb.sh\$" "$WORK/log-rwb"
+(cd "$WORK" && unset SRCDIR TEST && PATH="$WORK/bin:$PATH" TESTCUSTOM=FakeKnown \
+    RUN_WITH_BACKTRACE="$WORK/rwb.sh" "$BASH" runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log-rwb-custom" 2>&1) || true
+check "RUN_WITH_BACKTRACE: the custom tests run through it" grep -q '^3600 bash script.sh ' "$WORK/rwb.log"
+check "RUN_WITH_BACKTRACE: a custom test's results are unchanged" grep -qx 'FakeKnown/known : KNOWN FAIL' "$WORK/result.txt"
+mstatus=0
+(cd "$WORK" && unset SRCDIR TEST && PATH="$WORK/bin:$PATH" TESTCUSTOM=FakeKnown RUN_WITH_BACKTRACE="$WORK/missing.sh" \
+    "$BASH" runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log-rwb-missing" 2>&1) || mstatus=$?
+check "RUN_WITH_BACKTRACE that is not a file: an error, before any test" \
+    eval "[ $mstatus = 1 ] && grep -q 'RUN_WITH_BACKTRACE is .*not a file' '$WORK/log-rwb-missing' && ! grep -q 'START FakeKnown' '$WORK/log-rwb-missing'"
 if [ "$errors" != 0 ]; then
     echo "--- summary.txt:"; cat "$WORK/summary.txt" 2> /dev/null || true
     echo "--- result.txt:"; cat "$WORK/result.txt" 2> /dev/null || true

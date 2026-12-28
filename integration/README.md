@@ -20,6 +20,8 @@ A test whose configuration files all need a later Natron (see `min-natron-versio
 
 Set `TEST` to a list of test names (`TEST="TestBlur TestCrop"`) to run only those, or `TESTCUSTOM` to a list of custom tests (`TESTCUSTOM=TestPY`, see "Adding a new test"). The `Spaceship` and `BayMax` tests render example projects whose images (about 340 MB) are downloaded from SourceForge the first time a run renders them; set `SRCDIR` to the directory that holds their zips (`Natron_2.3.12_Spaceship.zip`, `Natron_2.3.12_BayMax.zip`) to use a copy.
 
+Each render and each custom test runs under a time limit of `TEST_TIME_LIMIT` seconds (default 3600), through GNU `timeout` (`gtimeout` on macOS, from coreutils): one still running at the limit gets SIGTERM, then SIGKILL 60 s later, and fails. Set `RUN_WITH_BACKTRACE` to the path of Natron's `tools/jenkins/run-with-backtrace.sh` to have it print the backtraces of all the threads of the hung program (gdb or lldb) before it is stopped, as Natron's package tests do; a `RUN_WITH_BACKTRACE` that isn't a file is an error.
+
 Make sure that Natron is using the version of the plug-ins that you expect (whether they are system-wide or bundled) and that it can have access to the OpenColorIO configuration files. (Should be located in ../Resources relative to the NatronRenderer binary)
 
 Adding a new test
