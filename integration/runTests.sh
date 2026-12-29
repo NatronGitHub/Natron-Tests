@@ -339,6 +339,7 @@ TestVectorToColor
 TestWave
 TestZMask
 BayMax
+BayMax26
 GNUVolador
 Spaceship
 "
@@ -397,8 +398,8 @@ download_sf_example() {
 srcdir="${SRCDIR:-$ROOTDIR}"
 
 # renders NAME: whether this run renders the test NAME (TEST_DIRS holds one name per word).
-# Spaceship and BayMax need their example data (about 340 MB): it is downloaded only for them, and
-# never by "clean".
+# Spaceship and BayMax need their example data (about 340 MB): it is downloaded only for them (and
+# for BayMax26, whose project reads BayMax's images), and never by "clean".
 renders() {
     case " $(printf '%s ' $TEST_DIRS)" in
         *" $1 "*) return 0 ;;
@@ -417,7 +418,7 @@ if [ "$1" != "clean" ] && renders Spaceship && [ ! -d "$ROOTDIR/Spaceship/Source
         exit 1
     fi
 fi
-if [ "$1" != "clean" ] && renders BayMax && [ ! -d "$ROOTDIR/BayMax/Robot" ]; then
+if [ "$1" != "clean" ] && { renders BayMax || renders BayMax26; } && [ ! -d "$ROOTDIR/BayMax/Robot" ]; then
     if [ ! -f "$srcdir/$baymaxzip" ] || ! unzip -tqq "$srcdir/$baymaxzip" >/dev/null 2>&1; then
         ( cd "$srcdir" && download_sf_example "$baymaxzip" ) || exit 1
     fi
