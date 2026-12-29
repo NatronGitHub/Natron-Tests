@@ -1,10 +1,12 @@
 # openfx-io tests in Natron
 
 **TL;DR:** these tests check, in Natron, what openfx-io's reader and writer plug-ins
-([openfx-io](https://github.com/NatronGitHub/openfx-io)) do in a real render to disk that a
-minimal OpenFX host can't show. The first one renders an image sequence and a movie with
-`NatronRenderer --render-scale` and checks which files each render writes, and what. Run them with
-`plugins/openfx-io/run_tests.sh`, given a Natron and the plug-in under test.
+([openfx-io](https://github.com/NatronGitHub/openfx-io)) do in a real render to disk or a project
+load that a minimal OpenFX host can't show. The first one renders an image sequence and a movie
+with `NatronRenderer --render-scale` and checks which files each render writes, and what; the
+second loads a project whose Reads were set while their files were missing, and checks what the
+readers guess once the files are there. Run them with `plugins/openfx-io/run_tests.sh`, given a
+Natron and the plug-in under test.
 
 openfx-io's own CI tests its plug-ins with openfx's small host (hostDemo), which renders single
 frames but has no project, no command line and no render to disk of a Write node. The tests here
@@ -40,6 +42,18 @@ The tests of a contract are in `functional/`, those of one past bug in `regressi
   The test reads back the size of every frame of the sequence, and the first and last columns of
   its ramp, which tell a downscaled image from a crop. For the movie, it reads the region of
   definition that ReadFFmpeg gives its frame 1, and its frame range, 1 to 3.
+
+- `regression/headless_io_read_late_colorspace.py`: a Read whose file is missing when its File is
+  set, as in a project saved before its footage is downloaded. The reader can't guess the File
+  Colorspace, the premultiplication or the components then, and keeps its defaults (the
+  scene_linear role for ReadOIIO). The test saves a project with such Reads, writes the files and
+  loads the project:
+  - a Read of a JPEG file gets the File Colorspace and the Output Components of a Read created on
+    that file;
+  - a Read whose File Colorspace the user picked while the file was missing keeps it;
+  - a Read of a JPEG sequence (`seq.####.jpg`, frames 1001 to 1003), whose frame range was 1..1,
+    gets the frame range of a Read created on the sequence, the Starting Time at its first frame,
+    and the guessed File Colorspace.
 
 The tests use Natron's `Tests/gui/natronheadless.py` (see Natron's
 `Documentation/source/devel/guitesting.rst`), which `run_tests.sh` fetches at the Natron commit
