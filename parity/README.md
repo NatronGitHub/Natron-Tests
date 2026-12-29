@@ -11,7 +11,7 @@ repository. The tests here run the reference host, so they run locally, not in C
 
 Parity checks that compare with renders stored from the reference host need no reference host, and
 stay in `integration/` with the other render tests, where CI runs them: `TestRotoParity`,
-`TestRotoPaintParity` and `TestSingleChannelParity`.
+`TestRotoPaintParity`, `TestSingleChannelParity` and `TestExtendEdgesParity`.
 
 ## Layout
 

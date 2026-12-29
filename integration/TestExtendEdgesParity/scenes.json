@@ -1,0 +1,344 @@
+{
+ "doc": "the scenes of TestExtendEdgesParity (see README.md)",
+ "format": [
+  600,
+  600
+ ],
+ "offset": 200,
+ "scenes": {
+  "cornerpin_cubic": {
+   "check": "inside",
+   "filter": "cubic",
+   "known": {
+    "bound": 0.031,
+    "note": "inside the image, away from its edges, where Extend Edges does nothing. The image shrinks (by about 0.5, the CornerPin's smallest side), and the two hosts filter a shrinking image differently (Natron supersamples it, its Downscale Filtering): Natron is within the Cubic filter's own error on a linear ramp (0.096 from the exact value, checked by cornerpin_cubic_exact), the reference host slightly past it (0.102), and they differ by up to 0.028 at 92 of 232 compared pixels (measured with Natron 2.6 on Linux x86_64 and macOS arm64, the same on both); NatronGitHub/Natron#2330",
+    "pixels": 100
+   },
+   "node": "CornerPin",
+   "pins": [
+    [
+     10.0,
+     5.0
+    ],
+    [
+     90.0,
+     20.0
+    ],
+    [
+     70.0,
+     80.0
+    ],
+    [
+     25.0,
+     95.0
+    ]
+   ]
+  },
+  "cornerpin_impulse": {
+   "check": "inside",
+   "filter": "impulse",
+   "known": {
+    "bound": 1.001,
+    "note": "inside the image, away from its edges, where Extend Edges does nothing. Natron's impulse filter takes the source pixel that holds the source point (at most 0.50 pixel away, checked by cornerpin_impulse_exact); the reference host's takes the pixel above or below it at 6 of 275 compared pixels, up to 0.59 pixel away from the source point (measured with Natron 2.6 on Linux x86_64 and macOS arm64, the same on both). The difference is the reference host's, which Natron doesn't copy; NatronGitHub/Natron#2330",
+    "pixels": 7
+   },
+   "node": "CornerPin",
+   "pins": [
+    [
+     10.0,
+     5.0
+    ],
+    [
+     90.0,
+     20.0
+    ],
+    [
+     70.0,
+     80.0
+    ],
+    [
+     25.0,
+     95.0
+    ]
+   ]
+  },
+  "cubic_-20": {
+   "check": "inside",
+   "filter": "cubic",
+   "known": {
+    "bound": 0.092,
+    "note": "inside the image, away from its edges, where Extend Edges does nothing. Natron's samples are its Cubic filter at the exact source point, within the filter's own error on a linear ramp (0.096 from the exact value, checked by cubic_-20_exact); the reference host's are 0.128 from it, so the two hosts differ by up to 0.084 at 467 of 577 compared pixels (measured with Natron 2.6 on Linux x86_64 and macOS arm64, the same on both). The difference is the reference host's, which Natron doesn't copy; NatronGitHub/Natron#2330",
+    "pixels": 520
+   },
+   "node": "Transform",
+   "rotate": -20.0,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "translate": [
+    0.0,
+    0.0
+   ]
+  },
+  "cubic_30": {
+   "check": "inside",
+   "filter": "cubic",
+   "known": {
+    "bound": 0.164,
+    "note": "inside the image, away from its edges, where Extend Edges does nothing. Natron's samples are its Cubic filter at the exact source point, within the filter's own error on a linear ramp (0.096 from the exact value, checked by cubic_30_exact); the reference host's are 0.141 from it, so the two hosts differ by up to 0.149 at 507 of 576 compared pixels (measured with Natron 2.6 on Linux x86_64 and macOS arm64, the same on both). The difference is the reference host's, which Natron doesn't copy; NatronGitHub/Natron#2330",
+    "pixels": 560
+   },
+   "node": "Transform",
+   "rotate": 30.0,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "translate": [
+    0.0,
+    0.0
+   ]
+  },
+  "cubic_30_0.4": {
+   "check": "inside",
+   "filter": "cubic",
+   "known": {
+    "bound": 0.032,
+    "note": "inside the image, away from its edges, where Extend Edges does nothing. The image shrinks (by 0.4), and the two hosts filter a shrinking image differently (Natron supersamples it, its Downscale Filtering): both are within the Cubic filter's own error on a linear ramp (Natron 0.014 from the exact value, checked by cubic_30_0.4_exact; the reference host 0.016), and they differ by up to 0.029 at 69 of 79 compared pixels (measured with Natron 2.6 on Linux x86_64 and macOS arm64, the same on both); NatronGitHub/Natron#2330",
+    "pixels": 76
+   },
+   "node": "Transform",
+   "rotate": 30.0,
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "translate": [
+    0.0,
+    0.0
+   ]
+  },
+  "cubic_45_2": {
+   "check": "inside",
+   "filter": "cubic",
+   "known": {
+    "bound": 0.258,
+    "note": "inside the image, away from its edges, where Extend Edges does nothing. Natron's samples are its Cubic filter at the exact source point, within the filter's own error on a linear ramp (0.096 from the exact value, checked by cubic_45_2_exact); the reference host's are 0.200 from it, so the two hosts differ by up to 0.235 at 1429 of 1522 compared pixels (measured with Natron 2.6 on Linux x86_64 and macOS arm64, the same on both). The difference is the reference host's, which Natron doesn't copy; NatronGitHub/Natron#2330",
+    "pixels": 1500
+   },
+   "node": "Transform",
+   "rotate": 45.0,
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "translate": [
+    0.0,
+    0.0
+   ]
+  },
+  "cubic_aniso": {
+   "check": "all",
+   "filter": "cubic",
+   "node": "Transform",
+   "rotate": 0.0,
+   "scale": [
+    2.0,
+    0.5
+   ],
+   "translate": [
+    0.0,
+    0.0
+   ]
+  },
+  "cubic_scale0.5": {
+   "check": "all",
+   "filter": "cubic",
+   "node": "Transform",
+   "rotate": 0.0,
+   "scale": [
+    0.5,
+    0.5
+   ],
+   "translate": [
+    0.0,
+    0.0
+   ]
+  },
+  "cubic_scale2": {
+   "check": "all",
+   "filter": "cubic",
+   "node": "Transform",
+   "rotate": 0.0,
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "translate": [
+    120.0,
+    0.0
+   ]
+  },
+  "cubic_translate": {
+   "check": "all",
+   "filter": "cubic",
+   "node": "Transform",
+   "rotate": 0.0,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "translate": [
+    10.3,
+    -6.6
+   ]
+  },
+  "impulse_30": {
+   "check": "inside",
+   "filter": "impulse",
+   "known": {
+    "bound": 1.001,
+    "note": "inside the image, away from its edges, where Extend Edges does nothing. Natron's impulse filter takes the source pixel that holds the source point (at most 0.50 pixel away, checked by impulse_30_exact); the reference host's takes the pixel above or below it at 89 of 612 compared pixels, up to 0.75 pixel away from the source point (measured with Natron 2.6 on Linux x86_64 and macOS arm64, the same on both). The difference is the reference host's, which Natron doesn't copy; NatronGitHub/Natron#2330",
+    "pixels": 98
+   },
+   "node": "Transform",
+   "rotate": 30.0,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "translate": [
+    0.0,
+    0.0
+   ]
+  },
+  "impulse_flip": {
+   "check": "all",
+   "filter": "impulse",
+   "node": "Transform",
+   "rotate": 0.0,
+   "scale": [
+    -1.0,
+    1.0
+   ],
+   "translate": [
+    12.0,
+    0.0
+   ]
+  },
+  "impulse_scale0.4": {
+   "check": "all",
+   "filter": "impulse",
+   "node": "Transform",
+   "rotate": 0.0,
+   "scale": [
+    0.4,
+    0.8
+   ],
+   "translate": [
+    10.0,
+    -5.0
+   ]
+  },
+  "keys_10": {
+   "check": "inside",
+   "filter": "keys",
+   "node": "Transform",
+   "rotate": 10.0,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "translate": [
+    0.0,
+    0.0
+   ]
+  },
+  "keys_30": {
+   "check": "inside",
+   "filter": "keys",
+   "known": {
+    "bound": 0.0142,
+    "note": "inside the image, away from its edges, where Extend Edges does nothing. Natron's samples are its Keys filter at the exact source point, within the filter's own error on a linear ramp (0.0000 from the exact value, checked by keys_30_exact); the reference host's are 0.0129 from it, so the two hosts differ by up to 0.0129 at 28 of 576 compared pixels (measured with Natron 2.6 on Linux x86_64 and macOS arm64, the same on both). The difference is the reference host's, which Natron doesn't copy; NatronGitHub/Natron#2330",
+    "pixels": 31
+   },
+   "node": "Transform",
+   "rotate": 30.0,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "translate": [
+    0.0,
+    0.0
+   ]
+  },
+  "lanczos6_30": {
+   "check": "inside",
+   "filter": "lanczos6",
+   "known": {
+    "bound": 0.051,
+    "note": "inside the image, away from its edges, where Extend Edges does nothing. Natron's samples are its Lanczos6 filter at the exact source point, within the filter's own error on a linear ramp (0.020 from the exact value, checked by lanczos6_30_exact); the reference host's are 0.040 from it, so the two hosts differ by up to 0.046 at 325 of 553 compared pixels (measured with Natron 2.6 on Linux x86_64 and macOS arm64, the same on both). The difference is the reference host's, which Natron doesn't copy; NatronGitHub/Natron#2330",
+    "pixels": 358
+   },
+   "node": "Transform",
+   "rotate": 30.0,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "translate": [
+    0.0,
+    0.0
+   ]
+  },
+  "lanczos6_75_0.4": {
+   "check": "inside",
+   "filter": "lanczos6",
+   "known": {
+    "bound": 0.022,
+    "note": "inside the image, away from its edges, where Extend Edges does nothing. Natron's samples are its Lanczos6 filter at the exact source point, within the filter's own error on a linear ramp (0.002 from the exact value, checked by lanczos6_75_0.4_exact); the reference host's are 0.019 from it, so the two hosts differ by up to 0.019 at 32 of 73 compared pixels (measured with Natron 2.6 on Linux x86_64 and macOS arm64, the same on both). The difference is the reference host's, which Natron doesn't copy; NatronGitHub/Natron#2330",
+    "pixels": 36
+   },
+   "node": "Transform",
+   "rotate": 75.0,
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "translate": [
+    0.0,
+    0.0
+   ]
+  },
+  "lanczos6_scale1.5": {
+   "check": "all",
+   "filter": "lanczos6",
+   "known": {
+    "bound": 0.027,
+    "note": "outside the transformed image, where the two Extend Edges rules differ for a filter that rings: Natron's filters clamp their taps to the source's edge, so that Natron repeats the source's edge (the filter over taps clamped to it: 0.5 at the left edge, beyond the filter's reach), while the reference host repeats the row's last filtered value, which Lanczos6 rings past it (0.524). They differ by up to 0.0243 at 435 of 1024 compared pixels (measured with Natron 2.6 on Linux x86_64 and macOS arm64, the same on both), by design of Natron's rule; NatronGitHub/Natron#2330",
+    "pixels": 480
+   },
+   "node": "Transform",
+   "rotate": 0.0,
+   "scale": [
+    1.5,
+    1.5
+   ],
+   "translate": [
+    80.0,
+    30.0
+   ]
+  }
+ },
+ "source": [
+  100,
+  100
+ ],
+ "step": 4,
+ "window": [
+  -30,
+  130
+ ]
+}

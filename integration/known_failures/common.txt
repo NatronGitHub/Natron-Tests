@@ -23,3 +23,18 @@ TestRotoParity/out_rgb_bg_rgb_merge # a Roto that draws only R, G and B over an 
 # colour and checks Natron's alpha 1; y_over differs in every pixel and channel, so it has no twin.
 TestSingleChannelParity/y_read # a Y-only file has alpha 1 in Natron, 0 in the reference host, NatronGitHub/Natron#2330
 TestSingleChannelParity/y_over # a Y-only file has alpha 1 in Natron, 0 in the reference host: over B, every pixel differs, NatronGitHub/Natron#2330
+
+# TestExtendEdgesParity (Transform and CornerPin with Extend Edges, against the reference host): the notes in
+# scenes.json say what differs and why; each scene has a twin, TestExtendEdgesParity/<scene>_bound, never listed
+# here, and each "inside" scene a check of Natron against the exact ramp, <scene>_exact, which passes.
+TestExtendEdgesParity/cornerpin_cubic # inside a shrinking image, the hosts' downscale filtering differs: Natron within the Cubic filter's own error, the reference host slightly past it, NatronGitHub/Natron#2330
+TestExtendEdgesParity/cornerpin_impulse # inside the image, the reference host's impulse takes a neighbouring source pixel at some pixels; Natron's takes the one that holds the source point, NatronGitHub/Natron#2330
+TestExtendEdgesParity/cubic_-20 # inside the image, the reference host's rotated or perspective samples are off the filter's value at the source point; Natron's are on it, NatronGitHub/Natron#2330
+TestExtendEdgesParity/cubic_30 # inside the image, the reference host's rotated or perspective samples are off the filter's value at the source point; Natron's are on it, NatronGitHub/Natron#2330
+TestExtendEdgesParity/cubic_30_0.4 # inside a shrinking image, the hosts' downscale filtering differs, both within the Cubic filter's own error, NatronGitHub/Natron#2330
+TestExtendEdgesParity/cubic_45_2 # inside the image, the reference host's rotated or perspective samples are off the filter's value at the source point; Natron's are on it, NatronGitHub/Natron#2330
+TestExtendEdgesParity/impulse_30 # inside the image, the reference host's impulse takes a neighbouring source pixel at some pixels; Natron's takes the one that holds the source point, NatronGitHub/Natron#2330
+TestExtendEdgesParity/keys_30 # inside the image, the reference host's rotated or perspective samples are off the filter's value at the source point; Natron's are on it, NatronGitHub/Natron#2330
+TestExtendEdgesParity/lanczos6_30 # inside the image, the reference host's rotated or perspective samples are off the filter's value at the source point; Natron's are on it, NatronGitHub/Natron#2330
+TestExtendEdgesParity/lanczos6_75_0.4 # inside the image, the reference host's rotated or perspective samples are off the filter's value at the source point; Natron's are on it, NatronGitHub/Natron#2330
+TestExtendEdgesParity/lanczos6_scale1.5 # outside the image, Natron repeats the source's edge (the filter over taps clamped to it) and the reference host the row's last filtered value, which Lanczos6 rings past it (by design), NatronGitHub/Natron#2330
