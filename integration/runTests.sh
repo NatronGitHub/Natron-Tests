@@ -467,10 +467,11 @@ version_ge() {
 }
 
 # Known failures (see known_failures/README.md): the tests listed in known_failures/common.txt, in
-# the platform's list (macos.txt, linux.txt, windows.txt) and in the CPU architecture's list
-# (arm64.txt, x86_64.txt) are reported as "KNOWN FAIL" when they fail, and as "UNEXPECTED PASS"
-# when they pass, which fails the run (the list must then be updated). They are read before the
-# tests run, so that a missing list stops the run at once; the results are rewritten at the end.
+# the platform's list (macos.txt, linux.txt, windows.txt), in the macOS version's list if there is
+# one (macos-15.txt) and in the CPU architecture's list (arm64.txt, x86_64.txt) are reported as
+# "KNOWN FAIL" when they fail, and as "UNEXPECTED PASS" when they pass, which fails the run (the
+# list must then be updated). They are read before the tests run, so that a missing list (except
+# the optional macOS version's) stops the run at once; the results are rewritten at the end.
 case "$PKGOS" in
     OSX) kf_platform=macos ;;
     Linux) kf_platform=linux ;;
@@ -488,8 +489,19 @@ case "$kf_machine" in
         exit 1
         ;;
 esac
+# On macOS, also the optional list of the macOS major version (macos-15.txt), for a test whose
+# result depends on it: sw_vers -productVersion is "15.7.3" or "26.2".
+kf_files=("$ROOTDIR/known_failures/common.txt" "$ROOTDIR/known_failures/$kf_platform.txt" "$ROOTDIR/known_failures/$kf_arch.txt")
+kf_lists="common.txt, $kf_platform.txt and $kf_arch.txt"
+if [ "$kf_platform" = macos ]; then
+    kf_macos="macos-$(sw_vers -productVersion | cut -d. -f1).txt"
+    if [ -f "$ROOTDIR/known_failures/$kf_macos" ]; then
+        kf_files+=("$ROOTDIR/known_failures/$kf_macos")
+        kf_lists="common.txt, $kf_platform.txt, $kf_macos and $kf_arch.txt"
+    fi
+fi
 known=" "
-for f in "$ROOTDIR/known_failures/common.txt" "$ROOTDIR/known_failures/$kf_platform.txt" "$ROOTDIR/known_failures/$kf_arch.txt"; do
+for f in "${kf_files[@]}"; do
     if [ ! -f "$f" ]; then
         echo "Error: known failures file $f not found"
         exit 1
@@ -851,7 +863,7 @@ cat "$RESULTS"
     if [ -n "$conf_errors" ]; then echo "CONF ERRORS:$conf_errors -- see the errors in the output"; fi
     echo "RESULT: $result"
 } > "$ROOTDIR/summary.txt"
-echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** SUMMARY (known failures: known_failures/common.txt, $kf_platform.txt and $kf_arch.txt):"
+echo "$(date -u '+%Y-%m-%d %H:%M:%S') *** SUMMARY (known failures: known_failures/$kf_lists):"
 cat "$ROOTDIR/summary.txt"
 if [ "$nfail" -gt 0 ]; then
     echo "ERROR: tests that failed and are not known failures ($nfail):$failed_tests"
