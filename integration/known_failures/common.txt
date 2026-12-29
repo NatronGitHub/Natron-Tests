@@ -1,8 +1,7 @@
 # Known failures on every platform (see README.md): one test name per line, as in result.txt,
 # with the reason and the NatronGitHub/Natron issue. Seen with Natron 2.6 on macOS 14 and 27 (arm64)
-# and on Linux (Rocky 9, x86_64 and aarch64), with identical errors except where noted; to be
-# confirmed on Windows (NatronGitHub/Natron#1629). Failures of one CPU architecture only are in
-# arm64.txt or x86_64.txt.
+# and on Linux (Rocky 9, x86_64 and aarch64), with identical errors except where noted; Windows
+# runs the same lists. Failures of one CPU architecture only are in arm64.txt or x86_64.txt.
 # Never list TestWriteFFmpeg/mov_AVdn: it is the regression test of NatronGitHub/Natron#1601.
 # TestMultiPlanePSD/TestMultiPlaneXCF pass again with openfx-arena >= 62f9f46 (NatronGitHub/Natron#1632, fixed).
 
@@ -13,7 +12,29 @@ TestRotoParity/feather_points_mixed # feather points inward at one end of a segm
 TestRotoParity/feather_points_mixed_falloff0p5 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
 TestRotoParity/feather_points_mixed_falloff2 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
 TestRotoParity/feather_points_mixed_distance # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
-TestRotoParity/roto_motionblur # no shape motion blur, NatronGitHub/Natron#2657
-TestRotoParity/layer_transform # layers have no transform, NatronGitHub/Natron#2657
+TestRotoParity/roto_motionblur # can't be set up: shape motion blur; no twin, NatronGitHub/Natron#2657
+TestRotoParity/layer_transform # can't be set up: a layer transform; no twin, NatronGitHub/Natron#2657
 TestRotoParity/clip_bbox # the reference host keeps the black-outside border of its Crop black when it clips to the bbox, NatronGitHub/Natron#2330
 TestRotoParity/clip_mask_edge_repeat # with Clip To format and a Mask, the reference host repeats the last column of the format past it; Natron is black there, NatronGitHub/Natron#2330
+TestRotoParity/out_rgb_bg_rgb_merge # a Roto that draws only R, G and B over an RGB-only Bg is opaque in Natron, transparent in the reference host (A plus B over the plate), NatronGitHub/Natron#2330
+
+# TestSingleChannelParity (one-channel EXR files read and merged, against the reference host): a Y-only file is opaque
+# in Natron (alpha 1, decided 2026-12-18), alpha 0 in the reference host. y_read's twin, y_read_bound, compares its
+# colour and checks Natron's alpha 1; y_over differs in every pixel and channel, so it has no twin.
+TestSingleChannelParity/y_read # a Y-only file has alpha 1 in Natron, 0 in the reference host, NatronGitHub/Natron#2330
+TestSingleChannelParity/y_over # a Y-only file has alpha 1 in Natron, 0 in the reference host: over B, every pixel differs, NatronGitHub/Natron#2330
+
+# TestExtendEdgesParity (Transform and CornerPin with Extend Edges, against the reference host): the notes in
+# scenes.json say what differs and why; each scene has a twin, TestExtendEdgesParity/<scene>_bound, never listed
+# here, and each "inside" scene a check of Natron against the exact ramp, <scene>_exact, which passes.
+TestExtendEdgesParity/cornerpin_cubic # inside a shrinking image, the hosts' downscale filtering differs: Natron within the Cubic filter's own error, the reference host slightly past it, NatronGitHub/Natron#2330
+TestExtendEdgesParity/cornerpin_impulse # inside the image, the reference host's impulse takes a neighbouring source pixel at some pixels; Natron's takes the one that holds the source point, NatronGitHub/Natron#2330
+TestExtendEdgesParity/cubic_-20 # inside the image, the reference host's rotated or perspective samples are off the filter's value at the source point; Natron's are on it, NatronGitHub/Natron#2330
+TestExtendEdgesParity/cubic_30 # inside the image, the reference host's rotated or perspective samples are off the filter's value at the source point; Natron's are on it, NatronGitHub/Natron#2330
+TestExtendEdgesParity/cubic_30_0.4 # inside a shrinking image, the hosts' downscale filtering differs, both within the Cubic filter's own error, NatronGitHub/Natron#2330
+TestExtendEdgesParity/cubic_45_2 # inside the image, the reference host's rotated or perspective samples are off the filter's value at the source point; Natron's are on it, NatronGitHub/Natron#2330
+TestExtendEdgesParity/impulse_30 # inside the image, the reference host's impulse takes a neighbouring source pixel at some pixels; Natron's takes the one that holds the source point, NatronGitHub/Natron#2330
+TestExtendEdgesParity/keys_30 # inside the image, the reference host's rotated or perspective samples are off the filter's value at the source point; Natron's are on it, NatronGitHub/Natron#2330
+TestExtendEdgesParity/lanczos6_30 # inside the image, the reference host's rotated or perspective samples are off the filter's value at the source point; Natron's are on it, NatronGitHub/Natron#2330
+TestExtendEdgesParity/lanczos6_75_0.4 # inside the image, the reference host's rotated or perspective samples are off the filter's value at the source point; Natron's are on it, NatronGitHub/Natron#2330
+TestExtendEdgesParity/lanczos6_scale1.5 # outside the image, Natron repeats the source's edge (the filter over taps clamped to it) and the reference host the row's last filtered value, which Lanczos6 rings past it (by design), NatronGitHub/Natron#2330

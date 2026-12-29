@@ -148,5 +148,83 @@ class NatronContextTest(unittest.TestCase):
         self.assertNotIn('FG blur border black', rows('nearest'))
 
 
+def read_ctx(on_missing):
+    """A context with one Read of a file that doesn't exist, on_missing its On Missing Frame."""
+    params = {'filename': [{'v': '/nonexistent/plate.exr'}], 'firstFrame': [{'v': 1}],
+              'lastFrame': [{'v': 10}], 'startingTime': [{'v': 1}],
+              'ocioInputSpace': [{'v': 'linear'}], 'ocioOutputSpace': [{'v': 'linear'}],
+              'filePremult': [{'v': 1, 'option': 'premult'}]}
+    if on_missing is not None:
+        params['onMissingFrame'] = [{'v': 0, 'option': on_missing}]
+    eff = {'Read1': {'plugin': 'fr.inria.built-in.Read', 'params': params}}
+    graph = {'Read1': {'plugin': 'fr.inria.built-in.Read', 'knobs': {}}}
+    return make_nk.Ctx(graph, eff, '/nonexistent')
+
+
+class NoImageInput:
+    """Stands for OpenImageIO, which read_layers() imports: no file opens."""
+
+    class ImageInput:
+
+        @staticmethod
+        def open(_path):
+            return None
+
+
+class ReadTest(unittest.TestCase):
+
+    def setUp(self):
+        saved = sys.modules.get('OpenImageIO')
+        sys.modules['OpenImageIO'] = NoImageInput
+        self.addCleanup(lambda: sys.modules.__setitem__('OpenImageIO', saved) if saved
+                        else sys.modules.pop('OpenImageIO', None))
+
+    def test_on_missing_frame(self):
+        # Natron's On Missing Frame is the reference Read's on_error; the default is error
+        for option, knob in (('nearest', '"nearest frame"'), ('error', 'error'),
+                             ('black', 'black'), (None, 'error')):
+            with self.subTest(option=option):
+                ctx = read_ctx(option)
+                cls, knobs = make_nk.conv_read(ctx, 'Read1')[:2]
+                self.assertEqual(cls, 'Read')
+                self.assertEqual(knobs['on_error'], knob)
+                self.assertNotIn('onMissingFrame', ctx.unread('Read1'))
+
+    def test_on_missing_frame_refused(self):
+        # an option without a counterpart is refused, not converted to another one
+        with self.assertRaisesRegex(ValueError, 'on missing frame checkerboard'):
+            make_nk.conv_read(read_ctx('checkerboard'), 'Read1')
+
+
+class UnreadTest(unittest.TestCase):
+
+    def test_unread_in_groups(self):
+        # the report names the parameters that no converter read, the groups' nodes included,
+        # and leaves out those at zero and those of UNREAD_OK
+        knobs = {'gain': {'dims': [{'v': 2.0}]}, 'offset': {'dims': [{'v': 0.0}]},
+                 'label': {'dims': [{'v': 'x'}]}}
+        grade = {'plugin': 'net.sf.openfx.GradePlugin', 'params': {}}
+        graph = {'Group1': {'plugin': 'fr.inria.built-in.Group', 'knobs': {},
+                            'children': {'Grade1': {'plugin': grade['plugin'],
+                                                    'knobs': dict(knobs)},
+                                         'Inner': {'plugin': 'fr.inria.built-in.Group',
+                                                   'knobs': {},
+                                                   'children': {'Grade2': {
+                                                       'plugin': grade['plugin'],
+                                                       'knobs': dict(knobs)}}}}},
+                 'Grade3': {'plugin': grade['plugin'], 'knobs': dict(knobs)}}
+        eff = {'Group1': {'plugin': 'fr.inria.built-in.Group', 'params': {},
+                          'children': {'Grade1': dict(grade),
+                                       'Inner': {'plugin': 'fr.inria.built-in.Group',
+                                                 'params': {},
+                                                 'children': {'Grade2': dict(grade)}}}},
+               'Grade3': dict(grade)}
+        ctx = make_nk.Ctx(graph, eff, '/nonexistent')
+        sub = ctx.sub('Group1')
+        sub.sub('Inner')
+        sub.v('Grade1', 'gain')  # read by a converter: not reported
+        self.assertEqual(ctx.unread_all(), [('Grade3', ['gain']), ('Group1.Inner.Grade2', ['gain'])])
+
+
 if __name__ == '__main__':
     unittest.main()

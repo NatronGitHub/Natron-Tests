@@ -3375,6 +3375,143 @@
    "node": "Roto",
    "output": "alpha"
   },
+  "out_alpha_bg_rgb": {
+   "bg": {
+    "channels": "rgb",
+    "color": [
+     0.5,
+     0.5,
+     0.1,
+     1.0
+    ]
+   },
+   "compare": "rgba",
+   "doc": "R, G and B unchecked, an RGB-only Bg: R, G, B and A compared",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30.3,
+       15.7,
+       30.3,
+       15.7,
+       30.3,
+       15.7
+      ],
+      [
+       85.2,
+       40.1,
+       85.2,
+       40.1,
+       85.2,
+       40.1
+      ],
+      [
+       60.6,
+       85.4,
+       60.6,
+       85.4,
+       60.6,
+       85.4
+      ],
+      [
+       14.9,
+       55.5,
+       14.9,
+       55.5,
+       14.9,
+       55.5
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "out_alpha_bg_rgb_merge": {
+   "bg": {
+    "channels": "rgb",
+    "color": [
+     0.5,
+     0.5,
+     0.1,
+     1.0
+    ]
+   },
+   "compare": "rgba",
+   "doc": "R, G and B unchecked, an RGB-only Bg, as the A input of a Merge over an opaque plate",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30.3,
+       15.7,
+       30.3,
+       15.7,
+       30.3,
+       15.7
+      ],
+      [
+       85.2,
+       40.1,
+       85.2,
+       40.1,
+       85.2,
+       40.1
+      ],
+      [
+       60.6,
+       85.4,
+       60.6,
+       85.4,
+       60.6,
+       85.4
+      ],
+      [
+       14.9,
+       55.5,
+       14.9,
+       55.5,
+       14.9,
+       55.5
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "merge": {
+    "operator": "over",
+    "plate": {
+     "color": [
+      0.2,
+      0.4,
+      0.6,
+      1.0
+     ]
+    }
+   },
+   "node": "Roto",
+   "output": "alpha"
+  },
   "out_alpha_bg_rgba": {
    "bg": {
     "color": [
@@ -3628,6 +3765,288 @@
    },
    "node": "Roto",
    "output": "alpha"
+  },
+  "out_rgb_bg_rgb": {
+   "bg": {
+    "channels": "rgb",
+    "color": [
+     0.5,
+     0.5,
+     0.1,
+     1.0
+    ]
+   },
+   "compare": "rgb",
+   "doc": "R, G and B checked, A unchecked, an RGB-only Bg: R, G and B compared (the reference host's output has no alpha)",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30.3,
+       15.7,
+       30.3,
+       15.7,
+       30.3,
+       15.7
+      ],
+      [
+       85.2,
+       40.1,
+       85.2,
+       40.1,
+       85.2,
+       40.1
+      ],
+      [
+       60.6,
+       85.4,
+       60.6,
+       85.4,
+       60.6,
+       85.4
+      ],
+      [
+       14.9,
+       55.5,
+       14.9,
+       55.5,
+       14.9,
+       55.5
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgb"
+  },
+  "out_rgb_bg_rgb_merge": {
+   "bg": {
+    "channels": "rgb",
+    "color": [
+     0.5,
+     0.5,
+     0.1,
+     1.0
+    ]
+   },
+   "compare": "rgba",
+   "doc": "R, G and B checked, A unchecked, an RGB-only Bg, as the A input of a Merge over an opaque plate",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30.3,
+       15.7,
+       30.3,
+       15.7,
+       30.3,
+       15.7
+      ],
+      [
+       85.2,
+       40.1,
+       85.2,
+       40.1,
+       85.2,
+       40.1
+      ],
+      [
+       60.6,
+       85.4,
+       60.6,
+       85.4,
+       60.6,
+       85.4
+      ],
+      [
+       14.9,
+       55.5,
+       14.9,
+       55.5,
+       14.9,
+       55.5
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "known": {
+    "bound": {
+     "max": 0.601,
+     "mean": 0.221,
+     "signed": 0.221
+    },
+    "note": "a Roto that draws R, G and B only, over an RGB-only Bg, has no alpha in the reference host, which then merges it as transparent (A plus B), and alpha 1 in Natron, where an RGB image is opaque (decided 2026-12-18): Natron gives A, the reference host A plus B. Outside the shape the difference is the plate, (0.2, 0.4, 0.6); inside it both are white, since the reference's 1.2, 1.4, 1.6 is clipped to 1 in its PNG (measured with Natron 2.6 on Linux x86_64 and macOS arm64, the same on both: largest difference 0.60, mean 0.2207, signed 0.2207), NatronGitHub/Natron#2330"
+   },
+   "merge": {
+    "operator": "over",
+    "plate": {
+     "color": [
+      0.2,
+      0.4,
+      0.6,
+      1.0
+     ]
+    }
+   },
+   "node": "Roto",
+   "output": "rgb"
+  },
+  "out_rgba_bg_rgb": {
+   "bg": {
+    "channels": "rgb",
+    "color": [
+     0.5,
+     0.5,
+     0.1,
+     1.0
+    ]
+   },
+   "compare": "rgba",
+   "doc": "R, G, B and A checked, an RGB-only Bg: R, G, B and A compared",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30.3,
+       15.7,
+       30.3,
+       15.7,
+       30.3,
+       15.7
+      ],
+      [
+       85.2,
+       40.1,
+       85.2,
+       40.1,
+       85.2,
+       40.1
+      ],
+      [
+       60.6,
+       85.4,
+       60.6,
+       85.4,
+       60.6,
+       85.4
+      ],
+      [
+       14.9,
+       55.5,
+       14.9,
+       55.5,
+       14.9,
+       55.5
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "out_rgba_bg_rgb_merge": {
+   "bg": {
+    "channels": "rgb",
+    "color": [
+     0.5,
+     0.5,
+     0.1,
+     1.0
+    ]
+   },
+   "compare": "rgba",
+   "doc": "R, G, B and A checked, an RGB-only Bg, as the A input of a Merge over an opaque plate",
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30.3,
+       15.7,
+       30.3,
+       15.7,
+       30.3,
+       15.7
+      ],
+      [
+       85.2,
+       40.1,
+       85.2,
+       40.1,
+       85.2,
+       40.1
+      ],
+      [
+       60.6,
+       85.4,
+       60.6,
+       85.4,
+       60.6,
+       85.4
+      ],
+      [
+       14.9,
+       55.5,
+       14.9,
+       55.5,
+       14.9,
+       55.5
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "merge": {
+    "operator": "over",
+    "plate": {
+     "color": [
+      0.2,
+      0.4,
+      0.6,
+      1.0
+     ]
+    }
+   },
+   "node": "Roto",
+   "output": "rgba"
   },
   "out_rgba_merge": {
    "doc": "R, G, B and A checked, no Bg, as the A input of a Merge over an opaque plate",

@@ -10,8 +10,8 @@ of those tests land in one pull request, and plug-in code never depends on Natro
 repository. The tests here run the reference host, so they run locally, not in CI.
 
 Parity checks that compare with renders stored from the reference host need no reference host, and
-stay in `integration/` with the other render tests, where CI runs them: `TestRotoParity` and
-`TestRotoPaintParity`.
+stay in `integration/` with the other render tests, where CI runs them: `TestRotoParity`,
+`TestRotoPaintParity`, `TestSingleChannelParity` and `TestExtendEdgesParity`.
 
 ## Layout
 
