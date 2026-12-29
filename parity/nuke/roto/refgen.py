@@ -284,10 +284,10 @@ def translated(node, offset):
 
 
 def background(bg):
-    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha"), over bg["extent"] if set (larger than the
-    format), cropped to bg["crop"] if set, moved by bg["translate"] (whole pixels) if set, then with an optional
-    Rectangle on it (bg["rect"]), which is neither cropped nor moved. Its format is bg["format"] (w h) if set, else the
-    project's."""
+    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha", RGB-only if it is "rgb"), over bg["extent"]
+    if set (larger than the format), cropped to bg["crop"] if set, moved by bg["translate"] (whole pixels) if set, then
+    with an optional Rectangle on it (bg["rect"]), which is neither cropped nor moved. Its format is bg["format"] (w h)
+    if set, else the project's."""
     fmt = "parity"
     if "format" in bg:
         fmt = "bg_%dx%d" % tuple(bg["format"])
@@ -296,6 +296,9 @@ def background(bg):
     if bg.get("channels") == "alpha":  # an alpha-only image: its colour knob then has one value, the alpha
         constant["channels"].setValue("alpha")
         constant["color"].setValue(bg["color"][3])
+    elif bg.get("channels") == "rgb":  # an RGB-only image: no alpha channel (the colour knob keeps four values)
+        constant["channels"].setValue("rgb")
+        constant["color"].setValue(bg["color"])
     else:
         constant["color"].setValue(bg["color"])
     if "extent" in bg:  # a background larger than the format (x1 y1 x2 y2): a Crop that enlarges its box, not black

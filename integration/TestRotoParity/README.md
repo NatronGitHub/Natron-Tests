@@ -2,12 +2,12 @@
 
 Roto and RotoPaint against the reference compositing host, scene by scene.
 
-- `cases.json`: 119 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the bottom
-  up), the background (`"channels": "alpha"` for an alpha-only one, `"crop": [x1, y1, x2, y2]` for one cropped to that
-  box, black outside, `"extent": [x1, y1, x2, y2]` for one larger than the format), mask and frames, optionally a Merge
-  that takes the node as its A input over a plate (`merge`), and the reference host's Clip To (`clip`: `format` (its
-  default, and Natron's), `none`, `bbox`, `union` or `intersect`, the last two with the format), which sets Natron's
-  Clip To to the same option. The format of the
+- `cases.json`: 125 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the bottom
+  up), the background (`"channels": "alpha"` for an alpha-only one, `"rgb"` for an RGB-only one, `"crop": [x1, y1,
+  x2, y2]` for one cropped to that box, black outside, `"extent": [x1, y1, x2, y2]` for one larger than the format),
+  mask and frames, optionally a Merge that takes the node as its A input over a plate (`merge`), and the reference
+  host's Clip To (`clip`: `format` (its default, and Natron's), `none`, `bbox`, `union` or `intersect`, the last two
+  with the format), which sets Natron's Clip To to the same option. The format of the
   background is the project's, or `"format": [w, h]` (from 0, 0): `clip_format` uses a smaller one, so that Clip To
   format clips to it; `"translate": [x, y]` moves the background by whole pixels. `"shift": [x, y]` moves the output
   by whole pixels before it is compared, so that a case can compare what lies past the format. `"expand": true` lets
@@ -28,13 +28,18 @@ Roto and RotoPaint against the reference compositing host, scene by scene.
   (see `../../parity/nuke/roto/README.md`). Bezier points are `x, y, left tangent x, y, right tangent x, y` in
   absolute coordinates (feather points the same); `broken` lists the points whose tangents are broken (not aligned), and
   `falloff_curve` is the feather's fall-off curve (Natron's name: `linear`, `easeIn`, `easeOut`, `smooth`). Stroke
-  points are `x, y, pressure`. A Roto with an alpha output has only its alpha compared, unless the case says
-  `"compare": "rgba"` (the black colour channels of an alpha-only output).
+  points are `x, y, pressure`. The node draws its `output` channels: `alpha`, `rgba`, or `rgb` (its alpha passes
+  through). A Roto with an alpha output has only its alpha compared, unless the case says `"compare": "rgba"` (the
+  black colour channels of an alpha-only output); `"compare": "rgb"` compares only the colour. Over an RGB-only
+  background, a Roto that draws its alpha has alpha 0 outside its shapes in both hosts; one that draws only R, G and
+  B has no alpha in the reference host, which merges it as transparent, and alpha 1 in Natron, where an RGB image is
+  opaque: `out_rgb_bg_rgb` compares its colour, and `out_rgb_bg_rgb_merge`, over a plate, is a known difference.
 - `references/<case>_<frame>.png`: the render of the case by the reference host, 16-bit RGBA, linear values (no
   colour conversion), clipped to [0, 1], with no metadata. 16 bits keep the small differences (antialiasing,
   ramps) visible; the alpha is kept. The reference of an alpha-only output has black colour channels (what the
   `"compare": "rgba"` cases check); those of the older alpha-output cases have the alpha in R, G and B too (only
-  their alpha is compared).
+  their alpha is compared). The reference of an output without alpha (`out_rgb_bg_rgb`) has alpha 1, as the
+  conversion reads it as an RGB image; it isn't compared.
 - `roto_parity.py`: run by `script.sh` with `NatronRenderer -t`; builds each scene in Natron, renders every frame and
   compares it with its reference (the measures: the docstring of the script). The standard tolerance is the
   `tolerance` of `cases.json`, by node: for a Roto, a largest difference over flat regions of 0.01, a mean difference

@@ -153,11 +153,16 @@ def set_choice(param, option):
     param.set(options.index(option))
 
 
+# the channels that a case compares, by its "compare" (default: its "output"); every other value compares R, G, B and A
+COMPARED = {"alpha": (3,), "rgb": (0, 1, 2)}
+
+
 def make_background(app, bg):
-    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha"), of the format bg["format"] (w h, from 0 0)
-    if set, else the project's, over bg["extent"] (x1 y1 x2 y2, larger than the format) if set, cropped to bg["crop"]
-    (x1 y1 x2 y2, black outside) if set, and moved by bg["translate"] (whole pixels) if set, then with an optional
-    rectangle on it (bg["rect"]: box x1 y1 x2 y2, color, keys frame: box), which is neither cropped nor moved."""
+    """A Constant of bg["color"] (alpha-only if bg["channels"] is "alpha", RGB-only if it is "rgb"), of the format
+    bg["format"] (w h, from 0 0) if set, else the project's, over bg["extent"] (x1 y1 x2 y2, larger than the format) if
+    set, cropped to bg["crop"] (x1 y1 x2 y2, black outside) if set, and moved by bg["translate"] (whole pixels) if set,
+    then with an optional rectangle on it (bg["rect"]: box x1 y1 x2 y2, color, keys frame: box), which is neither
+    cropped nor moved."""
     constant = app.createNode("net.sf.openfx.ConstantPlugin")
     constant.getParam("color").set(*bg["color"])
     if "format" in bg:  # the Constant's region of definition, and its format (reformat)
@@ -167,6 +172,8 @@ def make_background(app, bg):
         constant.getParam("reformat").set(True)
     if bg.get("channels") == "alpha":  # an alpha-only image
         set_choice(constant.getParam("outputComponents"), "Alpha")
+    elif bg.get("channels") == "rgb":  # an RGB-only image, opaque in Natron
+        set_choice(constant.getParam("outputComponents"), "RGB")
     if "extent" in bg:  # larger than the format: x1 y1 x2 y2
         x1, y1, x2, y2 = bg["extent"]
         set_choice(constant.getParam("extent"), "size")
@@ -426,10 +433,10 @@ def build(app, case):
         inputs = [node.getInputLabel(i) for i in range(node.getMaxInputCount())]
         node.connectInput(inputs.index("Mask"), mask)
         node.getParam("enableMask_Mask").set(True)
-    rgba = case["output"] == "rgba"
+    # the channels the node draws: "alpha", "rgba", or "rgb" (its alpha passes through)
     for c in "RGB":
-        node.getParam("NatronOfxParamProcess" + c).set(rgba)
-    node.getParam("NatronOfxParamProcessA").set(True)
+        node.getParam("NatronOfxParamProcess" + c).set(case["output"] in ("rgba", "rgb"))
+    node.getParam("NatronOfxParamProcessA").set(case["output"] != "rgb")
     if case.get("premultiply"):
         node.getParam("premultiply").set(True)
     if "clip" in case:  # Clip To (by default Format, the reference host's default too)
@@ -518,7 +525,7 @@ def compare(case, mine, ref, exclude=None):
     w, h, a = mine
     rw, rh, b = ref
     check((w, h) == (rw, rh), "sizes %dx%d and %dx%d" % (w, h, rw, rh))
-    channels = (3,) if case.get("compare", case["output"]) == "alpha" else (0, 1, 2, 3)
+    channels = COMPARED.get(case.get("compare", case["output"]), (0, 1, 2, 3))
     flat_max, total, signed, count = 0., 0., 0., 0
     for y in range(h):
         for x in range(w):
@@ -544,7 +551,7 @@ def excluded_deviation(case, mine, box, value):
     """The largest difference between the compared channels of mine and value over the pixels in the box (x1, y1, x2,
     y2, in pixels of the compared image, rows from the bottom), not clipped; infinite if one of them is NaN."""
     w, h, a = mine
-    channels = (3,) if case.get("compare", case["output"]) == "alpha" else (0, 1, 2, 3)
+    channels = COMPARED.get(case.get("compare", case["output"]), (0, 1, 2, 3))
     worst = 0.
     for y in range(max(box[1], 0), min(box[3], h)):
         for x in range(max(box[0], 0), min(box[2], w)):
