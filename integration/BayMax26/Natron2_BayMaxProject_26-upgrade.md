@@ -158,6 +158,13 @@ SeNoise1.XRotate = 117.0: SeNoise 2 samples the noise on another plane: the same
 SeNoise1.YRotate = -27.0: SeNoise 2 samples the noise on another plane: the same plane as SeNoise 1 with X Rotate 27, Y Rotate 27
 SeNoise1.transformRotate = 90.0: SeNoise 2 samples the noise on another plane: the same plane as SeNoise 1 with X Rotate 27, Y Rotate 27
 SeNoise1.transformTranslate = (-751.0, 209.0): SeNoise 2 samples the noise on another plane: the same plane as SeNoise 1 with X Rotate 27, Y Rotate 27
+GodRays1.fromColor = (3.0058, 3.0058, 3.0058, 3.1046): GodRays 2 interpolates the colours geometrically, GodRays 1 by a power mean: the geometric colours closest to the old ones
+GodRays1.toColor = (0.0596, 0.0596, 0.0596, 1.1983): GodRays 2 interpolates the colours geometrically, GodRays 1 by a power mean: the geometric colours closest to the old ones
+GodRays1.gamma = (1.0, 1.0, 1.0, 1.0): GodRays 2 interpolates the colours geometrically, GodRays 1 by a power mean: the geometric colours closest to the old ones
+Radial.bottomLeft = (-0.4, -0.6): Radial 3 computes the Softness at the pixel centre, Radial 2 at the corner nearest to the centre: the closest ellipse, slightly larger
+Radial.size = (960.8, 541.2): Radial 3 computes the Softness at the pixel centre, Radial 2 at the corner nearest to the centre: the closest ellipse, slightly larger
+Radial.softness = 0.998: Radial 3 computes the Softness at the pixel centre, Radial 2 at the corner nearest to the centre: the closest ellipse, slightly larger
+Relight_Badge: multiply R, G, B = the square of multiply A, as Grade 2 with (Un)premult gave on an alpha above 0 (legacy parity)
 
 ## Nodes inside PyPlugs not at the latest version of their plug-in
 

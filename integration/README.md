@@ -105,7 +105,7 @@ The 2.6 projects
 
 `BayMax26` and `Spaceship26` test the 2.6 versions of the BayMax and Spaceship projects, in which every node has the latest version of its plug-in, except the nodes that a PyPlug's script makes inside it (their confs need Natron 2.6 or later, `min-natron-version 2.6`). The old projects stay as they are, to test that old projects still render as they did. Three tools make and check the 2.6 projects:
 
-- `make_26_project.py`, run in NatronRenderer, generates a 2.6 project from an old one and a spec, the test's `make_26.py` (see its docstring): it upgrades every node with Natron's node upgrade, sets the parameters that the spec lists so that the upgraded nodes give the old output, makes the project read the old test's images, and writes a report of what it did next to the project.
+- `make_26_project.py`, run in NatronRenderer, generates a 2.6 project from an old one and a spec, the test's `make_26.py` (see its docstring): it upgrades every node with Natron's node upgrade, sets the parameters that the spec lists so that the upgraded nodes give the old output, or as close to it as their parameters allow, makes the project read the old test's images, and writes a report of what it did next to the project.
 - `diff_projects.py` renders nodes of the old and the 2.6 project and compares them, node by node, to find the first node whose upgrade changed the output.
 - `benchmark_projects.py` times the renders of both projects, several runs each.
 

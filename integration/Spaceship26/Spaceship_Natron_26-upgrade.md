@@ -251,6 +251,13 @@ Shuffle51.outputG = 'A.uk.co.thefoundry.OfxImagePlaneColour.G': Shuffle 4 takes 
 Shuffle51.outputB = 'A.uk.co.thefoundry.OfxImagePlaneColour.B': Shuffle 4 takes R, G, B from B by default, version 2 from A
 Radial11.falloff = 'quadratic': Radial 3 has a smooth falloff by default, version 2 quadratic
 DilateCImg1.size = (5.0, 5.0): Dilate 3 has a fractional size (default 0); the integer size 5 of version 2 is not carried over
+Radial11.bottomLeft = (-200.7, -200.78): Radial 3: the Softness at the pixel centre; the closest ellipse to Radial 2's
+Radial11.size = (1361.4, 941.56): Radial 3: the Softness at the pixel centre; the closest ellipse to Radial 2's
+Radial11.softness = 0.2997: Radial 3: the Softness at the pixel centre; the closest ellipse to Radial 2's
+Merge40.OutputChannelsA = False: Merge 3 changes the alpha where A's alpha is above 1 (Alpha masking) or in soft-light; B is opaque: B's alpha, as Merge 1 gave
+Merge401.OutputChannelsA = False: Merge 3 changes the alpha where A's alpha is above 1 (Alpha masking) or in soft-light; B is opaque: B's alpha, as Merge 1 gave
+Merge45.OutputChannelsA = False: Merge 3 changes the alpha where A's alpha is above 1 (Alpha masking) or in soft-light; B is opaque: B's alpha, as Merge 1 gave
+ColorLookup3.range = (0.0, 3.0): Merge45's soft-light gives values up to about 1.9: a Range that holds them, for speed
 Transform11: center restored to the source project's value (upgrade-bug: (3))
 Transform12: center restored to the source project's value (upgrade-bug: (3))
 Transform13: center restored to the source project's value (upgrade-bug: (3))

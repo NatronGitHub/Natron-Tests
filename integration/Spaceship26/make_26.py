@@ -64,6 +64,32 @@ ADJUSTMENTS = (
     + [('DilateCImg1', 'size', (5.0, 5.0),
         'Dilate 3 has a fractional size (default 0); the integer size 5 of version 2 '
         'is not carried over')]
+    # Legacy parity (not an upgrade bug): Radial 3 computes the Softness at the pixel centre, Radial 2 at
+    # the pixel corner nearest to the centre, half a pixel closer on each axis. The closest ellipse is 0.7
+    # pixel wider on each side and 0.78 pixel taller, with a Softness of 0.2997 (simulated on every pixel
+    # of the format: max 1e-4, against 0.0084 unchanged)
+    + [('Radial11', 'bottomLeft', (-200.7, -200.78), 'Radial 3: the Softness at the pixel centre; '
+        'the closest ellipse to Radial 2\'s'),
+       ('Radial11', 'size', (1361.4, 941.56), 'Radial 3: the Softness at the pixel centre; '
+        'the closest ellipse to Radial 2\'s'),
+       ('Radial11', 'softness', 0.2997, 'Radial 3: the Softness at the pixel centre; '
+        'the closest ellipse to Radial 2\'s')]
+    # Legacy parity (not an upgrade bug): the B input of these Merges is opaque (alpha 1). With Alpha
+    # masking (the plus Merges Merge40 and Merge401), Merge 3's alpha is max(a, b) where A's alpha is
+    # above 1 (up to 1.96 here), and Merge 3's soft-light (Merge45) gives 2ab + b^2 (1 - ab), 2 for two
+    # opaque inputs; Merge 1 gave a + b - ab and the W3C soft-light, both 1 where b = 1. With the output
+    # alpha unchecked, the output alpha is B's, 1, as before; the colours are unchanged. (Merge 3's
+    # colours of plus with Alpha masking are A + B, as before; its soft-light colours stay, see
+    # README.md)
+    + [(n, 'OutputChannelsA', False, 'Merge 3 changes the alpha where A\'s alpha is above 1 '
+        '(Alpha masking) or in soft-light; B is opaque: B\'s alpha, as Merge 1 gave')
+       for n in ('Merge40', 'Merge401', 'Merge45')]
+    # Speed (not an upgrade bug, no change of the output beyond 2e-6): Merge 3's soft-light gives
+    # ColorLookup3 colours up to about 1.9; ColorLookup looks the values inside its Range up in a table
+    # and evaluates its curves through the host, value by value, outside it (openfx-misc ColorLookup.cpp,
+    # interpolate()). A Range of 0 to 3 keeps them in the table
+    + [('ColorLookup3', 'range', (0., 3.), 'Merge45\'s soft-light gives values up to about 1.9: a '
+        'Range that holds them, for speed')]
 )
 
 # upgrade-bug: (3) the upgrade reconnects the new node, and the first-connection handler of

@@ -2,7 +2,10 @@
 
 The 2.6 version of the BayMax test (`../BayMax`): the same comp, with every node at the latest
 version of its plug-in, except the eight nodes that the `LightWrap` PyPlug makes inside it (see
-below). `conf` renders frames 1 to 40 of `SwitchMaster` from
+below), and with its parameters set so that it renders what the old project renders, or as
+close to it as the new versions allow (see "Adjustments"). BayMax keeps its old projects and references, which test that projects saved by older Natron versions
+still render the same; this test has its own references (see "Differences from the old project").
+`conf` renders frames 1 to 40 of `SwitchMaster` from
 `Natron2_BayMaxProject_26.ntp`, on Natron 2.6 or later (`min-natron-version 2.6`). The project
 reads its images from `../BayMax` (`[Project]/../BayMax/Robot/…` and
 `[Project]/../BayMax/Attic_By_JtMiller.jpg`), which `runTests.sh` downloads for this test too.
@@ -37,9 +40,10 @@ of the PyPlug, and the PyPlug's script makes those nodes with the versions it na
 
 ## Adjustments
 
-The adjustments were found by rendering the output of every node in both projects with
+The adjustments make the 2.6 project render what the old one rendered, so that its references stay
+close to BayMax's. They were found by rendering the output of every node in both projects with
 `../diff_projects.py`, and following each difference upstream to the first node that differs.
-`make_26.py` gives the reason for each one. There are two kinds:
+`make_26.py` gives the reason for each one. There are three kinds:
 
 - **Values that the upgrade should carry over** (tagged `upgrade-bug:` in `make_26.py`): the old
   node had its version's default, and the new version has another default, which the upgrade put
@@ -47,15 +51,18 @@ The adjustments were found by rendering the output of every node in both project
   Transform's Downscale Filtering, Crop's and GodRays' Black Outside, Radial's Falloff, BlurCImg's
   Filter, HSVTool's Clamp Black, LensDistortion's Direction and Multiply's alpha. These entries go
   once Natron's upgrade carries such values over.
-- **New behaviour that a parameter undoes:**
+- **New behaviour that parameters undo exactly:**
   - LensDistortion 5 distorts over the format of its Source, here the attic picture's (5180x3452,
     through the merges' B inputs), where version 2 used the Source's region of definition. Its
     default Spherical lens also ignores the node's Asymmetric Distortion, and its new Crop To Format
     crops. Use RoD, an Anamorphic lens and no crop give the old output, with no difference.
-  - With (Un)premult on, Grade 3 leaves alpha alone, where Grade 2 graded it too. The two grades
-    with (Un)premult (`RemoveUpperWindow`, `Relight_Badge`) multiply the colour by a constant,
-    which commutes with (un)premultiplying, so (Un)premult off gives the old output, alpha
-    included, wherever alpha is at most 1 (see below).
+  - With (Un)premult on, Grade 3 leaves alpha alone and multiplies the colour back by the input
+    alpha. Grade 2 graded alpha too and multiplied the colour back by the graded alpha. The two
+    grades with (Un)premult (`RemoveUpperWindow`, `Relight_Badge`) only multiply, by 0 and by a
+    Multiply keyed from 1.3 (frame 8) to 0.6 (frame 13), and `Relight_Badge`'s input has an alpha of 4.6 under its mask: Grade 2 thus
+    multiplied its colour by the square of Multiply, and its alpha by Multiply. With (Un)premult
+    off, and the colour's Multiply set by an expression to the square of the alpha's, Grade 3 gives
+    the same.
   - SeNoise 2 samples the noise on another plane than SeNoise 1. Version 1 rotates by
     rotY·rotX (rotY with permuted axes) and samples at (x + 1, y + 1); version 2 rotates by
     Rx(−XRotate)·Ry(−YRotate) and samples at (x, y). The old X Rotate 27 and Y Rotate 27 give the
@@ -63,45 +70,68 @@ The adjustments were found by rendering the output of every node in both project
     a Rotate of 90 degrees about the Center (480, 270). The Translate t = Rᵀ·C − C − (1, 1) =
     (−751, 209), with R that rotation and C the Center, moves the samples back by the pixel that
     version 1 adds. With these values the noise is the same, with no difference.
+- **New behaviour that parameters bring close to the old one:**
+  - GodRays 2 makes the colours of its 2^Steps images geometric from From Color towards To Color;
+    GodRays 1 took a power mean of them in the Gamma space. `GodRays1` (From 3, To (0, 0, 0, 1),
+    Gamma 2.07) gets the geometric colours closest to its old ones (least squares over its 32
+    images, with the same mean colour): From 3.0058 and To 0.0596 in R, G and B, From 3.1046 and To
+    1.1983 in alpha, with Gamma 1. Its output then differs from the old one by at most 0.005 in
+    linear light (0.07 before), 0.0007 on average.
+  - Radial 3 computes the Softness at the pixel centre; Radial 2 at the pixel corner nearest to the
+    centre, half a pixel closer on each axis, which no ellipse reproduces. The closest one found,
+    simulated on every pixel, is 0.4 pixel wider on each side and 0.6 pixel taller, with a Softness
+    of 0.998: at most 0.00078 from the old output (0.0042 before), 0.00017 on average.
 
 ## Differences from the old project
 
-Five upgraded plug-ins compute differently, and no parameter brings back the old result. They are
-accepted: the references of this test are the 2.6 project's own renders, made with the Natron
-RB-2.6 build and the plug-ins below. Each row is measured by upgrading that node alone in the old
-project and comparing frames 1 to 40 as `runTests.sh` does (JPEG, quality 85, its tolerance). "Max"
-is the largest error on a frame, on a 0 to 1 scale. "Pixels" is the share of pixels past the
-failure threshold (0.008) on the frames that fail.
+Some upgraded plug-ins compute differently, and no parameter of their new versions gives the old
+result. This test's references are therefore the 2.6 project's own renders, made with the Natron
+RB-2.6 build and the plug-ins below, next to BayMax's references, which stay unchanged. The
+differences, each found by upgrading that node alone in the old project:
 
-| Node | Change | Frames that fail | Max (JPEG) | Pixels | In linear light |
-|---|---|---|---|---|---|
-| `GodRays1` | GodRays 2: geometric colour interpolation, recursive passes, box weights | 22 (1-10, 27-28, 31-40) | 0.067-0.114 | 16-44 % | `CropGodRays` max 0.21 |
-| `Radial` | Radial 3 computes the softness at the pixel centre | 22, and a warning on 23 (1-10, 24, 28, 31-40) | 0.039-0.075 | 4.2-5.8 % | max 0.0042, 79 % of the pixels |
-| `Merge_Light` | Merge 3's soft-light is 2AB + B²(1 − AB), not the W3C formula | 17 (1-10, 34-40) | 0.10-0.18 | 27-33 % | up to 2.18 on frame 1 |
-| `Merge10` | Merge 3's screen: the alpha is max(a, b), where Merge 1 gave values up to 2·10⁸ from an alpha of −10¹⁰ | 23 (1-10, 22, 24, 28, 31-40) | 0.039-0.149 | 1.7-5.2 % | not measured alone |
-| `Relight_Badge` | Grade 3 with (Un)premult off: where the input alpha is above 1 (up to 4.6), Grade 2 premultiplied by the graded alpha | 24, and warnings on 9-10 (1-8, 14-15, 21-22, 24, 28, 31-40) | 0.03-0.28 | 0.03-0.5 % | 513 pixels (0.1 %), max 0.126 |
+- **Merge 3's soft-light** (`Merge_Light`, Mix 0.35) is 2AB + B²(1 − AB), not the W3C formula of
+  Merge 1: up to 2.18 in linear light on frame 1. It shows on the final comp and the nodes after it,
+  frames 1-10 and 34-40, on 30-36 % of their pixels.
+- **Merge 3's screen** (`Merge10`, Mix 0.125) is max(A, B) where an input is outside [0, 1], where
+  Merge 1 gave A + B − AB: its A (`ZRemap_Normalize_Z`) goes down to −1.26. It shows on frames 22,
+  24, 28 and 31-33 (2-5 % of their pixels), and adds to the soft-light frames.
+- **GodRays 2 and Radial 3**, after the adjustments above: below 0.005 in linear light, which JPEG
+  blocks amplify. Frame 27 (the rays alone) fails on 14.8 % of its pixels; elsewhere they add 1-3 %
+  of the pixels on the frames of the final comp, 24, 28 and 31-40.
 
-SeNoise 2 and LensDistortion 5 give the old output exactly with the adjustments above. With all
-five changes, frames 11-13, 16-20, 25-26 and 29-30 are identical to BayMax's references (13 is
-within the warning threshold, as in BayMax). Frames 1-10, 14-15, 21-22, 24, 27-28 and 31-40 fail
-against them (max 0.07-0.31, 0.14-42 % of the pixels), and frame 23 is a warning.
+Compared with BayMax's references as `runTests.sh` compares them (JPEG, quality 85; the failure
+threshold is 0.008 on more than 0.2 % of the pixels, or 0.08 anywhere):
+
+| Frames | Against BayMax's references | Cause |
+|---|---|---|
+| 1-10, 34-40 | FAIL, 29.6-36.3 % of the pixels, max 0.11-0.18 | `Merge_Light` (soft-light), with `Merge10`, `GodRays1`, `Radial` |
+| 22 | FAIL, 5.2 %, max 0.15 | `Merge10` (screen) |
+| 24, 28, 31-33 | FAIL, 4.0-7.0 %, max 0.09 | `Merge10` (screen), `GodRays1`, `Radial` |
+| 27 | FAIL, 14.8 %, max 0.035 | `GodRays1` |
+| 13, 14 | WARN (13 also warns in BayMax) | rounding |
+| 11-12, 15-21, 23, 25-26, 29-30 | PASS | |
+
+Without Merge 3's soft-light and screen (both replaced by Merge 1's formula, a test that this
+project doesn't keep), the frames of the final comp and 22-33 fail only on 1.2-4.3 % of their pixels
+(27: 14.8 %), by at most 0.051, and frame 22 only warns. Before the adjustments above (the first
+version of this test), 27 of the 40 frames failed, on up to 42 % of their pixels and by up to 0.31.
 
 ## Benchmark
 
 `../benchmark_projects.py` rendered frames 1 to 40 of `SwitchMaster` from the old project and from
 the 2.6 project, five runs each, alternating, each in a fresh NatronRenderer with an empty disk
 cache, as `runTests.sh` writes them (JPEG, quality 85). The machine was an Apple M5 Pro (18 cores,
-macOS 27.3) with a 1-minute load average of 12 to 18 from other jobs. The render time runs from
+macOS 27.3) with a 1-minute load average of about 12 to 20 from other jobs. The render time runs from
 NatronRenderer's "Rendering started" line to its last frame; NatronRenderer renders several frames
 at once, so the time per frame is that of the whole render divided by 40.
 
 | Project | Runs | Wall time (s), median [min-max] | Render time per frame (s), median [min-max] |
 |---|---|---|---|
-| `../BayMax/Natron2_BayMaxProject_20_fixed_switched.ntp` | 5 | 9.8 [9.4-10.1] | 0.149 [0.141-0.157] |
-| `Natron2_BayMaxProject_26.ntp` | 5 | 9.6 [9.2-9.7] | 0.143 [0.138-0.145] |
+| `../BayMax/Natron2_BayMaxProject_20_fixed_switched.ntp` | 5 | 9.5 [9.3-10.4] | 0.146 [0.140-0.155] |
+| `Natron2_BayMaxProject_26.ntp` | 5 | 9.3 [9.2-10.2] | 0.139 [0.138-0.155] |
 
-The two projects render at the same speed: the difference is within the spread of the runs. Most
-of the wall time is start-up (loading the plug-ins) and the project load, about 4 s.
+The two projects render at the same speed: the difference is within the spread of the runs. Most of
+the wall time is start-up (loading the plug-ins) and the project load, about 4 s.
 
 ## Versions
 
