@@ -18,7 +18,8 @@ Test data and scripts for [Natron](https://github.com/NatronGitHub/Natron) and i
   (`git submodule update --init SupportExt`; the integration suite doesn't need it): Natron-Tests
   depends on SupportExt, never the reverse. These tests run the reference host, so they run
   locally, not in CI; the parity checks that compare with stored reference-host renders
-  (`TestRotoParity`, `TestRotoPaintParity`) stay in `integration/`, where CI runs them.
+  (`TestRotoParity`, `TestRotoPaintParity`, `TestSingleChannelParity`) stay in `integration/`,
+  where CI runs them.
 - `plugins/<repository>/`: the tests of an OpenFX plug-in repository's plug-ins that run in
   Natron (NatronRenderer or Natron, Natron's Python API, `.ntp` projects), for what a minimal
   OpenFX host can't test (viewer interacts, undo, dynamic choices, project loads, layers):

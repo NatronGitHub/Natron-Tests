@@ -16,3 +16,9 @@ TestRotoParity/roto_motionblur # can't be set up: shape motion blur; no twin, Na
 TestRotoParity/layer_transform # can't be set up: a layer transform; no twin, NatronGitHub/Natron#2657
 TestRotoParity/clip_bbox # the reference host keeps the black-outside border of its Crop black when it clips to the bbox, NatronGitHub/Natron#2330
 TestRotoParity/clip_mask_edge_repeat # with Clip To format and a Mask, the reference host repeats the last column of the format past it; Natron is black there, NatronGitHub/Natron#2330
+
+# TestSingleChannelParity (one-channel EXR files read and merged, against the reference host): a Y-only file is opaque
+# in Natron (alpha 1, decided 2026-12-18), alpha 0 in the reference host. y_read's twin, y_read_bound, compares its
+# colour and checks Natron's alpha 1; y_over differs in every pixel and channel, so it has no twin.
+TestSingleChannelParity/y_read # a Y-only file has alpha 1 in Natron, 0 in the reference host, NatronGitHub/Natron#2330
+TestSingleChannelParity/y_over # a Y-only file has alpha 1 in Natron, 0 in the reference host: over B, every pixel differs, NatronGitHub/Natron#2330

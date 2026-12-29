@@ -135,6 +135,7 @@ TestCMD
 TestPY
 TestRotoParity
 TestRotoPaintParity
+TestSingleChannelParity
 TestWriteFFmpeg
 TestWritePNG
 "
