@@ -342,6 +342,7 @@ BayMax
 BayMax26
 GNUVolador
 Spaceship
+Spaceship26
 "
 
 fi
@@ -399,7 +400,8 @@ srcdir="${SRCDIR:-$ROOTDIR}"
 
 # renders NAME: whether this run renders the test NAME (TEST_DIRS holds one name per word).
 # Spaceship and BayMax need their example data (about 340 MB): it is downloaded only for them (and
-# for BayMax26, whose project reads BayMax's images), and never by "clean".
+# for Spaceship26 and BayMax26, whose projects read the images of Spaceship and BayMax), and never
+# by "clean".
 renders() {
     case " $(printf '%s ' $TEST_DIRS)" in
         *" $1 "*) return 0 ;;
@@ -407,7 +409,7 @@ renders() {
     return 1
 }
 
-if [ "$1" != "clean" ] && renders Spaceship && [ ! -d "$ROOTDIR/Spaceship/Sources" ]; then
+if [ "$1" != "clean" ] && { renders Spaceship || renders Spaceship26; } && [ ! -d "$ROOTDIR/Spaceship/Sources" ]; then
     # (re)download if the cached zip is missing or not a valid archive
     if [ ! -f "$srcdir/$spaceshipzip" ] || ! unzip -tqq "$srcdir/$spaceshipzip" >/dev/null 2>&1; then
         ( cd "$srcdir" && download_sf_example "$spaceshipzip" ) || exit 1
