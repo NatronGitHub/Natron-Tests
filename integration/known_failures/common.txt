@@ -1,8 +1,7 @@
 # Known failures on every platform (see README.md): one test name per line, as in result.txt,
 # with the reason and the NatronGitHub/Natron issue. Seen with Natron 2.6 on macOS 14 and 27 (arm64)
-# and on Linux (Rocky 9, x86_64 and aarch64), with identical errors except where noted; to be
-# confirmed on Windows (NatronGitHub/Natron#1629). Failures of one CPU architecture only are in
-# arm64.txt or x86_64.txt.
+# and on Linux (Rocky 9, x86_64 and aarch64), with identical errors except where noted; Windows
+# runs the same lists. Failures of one CPU architecture only are in arm64.txt or x86_64.txt.
 # Never list TestWriteFFmpeg/mov_AVdn: it is the regression test of NatronGitHub/Natron#1601.
 # TestMultiPlanePSD/TestMultiPlaneXCF pass again with openfx-arena >= 62f9f46 (NatronGitHub/Natron#1632, fixed).
 
@@ -13,7 +12,7 @@ TestRotoParity/feather_points_mixed # feather points inward at one end of a segm
 TestRotoParity/feather_points_mixed_falloff0p5 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
 TestRotoParity/feather_points_mixed_falloff2 # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
 TestRotoParity/feather_points_mixed_distance # feather points inward at one end of a segment and outward at the other, NatronGitHub/Natron#2428
-TestRotoParity/roto_motionblur # no shape motion blur, NatronGitHub/Natron#2657
-TestRotoParity/layer_transform # layers have no transform, NatronGitHub/Natron#2657
+TestRotoParity/roto_motionblur # can't be set up: shape motion blur; no twin, NatronGitHub/Natron#2657
+TestRotoParity/layer_transform # can't be set up: a layer transform; no twin, NatronGitHub/Natron#2657
 TestRotoParity/clip_bbox # the reference host keeps the black-outside border of its Crop black when it clips to the bbox, NatronGitHub/Natron#2330
 TestRotoParity/clip_mask_edge_repeat # with Clip To format and a Mask, the reference host repeats the last column of the format past it; Natron is black there, NatronGitHub/Natron#2330
