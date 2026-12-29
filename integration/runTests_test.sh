@@ -10,8 +10,9 @@
 #   gets no result of its own: its sub-tests are its results;
 # - a test that exits with status 1 without a FAIL line, or with another status (a crash), fails
 #   itself, and so does a test that writes no result (it tested nothing);
-# - the example data of Spaceship and BayMax is downloaded only for a run that renders them, never
-#   by "runTests.sh clean";
+# - the example data of Spaceship and BayMax is downloaded only for a run that renders them (BayMax's
+#   for BayMax26 too, whose project reads it, and Spaceship's for Spaceship26), never by
+#   "runTests.sh clean";
 # - the log lists only the environment variables that the tests read (no token);
 # - a conf without its optional quality line runs, and so does one whose last line has no newline;
 #   a conf that lacks a required line fails, and so does the run (CONF ERRORS), even for a known
@@ -106,6 +107,20 @@ spstatus=0
 check "TEST=Spaceship: the download of its data is tried, and its failure stops the run" \
     eval "[ $spstatus != 0 ] && grep -q Natron_2.3.12_Spaceship.zip '$WORK/curl.log'"
 check "TEST=Spaceship: no download of BayMax's data" eval "! grep -q BayMax '$WORK/curl.log'"
+# a run of BayMax26 alone downloads BayMax's data, which its project reads
+rm -f "$WORK/curl.log"
+bmstatus=0
+(cd "$WORK" && unset SRCDIR TESTCUSTOM && PATH="$WORK/bin:$PATH" TEST=BayMax26 \
+    "$BASH" runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log-baymax26" 2>&1) || bmstatus=$?
+check "TEST=BayMax26: the download of BayMax's data is tried, and its failure stops the run" \
+    eval "[ $bmstatus != 0 ] && grep -q Natron_2.3.12_BayMax.zip '$WORK/curl.log'"
+# and a run of Spaceship26 alone downloads Spaceship's
+rm -f "$WORK/curl.log"
+ss26status=0
+(cd "$WORK" && unset SRCDIR TESTCUSTOM && PATH="$WORK/bin:$PATH" TEST=Spaceship26 \
+    "$BASH" runTests.sh "$WORK/renderer" < /dev/null > "$WORK/log-spaceship26" 2>&1) || ss26status=$?
+check "TEST=Spaceship26: the download of Spaceship's data is tried, and its failure stops the run" \
+    eval "[ $ss26status != 0 ] && grep -q Natron_2.3.12_Spaceship.zip '$WORK/curl.log'"
 
 # render tests, rendered by a stub NatronRenderer that writes output1.jpg and compared by a stub
 # idiff that passes; the stub's --version prints "Natron version $FAKE_VERSION ..." and exits with

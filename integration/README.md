@@ -18,7 +18,7 @@ A test whose configuration files all need a later Natron (see `min-natron-versio
     cd integration
     ./runTests.sh <NATRON_RENDERER_BINARY_ABSOLUTE_FILE_PATH>
 
-Set `TEST` to a list of test names (`TEST="TestBlur TestCrop"`) to run only those, or `TESTCUSTOM` to a list of custom tests (`TESTCUSTOM=TestPY`, see "Adding a new test"). The `Spaceship` and `BayMax` tests render example projects whose images (about 340 MB) are downloaded from SourceForge the first time a run renders them; set `SRCDIR` to the directory that holds their zips (`Natron_2.3.12_Spaceship.zip`, `Natron_2.3.12_BayMax.zip`) to use a copy.
+Set `TEST` to a list of test names (`TEST="TestBlur TestCrop"`) to run only those, or `TESTCUSTOM` to a list of custom tests (`TESTCUSTOM=TestPY`, see "Adding a new test"). The `Spaceship` and `BayMax` tests, and their 2.6 versions `Spaceship26` and `BayMax26` (the same projects with their nodes at the latest versions of their plug-ins, which read the images of the old tests), render example projects whose images (about 340 MB) are downloaded from SourceForge the first time a run renders them; set `SRCDIR` to the directory that holds their zips (`Natron_2.3.12_Spaceship.zip`, `Natron_2.3.12_BayMax.zip`) to use a copy.
 
 Each render and each custom test runs under a time limit of `TEST_TIME_LIMIT` seconds (default 3600), through GNU `timeout` (`gtimeout` on macOS, from coreutils): one still running at the limit gets SIGTERM, then SIGKILL 60 s later, and fails. Set `RUN_WITH_BACKTRACE` to the path of Natron's `tools/jenkins/run-with-backtrace.sh` to have it print the backtraces of all the threads of the hung program (gdb or lldb) before it is stopped, as Natron's package tests do; a `RUN_WITH_BACKTRACE` that isn't a file is an error.
 
@@ -100,3 +100,13 @@ Generating test videos
     ffmpeg -f lavfi  -i testsrc=size=512x512 -vframes 2 -vcodec prores_ks -profile:v 4444 input.avi
     ffmpeg -f lavfi  -i testsrc=size=512x512 -vframes 2 -vcodec dnxhd -profile:v dnxhr_lb out.mov
     
+The 2.6 projects
+----------------
+
+`BayMax26` and `Spaceship26` test the 2.6 versions of the BayMax and Spaceship projects, in which every node has the latest version of its plug-in, except the nodes that a PyPlug's script makes inside it (their confs need Natron 2.6 or later, `min-natron-version 2.6`). The old projects stay as they are, to test that old projects still render as they did. Three tools make and check the 2.6 projects:
+
+- `make_26_project.py`, run in NatronRenderer, generates a 2.6 project from an old one and a spec, the test's `make_26.py` (see its docstring): it upgrades every node with Natron's node upgrade, sets the parameters that the spec lists so that the upgraded nodes give the old output, or as close to it as their parameters allow, makes the project read the old test's images, and writes a report of what it did next to the project.
+- `diff_projects.py` renders nodes of the old and the 2.6 project and compares them, node by node, to find the first node whose upgrade changed the output.
+- `benchmark_projects.py` times the renders of both projects, several runs each.
+
+Each test's README lists the adjustments, the differences from the old project that no parameter undoes (a plug-in's new algorithm), and the benchmark.
