@@ -27,11 +27,13 @@ NatronRenderer --no-settings --setting useStdOFXPluginsLocation=False \
 ```
 
 Run it with the plug-ins that the tests use (the bundled plug-ins of a Natron package), with
-`OFX_PLUGIN_PATH` pointing at them. The generator does four things, in this order:
-- it rewrites the input paths so that they read the images of `../Spaceship/Sources`;
+`OFX_PLUGIN_PATH` pointing at them, and Natron RB-2.6 at d043c3dfd9 or later (an older node upgrade
+loses values that the project needs). The generator does four things, in this order:
 - it upgrades every node with Natron's node upgrade (`app.upgradeAllNodes()`);
-- it sets the parameters that `make_26.py` lists, and runs its `adjust()`;
-- it saves the project in the format of Natron 2.6.
+- it sets the parameters that `make_26.py` lists;
+- it keeps the paths of the files that the project writes in this directory;
+- it saves the project in the format of Natron 2.6 here, which rebases the input paths so that
+  they read the images of `../Spaceship/Sources`.
 
 `Spaceship_Natron_26-upgrade.md` lists what it did: each node it upgraded, and each parameter it set
 afterwards, with the reason.
@@ -39,28 +41,12 @@ afterwards, with the reason.
 ### Adjustments
 
 The adjustments make the upgraded nodes render what the old nodes rendered, or as close to it as their
-parameters allow. Each one was found by
+parameters allow. Natron's node upgrade keeps the values of the old nodes, including those at an old
+default that the new version changed (Crop's Black Outside, Shuffle's outputs, Blur's Filter…), and
+converts those whose type changed (Dilate's Size), so the adjustments only deal with what the new
+versions compute differently. Each one was found by
 rendering every node of the old and the new project at the same frame, and comparing them within
 the project format, to find the first node that differs.
-- **Defaults that changed with a new major version.** The old project relied on these defaults,
-  and the 2.6 project sets them back:
-  - Crop 2 has Black Outside on;
-  - Transform and CornerPin 2 downscale with the exact filter, not by supersampling;
-  - ColorCorrect 3 doesn't clamp black;
-  - Blur 5 processes alpha, and uses the FIR Gaussian instead of the IIR Gaussian;
-  - ColorLookup 2's master curve is composed and applied to alpha;
-  - Premult 3 clamps alpha;
-  - Radial 3's falloff is smooth instead of quadratic;
-  - Shuffle 4 takes R, G and B from B;
-  - Dilate 3's size is fractional, and the integer size of version 2 is not carried over.
-- **Values that the upgrade loses.** `adjust()` reads these back from the source project's file:
-  - Transform's center and translate, and CornerPin's from and to points, which the
-    first-connection handlers of those nodes reset when the upgrade reconnects them. Their
-    animation curves are restored with their saved derivatives.
-  - The (Un)premult checkbox of Grade and ColorLookup, which their source clip handler sets from
-    the input's premultiplication.
-  - Shuffle 2's alpha output "B.a", which becomes A.A.
-
 - **New behaviour that parameters undo or bring close to the old one** (tagged "Legacy parity" in
   `make_26.py`):
   - `Merge40`, `Merge401` (plus, with Alpha masking) and `Merge45` (soft-light) have an opaque B.
@@ -68,27 +54,18 @@ the project format, to find the first node that differs.
     and its soft-light gives 2ab + b²(1 − ab), 2 for two opaque inputs; Merge 1 gave a + b − ab and
     the W3C soft-light, both 1 there. With their output alpha unchecked, their alpha is B's, 1, as
     before, and their colours are unchanged (those of `Merge45` still differ, see below).
-  - `ColorLookup3`'s Range is 0 to 3 (it was 0 to 1), for speed: Merge 3's soft-light gives it
-    colours up to about 1.9, and ColorLookup looks the values in its Range up in a table, but
-    evaluates its curves through the host, value by value, outside it. Its float output changes by
-    at most 1.8e-6 on frames 1 to 31; in the JPEG renders, 8 frames warn, by up to 5 levels on at
-    most 0.008 % of the pixels (frame 4), and none fails.
   - Radial 3 computes the Softness at the pixel centre, Radial 2 at the pixel corner nearest to the
     centre, which no ellipse reproduces. `Radial11`'s closest ellipse, simulated on every pixel, is
     0.7 pixel wider on each side and 0.78 pixel taller, with a Softness of 0.2997: at most 1e-4 from
     the old output (0.0084 before).
 
-The comments of `make_26.py` tag with `upgrade-bug:` the adjustments that only work around the node
-upgrade, so that they can be removed once it carries those values over.
-
 ## Differences from the old project
 
 Some upgraded plug-ins compute differently, and no parameter of their new versions gives the old
-result. This test's references are therefore the 2.6 project's own renders, made with the build and
-the plug-ins listed under "Benchmark" (frames 16 and 17 with a newer CImg, see below), next to
-`../Spaceship`'s, which stay unchanged. Compared with `../Spaceship`'s references as `runTests.sh`
-compares them (JPEG, quality 85; the failure threshold is 0.008 on more than 0.2 % of the pixels,
-or 0.08 anywhere):
+result. This test's references are therefore the 2.6 project's own renders, made with the versions
+listed under "Versions", next to `../Spaceship`'s, which stay unchanged. Compared with
+`../Spaceship`'s references as `runTests.sh` compares them (JPEG, quality 85; the failure threshold
+is 0.008 on more than 0.2 % of the pixels, or 0.08 anywhere):
 
 | Frames | Against Spaceship's references | Cause |
 |---|---|---|
@@ -112,40 +89,51 @@ black, and `BlurAlpha`, downstream, blurred those pixels into the 10 pixels at t
 format: frames 16 and 17 then differ from the old renders by up to 0.31 and 0.08 (6.9 % and 4.7 %
 of the pixels). openfx-misc ad5653382f fixed this bug of the CImg filters: with it, frames 16 and
 17 differ from `../Spaceship`'s references by one JPEG level on fewer than 0.04 % of the pixels.
-Their references are renders with the CImg plug-in of ad5653382f (the build of "Benchmark" with
-only that bundle replaced), and this test fails these two frames with an older CImg plug-in.
+Their references are renders with the CImg plug-in of ad5653382f (see "Versions"), and this test
+fails these two frames with an older CImg plug-in.
 
 ## Benchmark
 
 `../benchmark_projects.py` rendered frames 1 to 33 of `Switch1` from the old project and from the
-2.6 project, five runs each, alternating, each in a fresh NatronRenderer with an empty disk cache,
+2.6 project, seven runs each, alternating, each in a fresh NatronRenderer with an empty disk cache,
 as `runTests.sh` writes them (JPEG, quality 85). The render time runs from NatronRenderer's
 "Rendering started" line to its last frame; NatronRenderer renders several frames at once, so the
 time per frame is that of the whole render divided by 33. The setup:
-- Natron RB-2.6 at 9d8f402a7f, RelWithDebInfo;
-- the plug-ins of the Natron RB-2.6 weekly package for macOS arm64 of 2026-12-28 (openfx-misc
-  78138f8c, openfx-io 9ca46fc1, openfx-arena 2093e3bf, openfx-gmic 8d63a9bb);
-- an Apple M5 Pro (18 cores), macOS 27.3, a shared machine with a 1-minute load average of about 12 to 18
-  during the runs.
+- Natron RB-2.6 at d043c3dfd9 (`-O2 -g` with assertions), openfx-misc 85ed30b7 and openfx-io
+  2eec29be, built on the same machine;
+- an Apple M5 Pro (18 cores), macOS 27.3, a shared machine with a 1-minute load average of about 9
+  to 25 during the runs.
 
 | Project | Runs | Wall time (s), median [min-max] | Render time per frame (s), median [min-max] |
 |---|---|---|---|
-| `../Spaceship/Spaceship_Natron_20_fixed_switched.ntp` | 5 | 10.5 [9.9-10.9] | 0.188 [0.177-0.197] |
-| `Spaceship_Natron_26.ntp` | 5 | 10.4 [10.3-10.7] | 0.191 [0.188-0.197] |
+| `../Spaceship/Spaceship_Natron_20_fixed_switched.ntp` | 7 | 10.2 [8.8-12.9] | 0.211 [0.172-0.270] |
+| `Spaceship_Natron_26.ntp` | 7 | 10.6 [10.0-12.3] | 0.210 [0.199-0.241] |
 
-The two projects render at the same speed, within the spread of the runs (an earlier series gave
-0.187 and 0.196 s per frame). Without the adjustments of `Merge45`'s alpha and
-`ColorLookup3`'s Range, the 2.6 project rendered about 40 % slower (0.265 s per frame in the same
-series of runs), and timing the old project with the nodes of one plug-in upgraded at a time put
-all of it on the Merge nodes, two thirds on `Merge45` alone. The time went to `ColorLookup3`, the
-node downstream of `Merge45`: Merge 3's soft-light gives values above 1 there (an alpha of 2 where
-both inputs are opaque, and colours up to about 1.9), and ColorLookup looks the values in its Range
-([0, 1] by default) up in a table, but evaluates its curves through the host, one value at a time,
-outside it (openfx-misc `ColorLookup.cpp`, `interpolate()`, "slow version"). With `Merge45`'s output
-alpha unchecked, the project renders in 0.200 s per frame, and with `ColorLookup3`'s Range set to
-0 to 3 too, in 0.191 s, as fast as the old one. The rest of the difference is `ColorLookup2`, with
-the same cause: `Merge42` (Merge 3's screen, Mix 0.21) gives an alpha of max(a, b) where A's alpha
-is above 1 (up to 1.97), where Merge 1 gave a + b − ab, and `ColorLookup2` gets alphas up to 1.04
-(3 % of its values) outside its Range. Its render statistics (`NatronRenderer -s`) give it about
-15 ms per frame instead of 3. A Range of 0 to 1.25 (0.184 s per frame in the same series) is within
-the spread, so the project keeps the default.
+The two projects render at the same speed, within the spread of the runs (an earlier series of five
+runs each, with a load average of 25 to 46, gave 0.229 and 0.248 s per frame, ranges 0.208-0.300 and
+0.228-0.313).
+
+Without the adjustment of `Merge45`'s alpha, the 2.6 project rendered about 40 % slower, with the
+plug-ins of the 2026-12-28 weekly package. The time went to `ColorLookup3`, the node downstream of
+`Merge45`: Merge 3's soft-light gives values above 1 there (an alpha of 2 where both inputs are
+opaque, and colours up to about 1.9). Before openfx-misc 0d287de4c3, ColorLookup looked the values
+in its Range ([0, 1] by default) up in a table, but evaluated its curves through the host, one value
+at a time, outside it. With `Merge45`'s output alpha unchecked, the project rendered in 0.200 s per
+frame against 0.188 s for the old project, and an earlier version of this project also set
+`ColorLookup3`'s Range to 0 to 3 to be as fast. Since openfx-misc 0d287de4c3, ColorLookup evaluates
+its curves beyond their keys without a host call per value, and the project keeps the default Range:
+with it, `Spaceship_Natron_26.ntp` renders as fast as with a Range of 0 to 3 (0.263 and 0.271 s per
+frame, seven alternating runs each, load average about 25).
+
+## Versions
+
+The project was generated, and frames 1-10, 27 and 29-33 of its references rendered, with the
+versions of "Benchmark". With its default Range, `ColorLookup3`'s float output differs by about 1e-6
+from the earlier version of this project with a Range of 0 to 3, which moved those 16 JPEG frames by
+1 to 5 levels on at most 0.008 % of their pixels: their references are renders of the current
+project. The other references come from Natron RB-2.6 at 9d8f402a7f and the plug-ins of the Natron
+RB-2.6 weekly package for macOS arm64 of 2026-12-28 (openfx-misc 78138f8c, openfx-io 9ca46fc1,
+openfx-arena 2093e3bf, openfx-gmic 8d63a9bb), frames 16 and 17 with the CImg plug-in of openfx-misc
+ad5653382f; they are byte-identical with the versions of "Benchmark". With the plug-ins of that
+weekly package alone, the current project renders 31 of the 33 frames byte-identical to the
+references, 1-10, 27 and 29-33 included, and fails frames 16 and 17 (see "Frames 16 and 17").
