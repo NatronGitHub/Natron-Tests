@@ -7,7 +7,7 @@
 	<VersionMinor>6</VersionMinor>
 	<VersionRev>0</VersionRev>
 	<GitBranch>RB-2.6</GitBranch>
-	<GitCommit>9d8f402a7f5d40020c971a101669c09485b9ba3a</GitCommit>
+	<GitCommit>d043c3dfd990c9c2bf13321fdb66de0765f254cf</GitCommit>
 	<OS>MacOSX</OS>
 	<Bits>64</Bits>
 	<NodesCollection class_id="1" tracking_level="0" version="1">
@@ -344,7 +344,7 @@
 				<count>0</count>
 				<item_version>0</item_version>
 			</Inputs_map>
-			<KnobsAge>5060547065384555422</KnobsAge>
+			<KnobsAge>17863129628606735052</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -893,7 +893,7 @@
 				<count>0</count>
 				<item_version>0</item_version>
 			</Inputs_map>
-			<KnobsAge>3875267728778631947</KnobsAge>
+			<KnobsAge>16380590700419413126</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -10447,7 +10447,7 @@
 						<second>Dot4</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>2023752488995087944</KnobsAge>
+				<KnobsAge>18244776977223944065</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -10483,7 +10483,7 @@
 					<count>0</count>
 					<item_version>0</item_version>
 				</Inputs_map>
-				<KnobsAge>1049905575692748949</KnobsAge>
+				<KnobsAge>17680939190503677432</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -10634,7 +10634,7 @@
 						<second>Dot1</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>9142974713368835093</KnobsAge>
+				<KnobsAge>2735135978803800716</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -10674,7 +10674,7 @@
 						<second>Keyer1</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>15615042255676967751</KnobsAge>
+				<KnobsAge>11742818116631980768</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -10810,7 +10810,7 @@
 						<second>Premult1</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>9283681842847253331</KnobsAge>
+				<KnobsAge>15444168188156289955</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -11060,7 +11060,7 @@
 					<count>0</count>
 					<item_version>0</item_version>
 				</Inputs_map>
-				<KnobsAge>15541398097729094339</KnobsAge>
+				<KnobsAge>8450071589994836218</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -11170,7 +11170,7 @@
 						<second>BGBlur</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>10168447464390566508</KnobsAge>
+				<KnobsAge>2605075408482457200</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -11210,7 +11210,7 @@
 						<second>Shufflecopy1</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>3252809954722738929</KnobsAge>
+				<KnobsAge>4473334303170361322</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -11315,7 +11315,7 @@
 						<second>Constant1</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>7159282783052622346</KnobsAge>
+				<KnobsAge>17629545680276193058</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -11420,7 +11420,7 @@
 						<second>Keyer1</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>14127840686962596083</KnobsAge>
+				<KnobsAge>6216160366750381895</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -11460,7 +11460,7 @@
 						<second>Input2</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>11550494974771107052</KnobsAge>
+				<KnobsAge>6840241389262573769</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -11562,7 +11562,7 @@
 						<second>DisableLuma</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>17445586816641968469</KnobsAge>
+				<KnobsAge>10122540397392864308</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -11602,7 +11602,7 @@
 						<second>Input1</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>13057490818813166635</KnobsAge>
+				<KnobsAge>6745654854904749386</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -11815,7 +11815,7 @@
 						<second>Dot2</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>15756118364843285088</KnobsAge>
+				<KnobsAge>16141247608868346162</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -12048,7 +12048,7 @@
 						<second>FGBlur</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>17332614098557971994</KnobsAge>
+				<KnobsAge>12506641843046292117</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -12196,7 +12196,7 @@
 						<second>EdgeMerge</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>14123935537770983718</KnobsAge>
+				<KnobsAge>3667259389018138733</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -12332,7 +12332,7 @@
 						<second>MaskMerge</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>4713387933438272368</KnobsAge>
+				<KnobsAge>7163454487038848340</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -12455,7 +12455,7 @@
 						<second>Diffuse</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>11435697927517188543</KnobsAge>
+				<KnobsAge>14780819961466748703</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -12541,7 +12541,7 @@
 						<second>Intensity</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>7192035146121991123</KnobsAge>
+				<KnobsAge>777086944908533366</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -14149,7 +14149,7 @@
 						<second>Saturation1</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>14932534749754398393</KnobsAge>
+				<KnobsAge>6543188315376611445</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -14305,7 +14305,7 @@
 						<second>ColorCorrect1</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>1494684141623134512</KnobsAge>
+				<KnobsAge>14889644336676569211</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -14367,7 +14367,7 @@
 						<second>MaskMerge2</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>12082309020446641177</KnobsAge>
+				<KnobsAge>5078939980989425244</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -14546,7 +14546,7 @@
 						<second>Shuffle1</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>2973560435824610276</KnobsAge>
+				<KnobsAge>8343965093848090096</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -14586,7 +14586,7 @@
 						<second>HighlightMerge</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>17992004409874312523</KnobsAge>
+				<KnobsAge>14192209322328049942</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -14619,7 +14619,7 @@
 					<count>0</count>
 					<item_version>0</item_version>
 				</Inputs_map>
-				<KnobsAge>16292028478956540160</KnobsAge>
+				<KnobsAge>1150756285783784891</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -14862,7 +14862,7 @@
 					<second>Merge_AddEye</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>10453659284106768323</KnobsAge>
+			<KnobsAge>145</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -15416,7 +15416,7 @@
 						<second>InputSource</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>4825197870051737068</KnobsAge>
+				<KnobsAge>6555323714765409888</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -15739,7 +15739,7 @@
 						<second>InputSource</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>17164183000809004800</KnobsAge>
+				<KnobsAge>1670866164515173348</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -15871,7 +15871,7 @@
 						<second>Grade1</second>
 					</item>
 				</Inputs_map>
-				<KnobsAge>15878545354710801723</KnobsAge>
+				<KnobsAge>8</KnobsAge>
 				<MasterNode></MasterNode>
 				<HasRotoContext>0</HasRotoContext>
 				<HasTrackerContext>0</HasTrackerContext>
@@ -18934,7 +18934,7 @@
 					<second>SwitchMaster</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>8</KnobsAge>
+			<KnobsAge>15020204912033033529</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -19082,7 +19082,7 @@
 					<second>Dot1</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>1150118831418253006</KnobsAge>
+			<KnobsAge>22</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -19230,7 +19230,7 @@
 					<second>Merge_Diffuse</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>16630537513526057276</KnobsAge>
+			<KnobsAge>149</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -19378,7 +19378,7 @@
 					<second>Dot2</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>15409032552141415248</KnobsAge>
+			<KnobsAge>38</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -19526,7 +19526,7 @@
 					<second>Merge_Gloss</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>4341172445837826343</KnobsAge>
+			<KnobsAge>20</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -19674,7 +19674,7 @@
 					<second>Merge_GlossColor</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>10243350708208690665</KnobsAge>
+			<KnobsAge>82</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -19860,7 +19860,7 @@
 					<second>Merge_Diffuse_Glossy</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>13184777604683274367</KnobsAge>
+			<KnobsAge>1247</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -20119,7 +20119,7 @@
 					<second>Dot1</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>998510959907448487</KnobsAge>
+			<KnobsAge>5261</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -20228,7 +20228,7 @@
 					<second>Add_BKG_Dust</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>518986448567974874</KnobsAge>
+			<KnobsAge>298</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -20423,7 +20423,7 @@
 					<second>Read3</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>16922804640499326237</KnobsAge>
+			<KnobsAge>504</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -20571,7 +20571,7 @@
 					<second>Merge_FG_BG</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>8179636390055483902</KnobsAge>
+			<KnobsAge>944</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -20671,7 +20671,7 @@
 					<second>Transform1</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>14707190271051044357</KnobsAge>
+			<KnobsAge>2</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -20909,7 +20909,7 @@
 					<second>Crop2</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>17735762080109080329</KnobsAge>
+			<KnobsAge>123</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -21086,7 +21086,7 @@
 					<second>Merge5</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>10967434652605603476</KnobsAge>
+			<KnobsAge>221</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -21193,24 +21193,15 @@
 				<UserKnob>0</UserKnob>
 			</item>
 			<item>
-				<Name>frameRange</Name>
-				<Type>Int</Type>
-				<Dimension>2</Dimension>
+				<Name>frameRangeFromSource</Name>
+				<Type>Bool</Type>
+				<Dimension>1</Dimension>
 				<Secret>0</Secret>
 				<MasterIsAlias>0</MasterIsAlias>
 				<item>
-					<Enabled>0</Enabled>
+					<Enabled>1</Enabled>
 					<HasAnimation>0</HasAnimation>
-					<Value>1</Value>
-					<Default>1</Default>
-					<HasMaster>0</HasMaster>
-					<Expression></Expression>
-					<ExprHasRet>0</ExprHasRet>
-				</item>
-				<item>
-					<Enabled>0</Enabled>
-					<HasAnimation>0</HasAnimation>
-					<Value>1</Value>
+					<Value>0</Value>
 					<Default>1</Default>
 					<HasMaster>0</HasMaster>
 					<Expression></Expression>
@@ -21326,7 +21317,7 @@
 				<count>0</count>
 				<item_version>0</item_version>
 			</Inputs_map>
-			<KnobsAge>12517766697599174636</KnobsAge>
+			<KnobsAge>12937696752939997705</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -21474,7 +21465,7 @@
 					<second>Ramp2</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>8638107457513934760</KnobsAge>
+			<KnobsAge>89</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -21617,7 +21608,7 @@
 					<second>Radial</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>16738961390665072091</KnobsAge>
+			<KnobsAge>70</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -21826,7 +21817,7 @@
 					<second>RemoveUpperWindow</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>9744666318611139377</KnobsAge>
+			<KnobsAge>15422971674777184789</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -22004,7 +21995,7 @@
 					<second>Merge12</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>13307253781198207553</KnobsAge>
+			<KnobsAge>1438</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -22152,7 +22143,7 @@
 					<second>Merge11</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>15671825585814272676</KnobsAge>
+			<KnobsAge>52</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -22373,7 +22364,7 @@
 					<second>Clamp1</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>6825420486293750718</KnobsAge>
+			<KnobsAge>151</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -22521,7 +22512,7 @@
 					<second>AddGodRays</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>15376544789143624199</KnobsAge>
+			<KnobsAge>9</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -22669,7 +22660,7 @@
 					<second>MergeLight</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>11686636801951435698</KnobsAge>
+			<KnobsAge>15</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -22890,7 +22881,7 @@
 					<second>Merge_AddEye</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>1387435819867785021</KnobsAge>
+			<KnobsAge>120</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -23038,7 +23029,7 @@
 					<second>MergeGlow</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>2453650276132094768</KnobsAge>
+			<KnobsAge>90</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -23259,7 +23250,7 @@
 					<second>Merge_AddEye</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>13875610285841598002</KnobsAge>
+			<KnobsAge>19</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -23359,7 +23350,7 @@
 					<second>GodRays1</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>14838071101820478688</KnobsAge>
+			<KnobsAge>6</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -23524,7 +23515,7 @@
 					<second>MergeStreaks</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>2946222061514113554</KnobsAge>
+			<KnobsAge>484</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -23762,7 +23753,7 @@
 					<second>MergeStreaks</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>11378848779172458368</KnobsAge>
+			<KnobsAge>20</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -25051,7 +25042,7 @@
 					<second>Add_Dust_in_Light</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>4016626809971901586</KnobsAge>
+			<KnobsAge>7809036365975049979</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -25151,7 +25142,7 @@
 					<second>LensDistortion</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>17927724411582009147</KnobsAge>
+			<KnobsAge>42</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -25377,7 +25368,7 @@
 					<second>Blur5</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>18024336669332240237</KnobsAge>
+			<KnobsAge>17177285545793498290</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -25670,7 +25661,7 @@
 					<second>CropLens</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>1678416401111076320</KnobsAge>
+			<KnobsAge>322</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -25770,7 +25761,7 @@
 					<second>CamMove</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>11891322334960210401</KnobsAge>
+			<KnobsAge>6</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -25901,7 +25892,7 @@
 					<second>Blur2</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>13869343861128125844</KnobsAge>
+			<KnobsAge>424</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -26124,7 +26115,7 @@
 					<second>Merge10</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>9473011939700994230</KnobsAge>
+			<KnobsAge>114</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -26272,7 +26263,7 @@
 					<second>Read1</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>13514045249076268484</KnobsAge>
+			<KnobsAge>5</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -26534,7 +26525,7 @@
 					<second>Merge_AddEye</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>13945897006181248097</KnobsAge>
+			<KnobsAge>10685203654851017036</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -26755,7 +26746,7 @@
 					<second>Merge_Mask</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>3110560797938686526</KnobsAge>
+			<KnobsAge>13</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -26904,7 +26895,7 @@
 					<second>Relight_Badge</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>10129897286020743849</KnobsAge>
+			<KnobsAge>9208588774318501019</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -27004,7 +26995,7 @@
 					<second>Transform</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>915141553377167521</KnobsAge>
+			<KnobsAge>3</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -27153,7 +27144,7 @@
 					<second>FinalCrop</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>460188479187750250</KnobsAge>
+			<KnobsAge>8</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -27610,7 +27601,7 @@
 				<count>0</count>
 				<item_version>0</item_version>
 			</Inputs_map>
-			<KnobsAge>14860585415740186093</KnobsAge>
+			<KnobsAge>10533834697938219270</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -27756,7 +27747,7 @@
 					<second>SeNoise1</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>11803339608093695007</KnobsAge>
+			<KnobsAge>608</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -27921,7 +27912,7 @@
 					<second>Merge_Light</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>16139248344044567647</KnobsAge>
+			<KnobsAge>153</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -28086,7 +28077,7 @@
 					<second>Merge5</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>12358049320625474520</KnobsAge>
+			<KnobsAge>188</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -28220,7 +28211,7 @@
 					<second>Multiply_Dust_Intensity</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>7845414475427417441</KnobsAge>
+			<KnobsAge>4</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -28441,7 +28432,7 @@
 					<second>Transform2</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>16607114816588340016</KnobsAge>
+			<KnobsAge>95</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -28632,7 +28623,7 @@
 					<second>CropGodRays</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>17642961592941812907</KnobsAge>
+			<KnobsAge>316</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -28793,7 +28784,7 @@
 					<second>Grade1</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>894578300027681333</KnobsAge>
+			<KnobsAge>10</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -28942,7 +28933,7 @@
 					<second>Solid1</second>
 				</item>
 			</Inputs_map>
-			<KnobsAge>13404074457564786930</KnobsAge>
+			<KnobsAge>1</KnobsAge>
 			<MasterNode></MasterNode>
 			<HasRotoContext>0</HasRotoContext>
 			<HasTrackerContext>0</HasTrackerContext>
@@ -29078,7 +29069,7 @@
 		<item>
 			<Enabled>0</Enabled>
 			<HasAnimation>0</HasAnimation>
-			<Value>Tue Dec 29 18:11:34 2026</Value>
+			<Value>Wed Dec 30 00:28:53 2026</Value>
 			<Default></Default>
 			<HasMaster>0</HasMaster>
 			<Expression></Expression>
