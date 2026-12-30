@@ -23,7 +23,7 @@ few notes for writing new ones.
 
 ## The tests
 
-The tests of a contract are in `functional/`; the tests of one past bug would go in `regression/`.
+The tests of a contract are in `functional/`; the tests of one past bug are in `regression/`.
 
 - `functional/headless_arena_readpdf_cjk.py`: ReadPDF and poppler-data. The test writes a one-page
   PDF with a line of Japanese text in KozMinPr6N-Regular, a font of the Adobe-Japan1 character
@@ -41,6 +41,16 @@ The tests of a contract are in `functional/`; the tests of one past bug would go
   message is missing. A COMMERCIAL package has no ReadPDF (it leaves poppler out), so the test is
   skipped there, which Natron's package runs count as a failure of the suite; COMMERCIAL packages
   are never built in CI.
+
+- `regression/headless_arena_text_load_unmodified.py`: Text and Natron's project load. Text
+  rebuilt its Font name menu each time an instance was created, and Natron takes a menu that a
+  plug-in rebuilds then as a change of the saved value: every project with a Text node loaded
+  marked modified. The test saves a project with a Text 7 and a Text 6 node on their default font,
+  loads it, and fails if the load says "the project is marked modified" (Natron prints that line
+  at the end of a load). So that it can't pass when the load's messages don't reach it, it also
+  checks that the load printed Natron's "Loading project" line. A project whose Custom font(s)
+  adds a family to the menu still loads modified, since its menu really changes; the test doesn't
+  cover that case.
 
 The tests use Natron's `Tests/gui/natronheadless.py` (see Natron's
 `Documentation/source/devel/guitesting.rst`), which `run_tests.sh` fetches at the Natron commit
