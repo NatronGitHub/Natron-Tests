@@ -20,19 +20,20 @@ every frame that BayMax's four confs render.
 `../BayMax/Natron2_BayMaxProject_20_fixed_switched.ntp` (the project of BayMax's `conf2`, the only
 one with `SwitchMaster`; the other old projects have the same graph) by `../make_26_project.py`,
 with the spec `make_26.py`. From the `integration` directory, with the bundled plug-ins of a Natron
-package in `OFX_PLUGIN_PATH`:
+package in `OFX_PLUGIN_PATH`, and Natron RB-2.6 at d043c3dfd9 or later (an older node upgrade loses
+values that the project needs):
 
 ```sh
 NatronRenderer --no-settings --setting useStdOFXPluginsLocation=False \
   -t "$PWD/make_26_project.py" "$PWD/BayMax26/make_26.py" < /dev/null
 ```
 
-The generator first rewrites the input paths so that they read `../BayMax`. It then upgrades every
-node to the latest installed major version of its plug-in with Natron's node upgrade
-(`app.upgradeAllNodes()`), and sets the parameters that `make_26.py` lists, so that the upgraded
-nodes give the old output. It saves the project in the format of Natron 2.6, with project-relative
-paths. `Natron2_BayMaxProject_26-upgrade.md` lists what it did: the input paths it rewrote, each
-node it upgraded (52 nodes; Merge 1 to 3, BlurCImg 3 to 5, LensDistortion 2 to 5…) with what the
+The generator upgrades every node to the latest installed major version of its plug-in with
+Natron's node upgrade (`app.upgradeAllNodes()`), and sets the parameters that `make_26.py` lists,
+so that the upgraded nodes give the old output. It saves the project here in the format of Natron
+2.6, which rebases the input paths so that they read `../BayMax`, and keeps the paths of the files
+that the project writes in this directory. `Natron2_BayMaxProject_26-upgrade.md` lists what it did:
+each node it upgraded (52 nodes; Merge 1 to 3, BlurCImg 3 to 5, LensDistortion 2 to 5…) with what the
 upgrade reported, and each parameter it set afterwards, with the reason. The nodes that keep an
 older version are the eight inside the `LightWrap` PyPlug (Keyer 1, Premult 2 twice, BlurCImg 4
 three times, Multiply 2 and ColorCorrect 2): the upgrade gives the PyPlug node the installed version
@@ -43,14 +44,11 @@ of the PyPlug, and the PyPlug's script makes those nodes with the versions it na
 The adjustments make the 2.6 project render what the old one rendered, so that its references stay
 close to BayMax's. They were found by rendering the output of every node in both projects with
 `../diff_projects.py`, and following each difference upstream to the first node that differs.
-`make_26.py` gives the reason for each one. There are three kinds:
+`make_26.py` gives the reason for each one. Natron's node upgrade keeps the values of the old
+nodes, including those at an old default that the new version changed (Shuffle's outputs, Crop's
+Black Outside, BlurCImg's Filter…), so the adjustments only deal with what the new versions compute
+differently. There are two kinds:
 
-- **Values that the upgrade should carry over** (tagged `upgrade-bug:` in `make_26.py`): the old
-  node had its version's default, and the new version has another default, which the upgrade put
-  in its place. These are the Shuffle outputs (Shuffle 4 takes them from B, Shuffle 2 from A),
-  Transform's Downscale Filtering, Crop's and GodRays' Black Outside, Radial's Falloff, BlurCImg's
-  Filter, HSVTool's Clamp Black, LensDistortion's Direction and Multiply's alpha. These entries go
-  once Natron's upgrade carries such values over.
 - **New behaviour that parameters undo exactly:**
   - LensDistortion 5 distorts over the format of its Source, here the attic picture's (5180x3452,
     through the merges' B inputs), where version 2 used the Source's region of definition. Its
@@ -135,6 +133,10 @@ the wall time is start-up (loading the plug-ins) and the project load, about 4 s
 
 ## Versions
 
-Natron RB-2.6 at 9d8f402a7f (RelWithDebInfo); the plug-ins of the Natron RB-2.6 weekly package for
-macOS arm64 of 2026-12-28 (openfx-misc 78138f8c, openfx-io 9ca46fc1, openfx-arena 2093e3bf,
-openfx-gmic 8d63a9bb); the blender OCIO configuration of OpenColorIO-Configs 3256de9d.
+The references: Natron RB-2.6 at 9d8f402a7f (RelWithDebInfo); the plug-ins of the Natron RB-2.6
+weekly package for macOS arm64 of 2026-12-28 (openfx-misc 78138f8c, openfx-io 9ca46fc1, openfx-arena
+2093e3bf, openfx-gmic 8d63a9bb); the blender OCIO configuration of OpenColorIO-Configs 3256de9d.
+
+The project was generated with Natron RB-2.6 at d043c3dfd9 (`-O2 -g` with assertions) and
+openfx-misc 85ed30b7 and openfx-io 2eec29be built on the same machine; with those versions too, its
+renders are byte-identical to the references.

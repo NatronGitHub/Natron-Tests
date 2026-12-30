@@ -19,18 +19,16 @@ The argument is the test's spec, a Python file in the test's directory that defi
 - ``adjust(app, note)`` (optional): the adjustments that a tuple can't express, called
   after the tuples; ``note(node, text)`` records each one in the report.
 
-The script loads SOURCE. When SOURCE is in another directory, it first rewrites the paths
-of the files that the project reads (``[Project]/x`` becomes ``[Project]/<SOURCE's
-directory>/x``, relative to OUTPUT's directory), so that OUTPUT reads the same files; the
-files that the project writes stay in OUTPUT's directory. It then upgrades every node to
-the latest installed major version of its plug-in (``app.upgradeAllNodes()``, which also
-gives a PyPlug the installed version of its PyPlug, whose script makes the nodes inside it)
-and applies the adjustments. It fails if a node outside a PyPlug is not at the latest
-version of its plug-in, and lists in REPORT the nodes inside PyPlugs that are not. It also
-fails if a file path is not relative to the project (``[Project]/...``, or ``[OCIO]/...``
-for the OCIO configuration). It saves OUTPUT and writes REPORT. The project is saved next
-to SOURCE and then moved to OUTPUT, because ``App.saveProjectAs`` into another directory
-rewrites the project-relative paths wrongly in Natron RB-2.6 at 9d8f402a7f.
+The script loads SOURCE. It upgrades every node to the latest installed major version of
+its plug-in (``app.upgradeAllNodes()``, which also gives a PyPlug the installed version of
+its PyPlug, whose script makes the nodes inside it) and applies the adjustments. It fails
+if a node outside a PyPlug is not at the latest version of its plug-in, and lists in
+REPORT the nodes inside PyPlugs that are not. It also fails if a file path is not relative
+to the project (``[Project]/...``, or ``[OCIO]/...`` for the OCIO configuration). It saves
+OUTPUT, which rebases the project-relative paths (``App.saveProjectAs``): OUTPUT reads the
+same files as SOURCE (``[Project]/x`` becomes ``[Project]/<SOURCE's directory>/x``,
+relative to OUTPUT's directory), and the files that the project writes are in OUTPUT's
+directory. It writes REPORT.
 
 It exits with status 0 only if all of this succeeded, and then the last line it prints is
 ``make_26_project: OK``. The node upgrade and its reports are Natron's (see
@@ -40,7 +38,6 @@ It exits with status 0 only if all of this succeeded, and then the last line it 
 from __future__ import print_function
 
 import os
-import shutil
 import sys
 
 import NatronEngine
@@ -115,15 +112,28 @@ def is_input_file(p):
             and not isinstance(p, NatronEngine.OutputFileParam))
 
 
-def relocate_inputs(app, rel, note):
-    """Prefixes the project-relative input paths with rel, relative to OUTPUT's directory."""
+def keep_outputs_here(app, back, note):
+    """Prefixes the project-relative output paths with back, OUTPUT's directory seen from SOURCE's.
+
+    Saving the project into OUTPUT's directory rebases every project-relative path so that it
+    names the same file: the output paths, prefixed so, come back to OUTPUT's directory.
+    """
+    for name, n, _ in all_nodes(app):
+        for p in n.getParams():
+            v = p.getValue() if isinstance(p, NatronEngine.OutputFileParam) else ''
+            if v.startswith('[Project]'):
+                nv = '[Project]/%s/%s' % (back, v[len('[Project]'):].lstrip('/'))
+                p.setValue(nv)
+                note('%s.%s' % (name, p.getScriptName()), '%s -> %s' % (v, nv))
+
+
+def list_inputs(app, note):
+    """Notes the project-relative input paths."""
     for name, n, _ in all_nodes(app):
         for p in n.getParams():
             v = p.getValue() if is_input_file(p) else ''
             if v.startswith('[Project]'):
-                nv = '[Project]/%s/%s' % (rel, v[len('[Project]'):].lstrip('/'))
-                p.setValue(nv)
-                note('%s.%s' % (name, p.getScriptName()), '%s -> %s' % (v, nv))
+                note('%s.%s' % (name, p.getScriptName()), v)
 
 
 def latest_version_problems(app):
@@ -160,7 +170,7 @@ def main():
     folder = os.path.dirname(path)
     source = os.path.normpath(os.path.join(folder, spec['SOURCE']))
     output = os.path.join(folder, spec['OUTPUT'])
-    rel = os.path.relpath(os.path.dirname(source), folder)
+    back = os.path.relpath(folder, os.path.dirname(source)).replace(os.sep, '/')
     lines = ['# What make_26_project.py did to %s, making %s (Natron %s)'
              % (spec['SOURCE'], spec['OUTPUT'], natron.getNatronVersionString()), '']
 
@@ -171,12 +181,6 @@ def main():
     def note(node, text):
         """Records text about node in the report."""
         lines.append('%s: %s' % (node, text))
-
-    if rel != '.':
-        lines.append('## Input files, read from %s' % rel)
-        lines.append('')
-        relocate_inputs(proj, rel.replace(os.sep, '/'), note)
-        lines.append('')
 
     lines.append('## Upgrade (app.upgradeAllNodes())')
     lines.append('')
@@ -220,17 +224,21 @@ def main():
     if bad:
         raise RuntimeError('file paths not relative to the project:\n  ' + '\n  '.join(bad))
 
-    # upgrade-bug: (4) saveProjectAs into another directory rewrites the project-relative
-    # paths wrongly (see the docstring): saved next to SOURCE, then moved; save straight to
-    # OUTPUT once Natron fixes it
-    tmp = os.path.join(os.path.dirname(source), '.make_26_tmp_' + os.path.basename(output))
-    try:
-        if not proj.saveProjectAs(tmp):
-            raise RuntimeError('cannot save %s' % tmp)
-        shutil.move(tmp, output)
-    finally:
-        if os.path.exists(tmp):
-            os.remove(tmp)
+    if back != '.':
+        lines.append('## Output files, kept in the directory of %s' % spec['OUTPUT'])
+        lines.append('')
+        keep_outputs_here(proj, back, note)
+        lines.append('')
+    if not proj.saveProjectAs(output):
+        raise RuntimeError('cannot save %s' % output)
+    bad = absolute_paths(proj)
+    if bad:
+        raise RuntimeError('saved file paths not relative to the project:\n  '
+                           + '\n  '.join(bad))
+    lines.append('## Input files, as saved')
+    lines.append('')
+    list_inputs(proj, note)
+    lines.append('')
     with open(os.path.join(folder, spec['REPORT']), 'w') as f:
         f.write('\n'.join(lines))
     print('\n'.join(lines))
