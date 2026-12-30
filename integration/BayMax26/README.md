@@ -20,8 +20,9 @@ every frame that BayMax's four confs render.
 `../BayMax/Natron2_BayMaxProject_20_fixed_switched.ntp` (the project of BayMax's `conf2`, the only
 one with `SwitchMaster`; the other old projects have the same graph) by `../make_26_project.py`,
 with the spec `make_26.py`. From the `integration` directory, with the bundled plug-ins of a Natron
-package in `OFX_PLUGIN_PATH`, and Natron RB-2.6 at d043c3dfd9 or later (an older node upgrade loses
-values that the project needs):
+package in `OFX_PLUGIN_PATH`, and a Natron RB-2.6 that contains d043c3dfd9 (an older node upgrade
+loses values that the project needs) and d67ed48363 (the user-param format that saves the
+interpolation of new keyframes):
 
 ```sh
 NatronRenderer --no-settings --setting useStdOFXPluginsLocation=False \
@@ -137,6 +138,7 @@ The references: Natron RB-2.6 at 9d8f402a7f (RelWithDebInfo); the plug-ins of th
 weekly package for macOS arm64 of 2026-12-28 (openfx-misc 78138f8c, openfx-io 9ca46fc1, openfx-arena
 2093e3bf, openfx-gmic 8d63a9bb); the blender OCIO configuration of OpenColorIO-Configs 3256de9d.
 
-The project was generated with Natron RB-2.6 at d043c3dfd9 (`-O2 -g` with assertions) and
-openfx-misc 85ed30b7 and openfx-io 2eec29be built on the same machine; with those versions too, its
-renders are byte-identical to the references.
+The project was generated with Natron RB-2.6 at e35ebd2d54 merged with d67ed48363, the head of the
+branch that adds the interpolation of new keyframes to the user-param format (`-O2 -g` with
+assertions), and openfx-misc 85ed30b7 and openfx-io 2eec29be built on the same machine; with those
+versions too, its renders are byte-identical to the references.
