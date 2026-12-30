@@ -18,9 +18,12 @@ that the drags reach the interact. The circle's radius is 30 screen pixels at
 Scale 1 (CIRCLE_RADIUS_BASE in openfx-supportext's ofxsTransformInteract.cpp),
 in the canonical units of the pixel scale that Natron gives the interact, which
 is one widget pixel (ViewerGL::getPixelScale()); the test converts with
-NatronGuiTest.getWidgetPosition(), in widget pixels too, so it does not depend
-on the screen's device pixel ratio (a HiDPI display only scales the line widths
-and point sizes of the drawing).
+PyViewer.canvasToWidget(), in widget pixels too and not rounded, so it depends
+neither on the screen's device pixel ratio (a HiDPI display only scales the
+line widths and point sizes of the drawing) nor on the size of the viewer. The
+pen events land on whole widget pixels: each drag is long enough, and starts
+far enough inside the handle's press area, that this rounding stays well
+within the tolerances.
 """
 import os
 
@@ -30,6 +33,10 @@ from natrontest import *
 TRANSFORM = "net.sf.openfx.TransformPlugin"
 CONSTANT = "net.sf.openfx.ConstantPlugin"
 CIRCLE_RADIUS_BASE = 30.0  # screen pixels, at Scale 1
+# where the skew bar is pressed, in screen pixels above the centre: on the bar (it reaches 30 + 20 pixels, plus 5 of
+# press tolerance), above the top point (caught up to 30 + 3.5 + 5 pixels), and far enough that the rounding of the pen
+# to whole pixels changes the skew by less than 0.04
+SKEW_BAR_PRESS = 45.0
 for plugin in (TRANSFORM, CONSTANT):  # openfx-misc's, the plug-ins under test: missing is a failure
     check(plugin in natron.getPluginIDs(), "plug-in %s not found (OFX_PLUGIN_PATH=%s)"
           % (plugin, os.environ.get("OFX_PLUGIN_PATH", "")))
@@ -47,10 +54,12 @@ translate = xf.getParam("translate")
 skewx = xf.getParam("skewX")
 center = xf.getParam("center")
 cx, cy = center.getValue(0), center.getValue(1)
-# canonical units per widget pixel
-w0 = NatronGuiTest.getWidgetPosition("Viewer1", cx, cy)
-w1 = NatronGuiTest.getWidgetPosition("Viewer1", cx + 100.0, cy + 100.0)
-psx, psy = 100.0 / (w1[0] - w0[0]), 100.0 / abs(w1[1] - w0[1])
+# canonical units per widget pixel, from the unrounded widget coordinates (getWidgetPosition() rounds to the pixel)
+pyviewer = app.getViewer("Viewer1")
+check(pyviewer is not None and hasattr(pyviewer, "canvasToWidget"), "no PyViewer.canvasToWidget() for Viewer1")
+w0 = pyviewer.canvasToWidget(cx, cy)
+w1 = pyviewer.canvasToWidget(cx + 1.0, cy + 1.0)
+psx, psy = 1.0 / abs(w1[0] - w0[0]), 1.0 / abs(w1[1] - w0[1])
 R = CIRCLE_RADIUS_BASE
 print("Transform center %r, pixel scale %r" % ((cx, cy), (psx, psy)))
 
@@ -92,10 +101,10 @@ drag_px(d, d, 2 * d, 2 * d)
 check_close(scale.getValue(0), 2.0, 0.1, "scale x after the circle drag")
 check_close(scale.getValue(1), 2.0, 0.1, "scale y after the circle drag")
 
-# controls: the skew bar (vertical, through the centre), dragged by R/2 at R/2 above the centre, gives a skew of 1;
-# the centre point moves the image with the pointer, and neither changes the scale
+# controls: the skew bar (vertical, through the centre), dragged sideways by as much as its height above the centre,
+# gives a skew of 1; the centre point moves the image with the pointer, and neither changes the scale
 reset()
-drag_px(0, R / 2, R / 2, R / 2)
+drag_px(0, SKEW_BAR_PRESS, SKEW_BAR_PRESS, SKEW_BAR_PRESS)
 check_close(skewx.getValue(), 1.0, 0.1, "skew x after the skew bar drag")
 check_close(scale.getValue(0), 1.0, 1e-6, "scale x after the skew bar drag")
 reset()
