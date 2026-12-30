@@ -239,6 +239,23 @@ def set_points(bezier, frame, points, feather_points):
         bezier.setFeatherPointAtIndex(i, frame, *(feather_points[i] if feather_points else p))
 
 
+def set_motion_blur(bezier, item):
+    """Turns on the motion blur of bezier, with the samples item["motionblur"], the shutter item["shutter"] and the
+    shutter offset item["shutter_offset_type"] (unset: the shape's default, Centered, which roto_motionblur_default
+    checks), custom item["shutter_offset"] frames from the frame."""
+    on = bezier.getParam("motionBlurOn")
+    if on is None:
+        raise Unsupported("shapes have no motion blur (NatronGitHub/Natron#2400)")
+    on.set(True)
+    bezier.getParam("motionBlur").set(item["motionblur"])
+    bezier.getParam("motionBlurShutter").set(item["shutter"])
+    # the options of Shutter Offset, in their order (that of the OpenFX plug-ins' Shutter Offset)
+    offsets = ["centered", "start", "end", "custom"]
+    if "shutter_offset_type" in item:
+        bezier.getParam("motionBlurShutterOffset").set(offsets.index(item["shutter_offset_type"]))
+    bezier.getParam("motionBlurCustomShutterOffset").set(item.get("shutter_offset", 0.))
+
+
 def add_open_bezier(roto, item, frame):
     """An open Bezier along item["points"], drawn as the reference host's open spline: a ribbon of width
     item["size"] / 2 on each side of the curve, with the ends of item["caps"] (rounded unless "square")."""
@@ -318,12 +335,8 @@ def add_bezier(roto, item, frame):
         if param is None:
             raise Unsupported("shapes have no inverted parameter (NatronGitHub/Natron#2657)")
         param.set(True)
-    if item.get("motionblur"):
-        amount, shutter = bezier.getParam("motionBlur"), bezier.getParam("motionBlurShutter")
-        if amount is None or shutter is None:
-            raise Unsupported("shapes have no motionBlur parameter (NatronGitHub/Natron#2657)")
-        amount.set(item["motionblur"])
-        shutter.set(item["shutter"])
+    if "motionblur" in item:
+        set_motion_blur(bezier, item)
     if "lifetime" in item:
         set_lifetime(bezier, item["lifetime"])
     return bezier

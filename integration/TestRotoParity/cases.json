@@ -10615,6 +10615,736 @@
       ]
      ],
      "shutter": 0.5,
+     "type": "bezier",
+     "shutter_offset_type": "centered"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_motionblur_centred": {
+   "doc": "square moving 20 px per frame at a constant speed, motion blur 1, shutter 1 centred on the frame",
+   "frames": [
+    2
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "motionblur": 1.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "shutter": 1.0,
+     "shutter_offset_type": "centered",
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_motionblur_default": {
+   "doc": "square moving 20 px per frame at a constant speed, motion blur 1, shutter 1, the shutter offset left unset (the default: centred on the frame)",
+   "frames": [
+    2
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "motionblur": 1.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "shutter": 1.0,
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_motionblur_custom": {
+   "doc": "square moving 20 px per frame at a constant speed, motion blur 1, shutter 0.5 opening 0.75 frame before the frame (Custom)",
+   "frames": [
+    2
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "motionblur": 1.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "shutter": 0.5,
+     "shutter_offset_type": "custom",
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier",
+     "shutter_offset": -0.75
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_motionblur_end": {
+   "doc": "square moving 20 px per frame at a constant speed, motion blur 1, shutter 1 ending at the frame (End)",
+   "frames": [
+    2
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "motionblur": 1.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "shutter": 1.0,
+     "shutter_offset_type": "end",
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_motionblur_feather": {
+   "doc": "square with a 10 px feather moving 20 px right and 10 px up per frame, motion blur 0.5 (10 renders), shutter 1 from the frame (Start)",
+   "frames": [
+    2
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 10.0,
+     "motionblur": 0.5,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "shutter": 1.0,
+     "shutter_offset_type": "start",
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -20.0
+      ],
+      "1": [
+       -20.0,
+       -10.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       10.0
+      ],
+      "4": [
+       40.0,
+       20.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_motionblur_samples": {
+   "doc": "square moving 20 px per frame at a constant speed, motion blur 0.25 (5 renders, 4 px apart), shutter 1 centred",
+   "frames": [
+    2
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "motionblur": 0.25,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "shutter": 1.0,
+     "shutter_offset_type": "centered",
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_motionblur_samples_floor": {
+   "doc": "square moving 20 px per frame at a constant speed, motion blur 0.175 (3 renders: 20 x 0.175 = 3.5, rounded down), shutter 0.5 from the frame (Start)",
+   "frames": [
+    2
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "motionblur": 0.175,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "shutter": 0.5,
+     "shutter_offset_type": "start",
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_motionblur_slow_long": {
+   "doc": "square moving 7 px per frame at a constant speed, motion blur 0.5 (10 renders), shutter 1.5 closing at the frame (End)",
+   "frames": [
+    2
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "motionblur": 0.5,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "shutter": 1.5,
+     "shutter_offset_type": "end",
+     "transform_keys": {
+      "0": [
+       -14.0,
+       0.0
+      ],
+      "1": [
+       -7.0,
+       0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       7.0,
+       0.0
+      ],
+      "4": [
+       14.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_motionblur_start": {
+   "doc": "square moving 20 px per frame at a constant speed, motion blur 1 (20 renders), shutter 0.5 from the frame (Start)",
+   "frames": [
+    2
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "motionblur": 1.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "shutter": 0.5,
+     "shutter_offset_type": "start",
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
      "type": "bezier"
     }
    ],
@@ -12298,6 +13028,87 @@
       80.0,
       60.0
      ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_motionblur_samples0": {
+   "doc": "square moving 20 px per frame at a constant speed, motion blur on with Samples 0 (no render: the frame alone, unblurred, not the middle of the shutter), shutter 0.5 from the frame (Start)",
+   "frames": [
+    2
+   ],
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "motionblur": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "shutter": 0.5,
+     "shutter_offset_type": "start",
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
      "type": "bezier"
     }
    ],
