@@ -256,6 +256,26 @@ def set_motion_blur(bezier, item):
     bezier.getParam("motionBlurCustomShutterOffset").set(item.get("shutter_offset", 0.))
 
 
+def set_global_motion_blur(node, mb):
+    """The Global mode of the motion blur of node: the whole node blurred with the samples mb["samples"], the shutter
+    mb["shutter"] and the shutter offset mb["shutter_offset_type"], custom mb["shutter_offset"] frames from the frame
+    (an unset one keeps the node's default, which roto_globalmb_default checks); the shapes' own motion blur is
+    ignored."""
+    mode = node.getParam("motionBlurMode")
+    if mode is None:
+        raise Unsupported("the node has no Global motion blur (NatronGitHub/Natron#2400)")
+    mode.set(1)  # the options: Per-Shape, Global
+    if "samples" in mb:
+        node.getParam("globalMotionBlur").set(mb["samples"])
+    if "shutter" in mb:
+        node.getParam("globalMotionBlurShutter").set(mb["shutter"])
+    offsets = ["centered", "start", "end", "custom"]
+    if "shutter_offset_type" in mb:
+        node.getParam("globalMotionBlurShutterOffset").set(offsets.index(mb["shutter_offset_type"]))
+    if "shutter_offset" in mb:
+        node.getParam("globalMotionBlurCustomShutterOffset").set(mb["shutter_offset"])
+
+
 def add_open_bezier(roto, item, frame):
     """An open Bezier along item["points"], drawn as the reference host's open spline: a ribbon of width
     item["size"] / 2 on each side of the curve, with the ends of item["caps"] (rounded unless "square")."""
@@ -432,7 +452,10 @@ def build(app, case):
             check(transform is not None, "createNode(Transform) failed")
             transform.connectInput(0, bg)
             tr = case["bg_transform"]
-            transform.getParam("translate").set(*tr["translate"])
+            if "translate" in tr:
+                transform.getParam("translate").set(*tr["translate"])
+            for t, (tx, ty) in sorted(tr.get("translate_keys", {}).items(), key=lambda kv: int(kv[0])):
+                transform.getParam("translate").set(tx, ty, int(t))  # an animated background
             bg = transform
         node.connectInput(0, bg)
     if case.get("bg2"):
@@ -458,6 +481,8 @@ def build(app, case):
             raise Unsupported("the Roto node has no Clip To parameter, clip to %s (NatronGitHub/Natron#2330)"
                               % case["clip"])
         set_choice(param, case["clip"])
+    if "global_motionblur" in case:
+        set_global_motion_blur(node, case["global_motionblur"])
     out = node
     if case.get("merge"):  # the node as the A input of a Merge over a plate
         out = app.createNode("net.sf.openfx.MergePlugin")

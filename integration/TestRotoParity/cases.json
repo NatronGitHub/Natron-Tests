@@ -13114,6 +13114,2860 @@
    ],
    "node": "Roto",
    "output": "alpha"
+  },
+  "roto_globalmb_bg": {
+   "bg": {
+    "color": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rect": {
+     "box": [
+      10,
+      40,
+      30,
+      60
+     ],
+     "color": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "bg_transform": {
+    "translate_keys": {
+     "0": [
+      -40.0,
+      0.0
+     ],
+     "1": [
+      -20.0,
+      0.0
+     ],
+     "2": [
+      0.0,
+      0.0
+     ],
+     "3": [
+      20.0,
+      0.0
+     ],
+     "4": [
+      40.0,
+      0.0
+     ]
+    }
+   },
+   "doc": "a still square at x 70-90 over a background moving 20 px per frame (a rectangle at x 10-30 at frame 2, moved by an animated Transform), Global motion blur 0.25 (5 renders), shutter 1 centred: the background is held at the frame, not blurred",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "centered"
+   },
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       70,
+       40,
+       70,
+       40,
+       70,
+       40
+      ],
+      [
+       90,
+       40,
+       90,
+       40,
+       90,
+       40
+      ],
+      [
+       90,
+       60,
+       90,
+       60,
+       90,
+       60
+      ],
+      [
+       70,
+       60,
+       70,
+       60,
+       70,
+       60
+      ]
+     ],
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_globalmb_centred": {
+   "doc": "square moving 20 px per frame at a constant speed (as roto_motionblur_samples), without motion blur of its own; Global motion blur 0.25 (5 renders, 4 px apart), shutter 1 centred",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "centered"
+   },
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_globalmb_custom": {
+   "doc": "square moving 20 px per frame at a constant speed (as roto_motionblur_samples), without motion blur of its own; Global motion blur 0.25 (5 renders, 4 px apart), shutter 1 opening 0.25 frame before the frame",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "custom",
+    "shutter_offset": -0.25
+   },
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_globalmb_default": {
+   "doc": "square moving 20 px per frame at a constant speed (as roto_motionblur_samples), without motion blur of its own; the node's Global motion blur left at its defaults (samples 1: 20 renders, shutter 0.5, centred on the frame)",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {},
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_globalmb_end": {
+   "doc": "square moving 20 px per frame at a constant speed (as roto_motionblur_samples), without motion blur of its own; Global motion blur 0.25 (5 renders, 4 px apart), shutter 1 closing at the frame",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "end"
+   },
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_globalmb_overlap": {
+   "doc": "two identical squares moving together 20 px per frame, over each other, Global motion blur 0.25 (5 renders), shutter 1 centred: blurred together, as one square (the per-shape blur of each would give 1 - (1 - a)^2)",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "centered"
+   },
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    },
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_globalmb_samples0": {
+   "doc": "square moving 20 px per frame at a constant speed (as roto_motionblur_samples), without motion blur of its own; Global motion blur 0 with a Start shutter of 0.5: no render, the square at the frame alone, unblurred",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.0,
+    "shutter": 0.5,
+    "shutter_offset_type": "start"
+   },
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_globalmb_shape_ignored": {
+   "doc": "the square of roto_globalmb_centred with motion blur of its own (2, shutter 2 from the frame), which the Global mode ignores: the same render as roto_globalmb_centred",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "centered"
+   },
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "motionblur": 2.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "shutter": 2.0,
+     "shutter_offset_type": "start",
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_globalmb_start": {
+   "doc": "square moving 20 px per frame at a constant speed (as roto_motionblur_samples), without motion blur of its own; Global motion blur 0.25 (5 renders, 4 px apart), shutter 1 opening at the frame",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "start"
+   },
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_globalmb_clone_offset": {
+   "bg": {
+    "color": [
+     0.1,
+     0.1,
+     0.1,
+     1.0
+    ],
+    "rect": {
+     "box": [
+      40,
+      40,
+      70,
+      70
+     ],
+     "color": [
+      0.9,
+      0.6,
+      0.3,
+      1.0
+     ],
+     "keys": {
+      "0": [
+       -30,
+       40,
+       0,
+       70
+      ],
+      "1": [
+       10,
+       40,
+       40,
+       70
+      ],
+      "2": [
+       50,
+       40,
+       80,
+       70
+      ],
+      "3": [
+       90,
+       40,
+       120,
+       70
+      ],
+      "4": [
+       130,
+       40,
+       160,
+       70
+      ]
+     }
+    }
+   },
+   "doc": "a Clone stroke of the background with a time offset of -1, moving 20 px a frame, over a background whose rectangle moves 40 px a frame, Global motion blur 0.25 (5 renders), shutter 1 centred, at frame 2: the paint strokes are not blurred, and the stroke shows the background of frame 1, sharp",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "centered"
+   },
+   "items": [
+    {
+     "brush": "clone",
+     "clone_offset": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      1.0,
+      0.5,
+      0.2
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       50,
+       20,
+       1.0
+      ],
+      [
+       50,
+       22,
+       1.0
+      ],
+      [
+       50,
+       24,
+       1.0
+      ],
+      [
+       50,
+       26,
+       1.0
+      ],
+      [
+       50,
+       28,
+       1.0
+      ],
+      [
+       50,
+       30,
+       1.0
+      ],
+      [
+       50,
+       32,
+       1.0
+      ],
+      [
+       50,
+       34,
+       1.0
+      ],
+      [
+       50,
+       36,
+       1.0
+      ],
+      [
+       50,
+       38,
+       1.0
+      ],
+      [
+       50,
+       40,
+       1.0
+      ],
+      [
+       50,
+       42,
+       1.0
+      ],
+      [
+       50,
+       44,
+       1.0
+      ],
+      [
+       50,
+       46,
+       1.0
+      ],
+      [
+       50,
+       48,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       50,
+       52,
+       1.0
+      ],
+      [
+       50,
+       54,
+       1.0
+      ],
+      [
+       50,
+       56,
+       1.0
+      ],
+      [
+       50,
+       58,
+       1.0
+      ],
+      [
+       50,
+       60,
+       1.0
+      ],
+      [
+       50,
+       62,
+       1.0
+      ],
+      [
+       50,
+       64,
+       1.0
+      ],
+      [
+       50,
+       66,
+       1.0
+      ],
+      [
+       50,
+       68,
+       1.0
+      ],
+      [
+       50,
+       70,
+       1.0
+      ],
+      [
+       50,
+       72,
+       1.0
+      ],
+      [
+       50,
+       74,
+       1.0
+      ],
+      [
+       50,
+       76,
+       1.0
+      ],
+      [
+       50,
+       78,
+       1.0
+      ],
+      [
+       50,
+       80,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 16.0,
+     "time_offset": -1,
+     "type": "stroke",
+     "source": "background",
+     "transform_keys": {
+      "0": [
+       -40.0,
+       0.0
+      ],
+      "1": [
+       -20.0,
+       0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     }
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "roto_globalmb_reveal_bg2": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "bg2": {
+    "color": [
+     0.1,
+     0.1,
+     0.1,
+     1.0
+    ],
+    "rect": {
+     "box": [
+      50,
+      40,
+      80,
+      70
+     ],
+     "color": [
+      0.9,
+      0.6,
+      0.3,
+      1.0
+     ],
+     "keys": {
+      "0": [
+       -30,
+       40,
+       0,
+       70
+      ],
+      "1": [
+       10,
+       40,
+       40,
+       70
+      ],
+      "2": [
+       50,
+       40,
+       80,
+       70
+      ],
+      "3": [
+       90,
+       40,
+       120,
+       70
+      ],
+      "4": [
+       130,
+       40,
+       160,
+       70
+      ]
+     }
+    }
+   },
+   "doc": "a Reveal stroke of Bg2, whose rectangle moves 40 px a frame, the stroke moving 20 px a frame, Global motion blur 0.25 (5 renders), shutter 1 centred, at frame 2: the stroke and Bg2 are at the frame, sharp",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "centered"
+   },
+   "items": [
+    {
+     "brush": "reveal",
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       65,
+       20,
+       1.0
+      ],
+      [
+       65,
+       22,
+       1.0
+      ],
+      [
+       65,
+       24,
+       1.0
+      ],
+      [
+       65,
+       26,
+       1.0
+      ],
+      [
+       65,
+       28,
+       1.0
+      ],
+      [
+       65,
+       30,
+       1.0
+      ],
+      [
+       65,
+       32,
+       1.0
+      ],
+      [
+       65,
+       34,
+       1.0
+      ],
+      [
+       65,
+       36,
+       1.0
+      ],
+      [
+       65,
+       38,
+       1.0
+      ],
+      [
+       65,
+       40,
+       1.0
+      ],
+      [
+       65,
+       42,
+       1.0
+      ],
+      [
+       65,
+       44,
+       1.0
+      ],
+      [
+       65,
+       46,
+       1.0
+      ],
+      [
+       65,
+       48,
+       1.0
+      ],
+      [
+       65,
+       50,
+       1.0
+      ],
+      [
+       65,
+       52,
+       1.0
+      ],
+      [
+       65,
+       54,
+       1.0
+      ],
+      [
+       65,
+       56,
+       1.0
+      ],
+      [
+       65,
+       58,
+       1.0
+      ],
+      [
+       65,
+       60,
+       1.0
+      ],
+      [
+       65,
+       62,
+       1.0
+      ],
+      [
+       65,
+       64,
+       1.0
+      ],
+      [
+       65,
+       66,
+       1.0
+      ],
+      [
+       65,
+       68,
+       1.0
+      ],
+      [
+       65,
+       70,
+       1.0
+      ],
+      [
+       65,
+       72,
+       1.0
+      ],
+      [
+       65,
+       74,
+       1.0
+      ],
+      [
+       65,
+       76,
+       1.0
+      ],
+      [
+       65,
+       78,
+       1.0
+      ],
+      [
+       65,
+       80,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 16.0,
+     "type": "stroke",
+     "transform_keys": {
+      "0": [
+       -40.0,
+       0.0
+      ],
+      "1": [
+       -20.0,
+       0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     }
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "roto_globalmb_stroke_moving": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "a Solid stroke moving 20 px a frame, Global motion blur 0.25 (5 renders), shutter 1 centred, at frame 2: the paint strokes are not blurred",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "centered"
+   },
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       65,
+       20,
+       1.0
+      ],
+      [
+       65,
+       22,
+       1.0
+      ],
+      [
+       65,
+       24,
+       1.0
+      ],
+      [
+       65,
+       26,
+       1.0
+      ],
+      [
+       65,
+       28,
+       1.0
+      ],
+      [
+       65,
+       30,
+       1.0
+      ],
+      [
+       65,
+       32,
+       1.0
+      ],
+      [
+       65,
+       34,
+       1.0
+      ],
+      [
+       65,
+       36,
+       1.0
+      ],
+      [
+       65,
+       38,
+       1.0
+      ],
+      [
+       65,
+       40,
+       1.0
+      ],
+      [
+       65,
+       42,
+       1.0
+      ],
+      [
+       65,
+       44,
+       1.0
+      ],
+      [
+       65,
+       46,
+       1.0
+      ],
+      [
+       65,
+       48,
+       1.0
+      ],
+      [
+       65,
+       50,
+       1.0
+      ],
+      [
+       65,
+       52,
+       1.0
+      ],
+      [
+       65,
+       54,
+       1.0
+      ],
+      [
+       65,
+       56,
+       1.0
+      ],
+      [
+       65,
+       58,
+       1.0
+      ],
+      [
+       65,
+       60,
+       1.0
+      ],
+      [
+       65,
+       62,
+       1.0
+      ],
+      [
+       65,
+       64,
+       1.0
+      ],
+      [
+       65,
+       66,
+       1.0
+      ],
+      [
+       65,
+       68,
+       1.0
+      ],
+      [
+       65,
+       70,
+       1.0
+      ],
+      [
+       65,
+       72,
+       1.0
+      ],
+      [
+       65,
+       74,
+       1.0
+      ],
+      [
+       65,
+       76,
+       1.0
+      ],
+      [
+       65,
+       78,
+       1.0
+      ],
+      [
+       65,
+       80,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 16.0,
+     "type": "stroke",
+     "transform_keys": {
+      "0": [
+       -40.0,
+       0.0
+      ],
+      "1": [
+       -20.0,
+       0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     }
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "roto_globalmb_stroke_lifetime": {
+   "bg": {
+    "color": [
+     0.4,
+     0.4,
+     0.4,
+     1.0
+    ]
+   },
+   "doc": "roto_globalmb_stroke_moving with a Single lifetime at frame 2: drawn whole at frame 2, its lifetime judged at the frame, not at the sample times",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "centered"
+   },
+   "items": [
+    {
+     "brush": "solid",
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       65,
+       20,
+       1.0
+      ],
+      [
+       65,
+       22,
+       1.0
+      ],
+      [
+       65,
+       24,
+       1.0
+      ],
+      [
+       65,
+       26,
+       1.0
+      ],
+      [
+       65,
+       28,
+       1.0
+      ],
+      [
+       65,
+       30,
+       1.0
+      ],
+      [
+       65,
+       32,
+       1.0
+      ],
+      [
+       65,
+       34,
+       1.0
+      ],
+      [
+       65,
+       36,
+       1.0
+      ],
+      [
+       65,
+       38,
+       1.0
+      ],
+      [
+       65,
+       40,
+       1.0
+      ],
+      [
+       65,
+       42,
+       1.0
+      ],
+      [
+       65,
+       44,
+       1.0
+      ],
+      [
+       65,
+       46,
+       1.0
+      ],
+      [
+       65,
+       48,
+       1.0
+      ],
+      [
+       65,
+       50,
+       1.0
+      ],
+      [
+       65,
+       52,
+       1.0
+      ],
+      [
+       65,
+       54,
+       1.0
+      ],
+      [
+       65,
+       56,
+       1.0
+      ],
+      [
+       65,
+       58,
+       1.0
+      ],
+      [
+       65,
+       60,
+       1.0
+      ],
+      [
+       65,
+       62,
+       1.0
+      ],
+      [
+       65,
+       64,
+       1.0
+      ],
+      [
+       65,
+       66,
+       1.0
+      ],
+      [
+       65,
+       68,
+       1.0
+      ],
+      [
+       65,
+       70,
+       1.0
+      ],
+      [
+       65,
+       72,
+       1.0
+      ],
+      [
+       65,
+       74,
+       1.0
+      ],
+      [
+       65,
+       76,
+       1.0
+      ],
+      [
+       65,
+       78,
+       1.0
+      ],
+      [
+       65,
+       80,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 16.0,
+     "type": "stroke",
+     "transform_keys": {
+      "0": [
+       -40.0,
+       0.0
+      ],
+      "1": [
+       -20.0,
+       0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "lifetime": {
+      "type": "single",
+      "frame": 2
+     }
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "roto_globalmb_lifetime": {
+   "doc": "a square moving 20 px a frame with a Single lifetime at frame 2, Global motion blur 0.25 (5 renders), shutter 1 centred, at frame 2: blurred over the whole shutter, its lifetime judged at the frame, not at the sample times",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "centered"
+   },
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier",
+     "lifetime": {
+      "type": "single",
+      "frame": 2
+     }
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_globalmb_lifetime_later": {
+   "doc": "roto_globalmb_lifetime with a Single lifetime at frame 3, at frame 2: not drawn, although the shutter reaches frame 2.5",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "centered"
+   },
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier",
+     "lifetime": {
+      "type": "single",
+      "frame": 3
+     }
+    }
+   ],
+   "node": "Roto",
+   "output": "alpha"
+  },
+  "roto_globalmb_max": {
+   "bg": {
+    "color": [
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ],
+    "rect": {
+     "box": [
+      60,
+      30,
+      90,
+      70
+     ],
+     "color": [
+      0.2,
+      0.8,
+      0.4,
+      1.0
+     ]
+    }
+   },
+   "doc": "a feathered square moving 20 px a frame with the max operator, over a half-transparent grey background with an opaque green rectangle, Global motion blur 0.25 (5 renders), shutter 1 centred, at frame 2: an operator other than over, over a background that isn't constant",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "centered"
+   },
+   "items": [
+    {
+     "color": [
+      0.9,
+      0.3,
+      0.6
+     ],
+     "falloff": 1.0,
+     "feather": 8.0,
+     "opacity": 1.0,
+     "operator": "max",
+     "points": [
+      [
+       30,
+       40,
+       30,
+       40,
+       30,
+       40
+      ],
+      [
+       50,
+       40,
+       50,
+       40,
+       50,
+       40
+      ],
+      [
+       50,
+       60,
+       50,
+       60,
+       50,
+       60
+      ],
+      [
+       30,
+       60,
+       30,
+       60,
+       30,
+       60
+      ]
+     ],
+     "transform_keys": {
+      "0": [
+       -40.0,
+       -0.0
+      ],
+      "1": [
+       -20.0,
+       -0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    }
+   ],
+   "node": "Roto",
+   "output": "rgba"
+  },
+  "roto_globalmb_blur_stroke": {
+   "bg": {
+    "color": [
+     0.1,
+     0.1,
+     0.1,
+     1.0
+    ]
+   },
+   "doc": "a Blur stroke (size 20, effect 5) on the right edge of a square moving 20 px a frame, Global motion blur 0.25 (5 renders), shutter 1 centred, at frame 2: the stroke blurs the blurred edge of the square, the shapes below it read at the sample times",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "centered"
+   },
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       50,
+       30,
+       50,
+       30,
+       50,
+       30
+      ],
+      [
+       50,
+       70,
+       50,
+       70,
+       50,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "transform_keys": {
+      "0": [
+       -40.0,
+       0.0
+      ],
+      "1": [
+       -20.0,
+       0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    },
+    {
+     "brush": "blur",
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "effect": 5.0,
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       50,
+       20,
+       1.0
+      ],
+      [
+       50,
+       22,
+       1.0
+      ],
+      [
+       50,
+       24,
+       1.0
+      ],
+      [
+       50,
+       26,
+       1.0
+      ],
+      [
+       50,
+       28,
+       1.0
+      ],
+      [
+       50,
+       30,
+       1.0
+      ],
+      [
+       50,
+       32,
+       1.0
+      ],
+      [
+       50,
+       34,
+       1.0
+      ],
+      [
+       50,
+       36,
+       1.0
+      ],
+      [
+       50,
+       38,
+       1.0
+      ],
+      [
+       50,
+       40,
+       1.0
+      ],
+      [
+       50,
+       42,
+       1.0
+      ],
+      [
+       50,
+       44,
+       1.0
+      ],
+      [
+       50,
+       46,
+       1.0
+      ],
+      [
+       50,
+       48,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       50,
+       52,
+       1.0
+      ],
+      [
+       50,
+       54,
+       1.0
+      ],
+      [
+       50,
+       56,
+       1.0
+      ],
+      [
+       50,
+       58,
+       1.0
+      ],
+      [
+       50,
+       60,
+       1.0
+      ],
+      [
+       50,
+       62,
+       1.0
+      ],
+      [
+       50,
+       64,
+       1.0
+      ],
+      [
+       50,
+       66,
+       1.0
+      ],
+      [
+       50,
+       68,
+       1.0
+      ],
+      [
+       50,
+       70,
+       1.0
+      ],
+      [
+       50,
+       72,
+       1.0
+      ],
+      [
+       50,
+       74,
+       1.0
+      ],
+      [
+       50,
+       76,
+       1.0
+      ],
+      [
+       50,
+       78,
+       1.0
+      ],
+      [
+       50,
+       80,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 20.0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "roto_globalmb_clone_foreground": {
+   "bg": {
+    "color": [
+     0.1,
+     0.1,
+     0.1,
+     1.0
+    ]
+   },
+   "doc": "a Clone stroke from the foreground, its source 30 px to the left, over a square moving 20 px a frame, Global motion blur 0.25 (5 renders), shutter 1 centred, at frame 2: it copies the blurred edge of the square, the shapes below it read at the sample times",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "centered"
+   },
+   "items": [
+    {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "falloff": 1.0,
+     "feather": 0.0,
+     "opacity": 1.0,
+     "operator": "over",
+     "points": [
+      [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      [
+       50,
+       30,
+       50,
+       30,
+       50,
+       30
+      ],
+      [
+       50,
+       70,
+       50,
+       70,
+       50,
+       70
+      ],
+      [
+       30,
+       70,
+       30,
+       70,
+       30,
+       70
+      ]
+     ],
+     "transform_keys": {
+      "0": [
+       -40.0,
+       0.0
+      ],
+      "1": [
+       -20.0,
+       0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     },
+     "type": "bezier"
+    },
+    {
+     "brush": "clone",
+     "clone_offset": [
+      30.0,
+      0.0
+     ],
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       75,
+       20,
+       1.0
+      ],
+      [
+       75,
+       22,
+       1.0
+      ],
+      [
+       75,
+       24,
+       1.0
+      ],
+      [
+       75,
+       26,
+       1.0
+      ],
+      [
+       75,
+       28,
+       1.0
+      ],
+      [
+       75,
+       30,
+       1.0
+      ],
+      [
+       75,
+       32,
+       1.0
+      ],
+      [
+       75,
+       34,
+       1.0
+      ],
+      [
+       75,
+       36,
+       1.0
+      ],
+      [
+       75,
+       38,
+       1.0
+      ],
+      [
+       75,
+       40,
+       1.0
+      ],
+      [
+       75,
+       42,
+       1.0
+      ],
+      [
+       75,
+       44,
+       1.0
+      ],
+      [
+       75,
+       46,
+       1.0
+      ],
+      [
+       75,
+       48,
+       1.0
+      ],
+      [
+       75,
+       50,
+       1.0
+      ],
+      [
+       75,
+       52,
+       1.0
+      ],
+      [
+       75,
+       54,
+       1.0
+      ],
+      [
+       75,
+       56,
+       1.0
+      ],
+      [
+       75,
+       58,
+       1.0
+      ],
+      [
+       75,
+       60,
+       1.0
+      ],
+      [
+       75,
+       62,
+       1.0
+      ],
+      [
+       75,
+       64,
+       1.0
+      ],
+      [
+       75,
+       66,
+       1.0
+      ],
+      [
+       75,
+       68,
+       1.0
+      ],
+      [
+       75,
+       70,
+       1.0
+      ],
+      [
+       75,
+       72,
+       1.0
+      ],
+      [
+       75,
+       74,
+       1.0
+      ],
+      [
+       75,
+       76,
+       1.0
+      ],
+      [
+       75,
+       78,
+       1.0
+      ],
+      [
+       75,
+       80,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 16.0,
+     "source": "foreground",
+     "time_offset": 0,
+     "type": "stroke"
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
+  },
+  "roto_globalmb_blur_stroke_moving": {
+   "bg": {
+    "color": [
+     0.1,
+     0.1,
+     0.1,
+     1.0
+    ],
+    "rect": {
+     "box": [
+      50,
+      0,
+      100,
+      100
+     ],
+     "color": [
+      0.9,
+      0.6,
+      0.3,
+      1.0
+     ]
+    }
+   },
+   "doc": "a Blur stroke (size 20, effect 5) moving 20 px a frame on the edge of a still rectangle of the background, Global motion blur 0.25 (5 renders), shutter 1 centred, at frame 2: the stroke is not blurred, at the frame",
+   "frames": [
+    2
+   ],
+   "global_motionblur": {
+    "samples": 0.25,
+    "shutter": 1.0,
+    "shutter_offset_type": "centered"
+   },
+   "items": [
+    {
+     "brush": "blur",
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "effect": 5.0,
+     "hardness": 1.0,
+     "opacity": 1.0,
+     "points": [
+      [
+       50,
+       20,
+       1.0
+      ],
+      [
+       50,
+       22,
+       1.0
+      ],
+      [
+       50,
+       24,
+       1.0
+      ],
+      [
+       50,
+       26,
+       1.0
+      ],
+      [
+       50,
+       28,
+       1.0
+      ],
+      [
+       50,
+       30,
+       1.0
+      ],
+      [
+       50,
+       32,
+       1.0
+      ],
+      [
+       50,
+       34,
+       1.0
+      ],
+      [
+       50,
+       36,
+       1.0
+      ],
+      [
+       50,
+       38,
+       1.0
+      ],
+      [
+       50,
+       40,
+       1.0
+      ],
+      [
+       50,
+       42,
+       1.0
+      ],
+      [
+       50,
+       44,
+       1.0
+      ],
+      [
+       50,
+       46,
+       1.0
+      ],
+      [
+       50,
+       48,
+       1.0
+      ],
+      [
+       50,
+       50,
+       1.0
+      ],
+      [
+       50,
+       52,
+       1.0
+      ],
+      [
+       50,
+       54,
+       1.0
+      ],
+      [
+       50,
+       56,
+       1.0
+      ],
+      [
+       50,
+       58,
+       1.0
+      ],
+      [
+       50,
+       60,
+       1.0
+      ],
+      [
+       50,
+       62,
+       1.0
+      ],
+      [
+       50,
+       64,
+       1.0
+      ],
+      [
+       50,
+       66,
+       1.0
+      ],
+      [
+       50,
+       68,
+       1.0
+      ],
+      [
+       50,
+       70,
+       1.0
+      ],
+      [
+       50,
+       72,
+       1.0
+      ],
+      [
+       50,
+       74,
+       1.0
+      ],
+      [
+       50,
+       76,
+       1.0
+      ],
+      [
+       50,
+       78,
+       1.0
+      ],
+      [
+       50,
+       80,
+       1.0
+      ]
+     ],
+     "pressure_opacity": false,
+     "pressure_size": false,
+     "size": 20.0,
+     "type": "stroke",
+     "transform_keys": {
+      "0": [
+       -40.0,
+       0.0
+      ],
+      "1": [
+       -20.0,
+       0.0
+      ],
+      "2": [
+       0.0,
+       0.0
+      ],
+      "3": [
+       20.0,
+       0.0
+      ],
+      "4": [
+       40.0,
+       0.0
+      ]
+     }
+    }
+   ],
+   "node": "RotoPaint",
+   "output": "rgba"
   }
  },
  "format": [
