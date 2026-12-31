@@ -235,7 +235,14 @@ class Scene:
             if case.get("bg_transform"):  # a Transform node between the background and the node
                 transform = nuke.nodes.Transform()
                 transform.setInput(0, bg)
-                transform["translate"].setValue(case["bg_transform"]["translate"])
+                if "translate" in case["bg_transform"]:
+                    transform["translate"].setValue(case["bg_transform"]["translate"])
+                keys = case["bg_transform"].get("translate_keys", {})
+                if keys:  # an animated background
+                    transform["translate"].setAnimated()
+                    for t, (tx, ty) in sorted(keys.items(), key=lambda kv: int(kv[0])):
+                        transform["translate"].setValueAt(tx, int(t), 0)
+                        transform["translate"].setValueAt(ty, int(t), 1)
                 bg = transform
             node.setInput(0, bg)
         if case.get("bg2"):
@@ -267,6 +274,19 @@ class Scene:
             for key, value in item.get("ref_attrs", {}).items():
                 self.attr(element, key, value)
         self.curves.changed()
+        if "global_motionblur" in case:  # the node's Global motion blur; an unset parameter keeps its default
+            mb = case["global_motionblur"]
+            node["motionblur_mode"].setValue("global")
+            if "samples" in mb:
+                node["global_motionblur"].setValue(mb["samples"])
+            if "shutter" in mb:
+                node["global_motionblur_shutter"].setValue(mb["shutter"])
+            if "shutter_offset_type" in mb:
+                node["global_motionblur_shutter_offset_type"].setValue(GLOBAL_SHUTTER_OFFSETS[mb["shutter_offset_type"]])
+            if "shutter_offset" in mb:
+                node["global_motionblur_shutter_offset"].setValue(mb["shutter_offset"])
+            if node["motionblur_mode"].value() != "global":
+                self.log["warnings"].append("motionblur_mode: the reference host has %r" % node["motionblur_mode"].value())
         out = node
         if case.get("merge"):
             out = nuke.nodes.Merge2(operation=case["merge"]["operator"])
@@ -346,6 +366,8 @@ def float_hex(v):
 # blurred square of a type 0 render is centred on the frame, of type 1 starts at it, of type 2 ends at it, and type 3
 # opens the shutter at kMotionBlurShutterOffsetAttribute from it)
 SHUTTER_OFFSETS = {"centered": 0, "start": 1, "end": 2, "custom": 3}
+# the options of the node's global_motionblur_shutter_offset_type, by Natron's names (black-box: its knob's values)
+GLOBAL_SHUTTER_OFFSETS = {"centered": "centred", "start": "start", "end": "end", "custom": "custom"}
 
 # the start and end types of an open spline
 CAPS = {"round": 0, "square": 1}

@@ -2,7 +2,7 @@
 
 Roto and RotoPaint against the reference compositing host, scene by scene.
 
-- `cases.json`: 143 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the bottom
+- `cases.json`: 162 small scenes (100x100), each a Roto or RotoPaint node, its shapes or paint strokes (from the bottom
   up), the background (`"channels": "alpha"` for an alpha-only one, `"rgb"` for an RGB-only one, `"crop": [x1, y1,
   x2, y2]` for one cropped to that box, black outside, `"extent": [x1, y1, x2, y2]` for one larger than the format),
   mask and frames, optionally a Merge that takes the node as its A input over a plate (`merge`), and the reference
@@ -31,7 +31,13 @@ Roto and RotoPaint against the reference compositing host, scene by scene.
   points are `x, y, pressure`. A shape with `motionblur` is motion blurred, with that many samples (the reference
   host's motion blur, Natron's Samples), a `shutter` in frames and a `shutter_offset_type` (`centered`, the default,
   `start`, `end` or `custom`, with `shutter_offset` frames from the frame); `transform_keys` are keys of its
-  translation (frame: x, y), on one line for a constant speed. The node draws its `output` channels: `alpha`, `rgba`,
+  translation (frame: x, y), on one line for a constant speed. A case with `global_motionblur` sets the node's Global
+  motion blur (Natron's Mode Global, the reference host's global mode), with its optional `samples`, `shutter`,
+  `shutter_offset_type` and `shutter_offset`, as for a shape: the whole node is blurred, the shapes' own settings
+  ignored, and the background and the paint strokes held at the frame (not blurred; a Clone stroke shows its source at
+  the frame plus its time offset; a stroke whose source is the shapes below it sees them blurred), the lifetimes judged
+  at the frame. `bg_transform` puts a Transform between the background and the node, with a `translate`, or
+  `translate_keys` (frame: x, y) for a moving background. The node draws its `output` channels: `alpha`, `rgba`,
   or `rgb` (its alpha passes through). A Roto with an alpha output has only its alpha compared, unless the case says
   `"compare": "rgba"` (the black colour channels of an alpha-only output); `"compare": "rgb"` compares only the colour. Over an RGB-only
   background, a Roto that draws its alpha has alpha 0 outside its shapes in both hosts; one that draws only R, G and
