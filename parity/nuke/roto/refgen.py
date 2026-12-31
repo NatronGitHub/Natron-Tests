@@ -142,11 +142,14 @@ class Scene:
             t0, dx0, t1, dx1 = item["animate_dx"]
             shape.getTransform().addTranslationKey(t0, dx0, 0, 0)
             shape.getTransform().addTranslationKey(t1, dx1, 0, 0)
-        if item.get("motionblur"):
+        if "motionblur" in item:
             self.attr(shape, "kMotionBlurOnAttribute", 1)
             self.attr(shape, "kMotionBlurAttribute", item["motionblur"])
             self.attr(shape, "kMotionBlurShutterAttribute", item["shutter"])
-            self.attr(shape, "kMotionBlurShutterOffsetTypeAttribute", 0)
+            if "shutter_offset_type" in item:  # else the shape's default (measured black-box: centred)
+                self.attr(shape, "kMotionBlurShutterOffsetTypeAttribute", SHUTTER_OFFSETS[item["shutter_offset_type"]])
+            if "shutter_offset" in item:
+                self.attr(shape, "kMotionBlurShutterOffsetAttribute", item["shutter_offset"])
         return shape
 
     def add_stroke(self, item):
@@ -338,6 +341,11 @@ def float_hex(v):
     """A float of a curves script: x and its 32 bits in hexadecimal, 0 for zero."""
     return "x%08x" % struct.unpack(">I", struct.pack(">f", v))[0] if v else "0"
 
+
+# the shutter offset types of motion blur, the values of kMotionBlurShutterOffsetTypeAttribute (measured black-box: the
+# blurred square of a type 0 render is centred on the frame, of type 1 starts at it, of type 2 ends at it, and type 3
+# opens the shutter at kMotionBlurShutterOffsetAttribute from it)
+SHUTTER_OFFSETS = {"centered": 0, "start": 1, "end": 2, "custom": 3}
 
 # the start and end types of an open spline
 CAPS = {"round": 0, "square": 1}
