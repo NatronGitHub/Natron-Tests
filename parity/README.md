@@ -26,6 +26,8 @@ stay in `integration/` with the other render tests, where CI runs them: `TestRot
     (`python3 -I parity/natron/test_make_nk.py`).
   - `node_diff.py`: renders a project in Natron node by node, and has SupportExt's
     `refhost_diff.py` render its reference-host version and compare each node's output.
+    `test_node_diff.py` tests the copy of the project that it renders
+    (`python3 -I parity/natron/test_node_diff.py`).
   - `natron_ocio.py`: finds Natron's OCIO configuration (`--config`, `$OCIO`, or the one bundled
     with the Natron of `--natron-renderer`) and writes the copy that the reference host reads.
   - `supportext.py`: finds the Natron-independent tools in the `SupportExt` submodule.
