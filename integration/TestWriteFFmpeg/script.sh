@@ -49,8 +49,8 @@ PNG_OPTS=("-sws_flags" "+accurate_rnd+bitexact" "-pix_fmt" "rgb48be" "-pred" "mi
 # - MS-MPEG4 v2/v3 (C vs NEON: 5.3% of pixels over 0.016, 2.5% over 0.032, max 0.43: a different
 #   macroblock decision changes the following P-frames).
 # - SVQ1, measured on Linux x86_64 against the arm64 references (C vs NEON gave identical
-#   streams): frame 1 (intra) is identical, frames 2-9 differ in at most 1.28% of pixels over 0.008,
-#   max 0.61. FFmpeg's x86 motion estimation uses an approximate half-pel SAD
+#   streams): frame 1 (intra) is identical, frames 2-9 differ in at most 2.63% of pixels over 0.008,
+#   max 0.62. FFmpeg's x86 motion estimation uses an approximate half-pel SAD
 #   (ff_sad16_approx_xy2_sse2, ff_sad8_approx_xy2_mmxext in libavcodec/x86/me_cmp_init.c) unless
 #   AV_CODEC_FLAG_BITEXACT is set, so the encoder picks other motion vectors, and as with MS-MPEG4
 #   a different decision changes the following P-frames: no -hardfail.
@@ -58,9 +58,8 @@ PNG_OPTS=("-sws_flags" "+accurate_rnd+bitexact" "-pix_fmt" "rgb48be" "-pred" "mi
 # Natron 2.6; MSYS2's rolling ffmpeg on Windows may move ahead): the encoders and swscale change
 # between versions. Never regenerate them with an FFmpeg that lacks the 10-bit IDCT fix of
 # NatronGitHub/Natron#1601 (MacPorts ffmpeg 9.0.2_5 has it): mov_AVdn would then record the bug.
-# The current references have the pixels of openfx-io ebc72dc (after openfx-io#828: the writer
-# unpremultiplies every alpha in (0, 1)) and MacPorts ffmpeg 9.1_0 on macOS arm64; the frames that
-# #828 didn't change kept their older files, which have the same pixels.
+# The current references have the pixels of openfx-io 44adb0ef (openfx-io#869: a movie without alpha
+# gets the premultiplied colours, the image over black) and MacPorts ffmpeg 9.1_0 on macOS arm64.
 # To regenerate them, run the test, then in each formats/<name>/ directory:
 #   for i in output[0-9]*.png; do cp "$i" "reference${i#output}"; done
 idiff_opts() {
