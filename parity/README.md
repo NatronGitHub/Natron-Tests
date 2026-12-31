@@ -35,7 +35,9 @@ stay in `integration/` with the other render tests, where CI runs them: `TestRot
 - `resolve/`: the parity tests against DaVinci Resolve that run through Natron.
 
 The reference-host versions of the integration projects (`integration/BayMax/reference-host/`,
-`integration/Spaceship/reference-host/`) stay with their projects and use the tools of `natron/`.
+`integration/Spaceship/reference-host/`, and those of their Natron 2.6 versions,
+`integration/BayMax26/reference-host/` and `integration/Spaceship26/reference-host/`) stay with
+their projects and use the tools of `natron/`.
 
 Each reference host has one directory, with no `Natron/` level below it: every test here runs
 through Natron, so the reference host is the only thing that varies.
