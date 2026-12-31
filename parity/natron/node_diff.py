@@ -29,6 +29,7 @@ Usage:
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -47,6 +48,9 @@ STEPS = {'bake', 'natron', 'ref', 'cmp'}
 # NatronRenderer runs through the program named by $NATRON_WRAPPER when it is set (for example
 # a crash-catching wrapper), else directly.
 NATRON_WRAPPER = os.environ.get('NATRON_WRAPPER')
+
+# a directory next to the project's that the project reads: [Project]/../<name>/
+PROJECT_SIBLING = re.compile(r'\[Project\]/\.\./(?!\.\.?/)([^/<>"]+)/')
 
 
 def natron_script(nodes, outdir, first, last):
@@ -88,8 +92,12 @@ def natron_project(args, batch):
     """Copies the project for one NatronRenderer run, next to links to its inputs.
 
     NatronRenderer saves the project it renders, with the probes the -l script adds: each run
-    gets a fresh copy, and the project in the repository is never written. The links are those
-    of the entries of the project's directory (a path that leaves it, ../x, is not linked).
+    gets a fresh copy, and the project in the repository is never written. The copy is in
+    WORK/natron-project/<name>/<name>/, <name> the project's directory name, with links to the
+    entries of the project's directory, and WORK/natron-project/<name>/ has links to the
+    directories next to it that the project reads ([Project]/../x, as the Natron 2.6 projects
+    that read the inputs of an older project do). Each project has its own root, so that two
+    projects compared in the same WORK never take each other's links for their copy.
 
     Args:
         args: the command-line arguments (ntp, work).
@@ -99,15 +107,20 @@ def natron_project(args, batch):
         The path of the copy.
     """
     src_dir = os.path.dirname(os.path.realpath(args.ntp))
-    proj = os.path.join(args.work, 'natron-project')
+    name = os.path.basename(src_dir)
+    root = os.path.join(args.work, 'natron-project', name)
+    proj = os.path.join(root, name)
     os.makedirs(proj, exist_ok=True)
-    for entry in os.listdir(src_dir):
-        link = os.path.join(proj, entry)
-        if entry.endswith('.ntp'):
-            continue
+    with open(args.ntp, encoding='utf-8', errors='replace') as f:
+        siblings = set(PROJECT_SIBLING.findall(f.read()))
+    links = [(os.path.join(proj, e), os.path.join(src_dir, e)) for e in os.listdir(src_dir)
+             if not e.endswith('.ntp')]
+    links += [(os.path.join(root, e), os.path.join(os.path.dirname(src_dir), e))
+              for e in sorted(siblings) if e != name]
+    for link, target in links:
         if os.path.lexists(link):
-            os.remove(link)  # a link of an earlier run, maybe to another project
-        os.symlink(os.path.join(src_dir, entry), link)
+            os.remove(link)  # a link of an earlier run of this project
+        os.symlink(target, link)
     ntp = os.path.join(proj, 'probes%d.ntp' % batch)
     shutil.copyfile(args.ntp, ntp)
     return ntp
