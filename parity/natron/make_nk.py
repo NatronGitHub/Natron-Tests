@@ -25,7 +25,7 @@ import supportext  # pylint: disable=wrong-import-position
 supportext.add_to_path()
 import make_tiles  # pylint: disable=wrong-import-position
 from nk import (FORMAT_NAME, NK_CHANNEL, canonical_xy,  # pylint: disable=wrong-import-position
-                GroupBody, backdrop_text, emit, expr_knobs, fmt, knob_lines, layout,
+                GroupBody, Refused, backdrop_text, emit, expr_knobs, fmt, knob_lines, layout,
                 mapping_table, plane_exprs, tcl_quote, PSEUDO_NAMES)
 
 # Natron's default node width in the node graph, the scale of its positions
@@ -254,10 +254,10 @@ class Ctx:
             return 'A'
         choice = self.opt(node, 'maskChannel_Mask')
         if not choice:
-            raise ValueError('mask channel without an option: %s' % node)
+            raise Refused('mask channel without an option: %s' % node)
         plane, _, chan = choice.rpartition('.')
         if chan not in NK_CHANNEL or not (is_colour(plane) or plane == 'RGBA'):
-            raise ValueError('mask channel %s: %s' % (choice, node))
+            raise Refused('mask channel %s: %s' % (choice, node))
         return chan
 
     def plane(self, node, label):
@@ -308,7 +308,7 @@ def conv_read(ctx, node):
     before, after = ctx.opt(node, 'before') or 'hold', ctx.opt(node, 'after') or 'hold'
     on_missing = ctx.opt(node, 'onMissingFrame') or 'error'
     if before not in outside or after not in outside or on_missing not in missing:
-        raise ValueError('Read before %s, after %s, on missing frame %s: %s' % (
+        raise Refused('Read before %s, after %s, on missing frame %s: %s' % (
             before, after, on_missing, node))
     read = {'file': tcl_quote(fn, always=True), 'colorspace': tcl_quote(cs_in),
             'first': fmt(first), 'last': fmt(last),
@@ -488,11 +488,11 @@ def conv_lightwrap(ctx, node):
     """
     d = [ctx.v(node, 'diffuse', i) for i in range(2)]
     if d[0] != d[1]:
-        raise ValueError('LightWrap diffuse x != y: %s' % node)
+        raise Refused('LightWrap diffuse x != y: %s' % node)
     for name in ('ColorCorrect1MasterSaturation', 'ColorCorrect1MasterContrast',
                  'ColorCorrect1MasterGamma', 'ColorCorrect1MasterGain'):
         if any(ctx.v(node, name, i) != 1.0 for i in range(4)):
-            raise ValueError('LightWrap colour correction: %s' % node)
+            raise Refused('LightWrap colour correction: %s' % node)
     fg = [ctx.v(node, 'fgblur', i) for i in range(2)]
     bg = [ctx.v(node, 'bgblur', i) for i in range(2)]
     luma = not ctx.v(node, 'disableLuma')
@@ -647,8 +647,10 @@ def main():
         json.dump(ctx.tiles, f, indent=1)
     with open(args.mapping, 'w', encoding='utf-8') as f:
         f.write(mapping_table(ctx, conv, order, 'Natron node'))
-    for node, plugin in ctx.placeholders:
-        print('PLACEHOLDER %s: no conversion of %s (a NoOp)' % (node, plugin))
+    # (node, plug-in ID) without a converter, (node, 'plug-in ID refused (reason)') refused by it
+    for node, what in ctx.placeholders:
+        print('PLACEHOLDER %s: %s (a NoOp)' % (
+            node, what if ' ' in what else 'no conversion of %s' % what))
     # to read by hand: a non-zero default looks the same as a value set in the project
     for n, names in ctx.unread_all():
         print('UNREAD %s: %s' % (n, ', '.join(names)))

@@ -105,7 +105,7 @@ class NatronContextTest(unittest.TestCase):
 
     def test_mask_channel_refused(self):
         for label in ('', 'Depth.Z', 'RenderLayer.DiffCol.R'):
-            with self.subTest(label=label), self.assertRaises(ValueError):
+            with self.subTest(label=label), self.assertRaises(nk.Refused):
                 param_ctx(mask_params(label)).mask('N')
 
     def test_plane(self):
@@ -192,8 +192,20 @@ class ReadTest(unittest.TestCase):
 
     def test_on_missing_frame_refused(self):
         # an option without a counterpart is refused, not converted to another one
-        with self.assertRaisesRegex(ValueError, 'on missing frame checkerboard'):
+        with self.assertRaisesRegex(nk.Refused, 'on missing frame checkerboard'):
             make_nk.conv_read(read_ctx('checkerboard'), 'Read1')
+
+    def test_refused_read_is_placeholder(self):
+        # a refusal of a Natron node's converter makes the node a placeholder, with the reason,
+        # and the conversion goes on
+        ctx = read_ctx('checkerboard')
+        ctx.eff['Read1']['inputs'] = {}
+        cls, knobs = nk.convert(ctx, 'Read1')[:2]
+        self.assertEqual(cls, 'NoOp')
+        self.assertIn('on missing frame checkerboard', knobs['label'])
+        self.assertEqual(len(ctx.placeholders), 1)
+        self.assertEqual(ctx.placeholders[0][0], 'Read1')
+        self.assertIn('fr.inria.built-in.Read refused (', ctx.placeholders[0][1])
 
 
 class UnreadTest(unittest.TestCase):

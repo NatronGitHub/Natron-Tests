@@ -2027,9 +2027,9 @@ Expression {
  expr2 "0 + 1 * (dc >= 1 ? 0 : s * (df <= 1 ? 1 : (1 - dc) / (df - dc)))"
  expr3 "1 + 0 * (dc >= 1 ? 0 : s * (df <= 1 ? 1 : (1 - dc) / (df - dc)))"
  temp_name0 dc
- temp_expr0 "sqrt(pow(max(abs(x - 479.5) - 0.5, 0) / 480, 2) + pow(max(abs(y - 269.5) - 0.5, 0) / 270, 2))"
+ temp_expr0 "sqrt(pow((abs(x - 479.5) >= 0.5 ? abs(x - 479.5) - 0.5 : abs(x - 479.5)) / 480, 2) + pow((abs(y - 269.5) >= 0.5 ? abs(y - 269.5) - 0.5 : abs(y - 269.5)) / 270, 2))"
  temp_name1 df
- temp_expr1 "sqrt(pow(max(abs(x - 479.5) + 0.5, 0) / 480, 2) + pow(max(abs(y - 269.5) + 0.5, 0) / 270, 2))"
+ temp_expr1 "sqrt(pow((abs(x - 479.5) >= 0.5 ? abs(x - 479.5) + 0.5 : abs(x - 479.5)) / 480, 2) + pow((abs(y - 269.5) >= 0.5 ? abs(y - 269.5) + 0.5 : abs(y - 269.5)) / 270, 2))"
  temp_name2 s
  temp_expr2 "(clamp((1 - dc) / 1) < 0.5 ? 2 * pow(clamp((1 - dc) / 1), 2) : 1 - 2 * pow(1 - clamp((1 - dc) / 1), 2))"
  name Radial_color

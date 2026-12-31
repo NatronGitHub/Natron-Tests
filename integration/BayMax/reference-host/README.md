@@ -102,8 +102,9 @@ SupportExt's `refhost_diff.py`) then pastes the script and its probe nodes as te
 edition gives Python only 10 nodes per session. Without the option, the converter writes plain
 Reads and connects the mask inputs, and the comparison opens the baked `.nk` (before the bake, it
 pastes it and adds the Roto shapes).
-A Natron node that the converter does not know becomes a NoOp of the same name, labelled
-`PLACEHOLDER` and listed by `make_nk.py` and in `MAPPING.md`.
+A Natron node that the converter does not know, or one with a value that its converter refuses,
+becomes a NoOp of the same name, labelled `PLACEHOLDER` (with the converter's reason, for a
+refused value) and listed by `make_nk.py` and in `MAPPING.md`; the conversion goes on.
 OFX gives 2D positions and sizes in canonical coordinates, the reference host in pixels: x is
 divided by the pixel aspect ratio of the format of the `--ntp` project (1 here) and always
 written; a project with another ratio and a Roto node is refused, since the Roto shapes are not
@@ -130,26 +131,25 @@ Write per node added by the loader script it writes
 
 ## Known differences
 
-Measured with Natron RB-2.6 of 2026-12-07 over the whole range, frames 1 to 50; the per-node
-values of `MAPPING.md` are the worst over frames 1 to 9. The first nodes match to float rounding
-(the passes, `HSVTool1`, `Radial`, the background with its dust layer `Add_BKG_Dust` apart from
-the dust itself).
+Measured with Natron RB-2.6 of 2026-12-31 (8862ca58c5) over frames 1 to 9, the frames of the
+per-node values of `MAPPING.md` (the worst over these frames); the dust statistics below were
+measured over the whole range, frames 1 to 50, with Natron RB-2.6 of 2026-12-07 (neither noise
+has changed since). The first nodes match to float rounding (the passes, `HSVTool1`, `Radial`,
+the background with its dust layer `Add_BKG_Dust` apart from the dust itself).
 
-- Against the test's own expected images (`../reference1.jpg` to `../reference9.jpg`, made by
-  Natron before 2026-12-04), the reference's final image, encoded to sRGB, differs by 0.011 on
-  average (0.010 to 0.011 over frames 1 to 9), with the same brightness (0.369 to 0.375, against
-  0.373 to 0.378) and no shift: the colours, the framing and the animation are the same. Current
-  Natron differs from them by 0.30 (the depth, first item).
-- Against current Natron, the final image differs by 0.146 on average (RGB, 0.143 to 0.148 over
-  the frames), from the depth. With the reference reading the depth as current Natron does
-  (both images then nearly black: 0.085 on average), by 0.0069 (0.0051 to 0.0087), most of it
-  already before the dust in the light (`Merge_FG_BG`, 0.0050); the images of `LensDistortion`
-  and of the final node are in place to the pixel in both hosts.
+- Against the test's own expected images (`../reference1.jpg` to `../reference9.jpg`), the
+  reference's final image, encoded to sRGB, differs by 0.010 to 0.011 on average over frames 1, 5
+  and 9, and Natron's by 0.0043 to 0.0044: the colours, the framing and the animation are the
+  same.
+- Against Natron, the final image differs by 0.0081 on average (RGB, 0.0071 to 0.0089 over the
+  frames); the images of `LensDistortion` and of the final node are in place to the pixel in
+  both hosts. About half of it comes from `GodRays1` (below): the comp differs by 0.0033 before
+  the rays (`Merge11`), and by 0.0072 once they are added (`AddGodRays`). The 2.6 project
+  (`../../BayMax26/`), whose GodRays 2 has the geometric colours, differs by 0.0053.
 
 - A one-channel plane (the depth `Z`) used as an RGBA image is copied into the four channels in
-  the reference script, as Natron did before 2026-12-04 and as the project expects. Since then
-  Natron gives black colour channels and the depth in alpha only, so its depth fog
-  (`ZRemap_Normalize_Z` and everything after it) is missing and its final image is almost black.
+  both hosts, which the project's depth fog (`ZRemap_Normalize_Z` and everything after it)
+  relies on: `ZRemap_Normalize_Z` matches to 3e-08.
 - `SeNoise1` (the dust) is a different noise function in each host. The reference's Noise has the
   same size, octaves, lacunarity, gain, z and transform, and a ColorLookup after it maps each value
   onto SeNoise's value at the same rank: 26 ranks, from 4 standard deviations below the mean to 4
@@ -181,20 +181,27 @@ the dust itself).
   alpha is 1 in both.
 - Natron makes an RGB image opaque outside its region of definition when it is read as RGBA
   (`Blur2`'s alpha on the edge of the attic picture).
-- `GodRays1` samples differently (alpha 0.17 on average).
+- `GodRays1` (GodRays 1): its 2^Steps images take the power mean of From Color and To Color in
+  the Gamma space, which is version 1's own formula; the reference, like GodRays 2, makes their
+  colours geometric from From Color towards To Color. With From 3, To (0, 0, 0, 1) and Gamma 2.07,
+  the mean colour of the 32 images is 2.03 in version 1 and 1.85 in the reference, so the node
+  differs by 0.0041 on average in RGB and 0.17 in alpha. It also samples the images differently.
 - `LensDistortion` (version 2 of the Natron plug-in) normalises the distortion over the region
   of definition of its input, the reference's over its input format, which is `Read3`'s (the
   last tile's): the converter puts a Reformat to the project format before it, so that both use
   the same radius and centre. Then each host's lens model with the same coefficients gives the
-  same image to 0.0003 on average (from 0.0065 to 0.0068 with the depth read alike); without
-  the Reformat, the reference's image was shifted by 3 to 10 pixels and differed by 0.038.
+  same image to 0.0005 on average (from 0.0073 to 0.0078); without the Reformat, the
+  reference's image was shifted by 3 to 10 pixels and differed by 0.038.
 - The Gaussian blurs: Natron's is an IIR approximation, the reference's a FIR filter
   (`BlurWholeImage`, the largest, differs most).
-- The cubic filter of the Transforms differs slightly (9e-05 on average at most). Both hosts use the
-  same kernel (B = 0, C = 0, with the same weights), but the reference reads it from a table of 64
-  entries per pixel along the output rows, where the project's Downscale Filtering = Exact evaluates
-  it at the exact positions. Natron's Downscale Filtering = Rows samples it as the reference does
-  and matches it to about 1e-08; the project keeps Exact.
+- The cubic filter of the Transforms differs slightly. Both hosts use the same kernel (B = 0,
+  C = 0, with the same weights), but the reference reads it from a table of 64 entries per pixel
+  along the output rows, where the plug-in evaluates it at the exact positions. The project's
+  Transforms (version 1) load with Downscale Filtering = Supersampling, which, when scaling down
+  (`Transform1`, scale 0.458), averages a grid of samples over each pixel's footprint that the
+  reference doesn't: `Transform1` differs by 4.9e-04 on average and 0.034 at most. Natron's
+  Downscale Filtering = Rows samples the filter as the reference does and matches it to about
+  1e-08.
 
 ## LightWrap parameters
 

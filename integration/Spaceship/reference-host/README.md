@@ -114,13 +114,15 @@ scripts use its functions.
 
 ## Known differences
 
-Measured with Natron RB-2.6 of 2026-12-07: every node on frames 1 to 9 (`MAPPING.md`), and the whole
-range, frames 1 to 99, on `Sky`, `Transform19`, `Merge46`, `Merge45`, `Merge50` and the final node
-`NoiseCImg3`. The passes, the sky, the ground and the vignette (`Radial11`) match to float rounding.
-The final image differs by 0.0077 on average (RGB, 0.0067 to 0.0089 over the frames, at most 0.33),
-half of it from the grain of `NoiseCImg3`; before the grain (`Merge50`), by 0.0037 (0.0022 to
-0.0052). The ship's motion is the same: the shift between consecutive frames of `Transform19` is the
-same in both hosts to the pixel, apart from four pairs out of 98 that differ by one pixel.
+Measured with Natron RB-2.6 of 2026-12-31 (8862ca58c5): every node on frames 1 to 9
+(`MAPPING.md`). The passes, the sky, the ground and the vignette (`Radial11`) match to float
+rounding. The final image differs by 0.0079 on average (RGB, 0.0072 to 0.0087 over the frames, at
+most 0.22), half of it from the grain of `NoiseCImg3`; before the grain (`Merge50`), by 0.0039
+(0.0030 to 0.0048). Over the whole range, frames 1 to 99 (measured with Natron RB-2.6 of
+2026-12-07, on `Sky`, `Transform19`, `Merge46`, `Merge45`, `Merge50` and `NoiseCImg3`), the final
+image differed by 0.0077 on average (0.0067 to 0.0089), and the ship's motion is the same: the
+shift between consecutive frames of `Transform19` is the same in both hosts to the pixel, apart
+from four pairs out of 98 that differ by one pixel.
 
 - `NoiseCImg3` adds Gaussian grain of the same standard deviation, independent in each channel
   (so coloured) in both hosts; the random values differ.
@@ -136,11 +138,22 @@ same in both hosts to the pixel, apart from four pairs out of 98 that differ by 
 - Natron makes an RGB image opaque outside its region of definition when it is read as RGBA:
   `T_Simul_Persp`'s alpha differs outside the transformed sky (0.29 on average); its colour, and
   everything after it, which uses only the colour, match.
-- The cubic filter of the Transforms differs slightly (at most 9e-05 on average). Both hosts use the
-  same kernel (B = 0, C = 0, with the same weights), but the reference reads it from a table of 64
-  entries per pixel along the output rows, where the project's Downscale Filtering = Exact evaluates
-  it at the exact positions. Natron's Downscale Filtering = Rows samples it as the reference does
-  and matches it to about 1e-08; the project keeps Exact.
+- The cubic filter of the Transforms differs slightly. Both hosts use the same kernel (B = 0,
+  C = 0, with the same weights), but the reference reads it from a table of 64 entries per pixel
+  along the output rows, where the plug-in evaluates it at the exact positions. The project's
+  Transforms (version 1) load with Downscale Filtering = Supersampling, which scales down
+  otherwise than the reference, which widens its filter (it reads its table every round(64 x
+  scale) entries): down to a scale of 0.577, Supersampling takes one unwidened sample, and below
+  it averages a grid of samples over each pixel's footprint. `Transform20` (scale 0.75, one
+  unwidened sample) differs by 2.5e-04 on average and 0.0043 at most (1e-05 with Exact, which
+  widens the filter too), and `Transform5` (scale 0.5, a grid) by 1.3e-05. `T_Simul_Persp`, whose
+  skew (-0.34 to -0.27 over frames 1 to 9) shrinks one axis slightly, and the nodes after it
+  (`Transform21`, `Grade11`, `CornerPin4`, `Transform4`, `Merge23`) are closer to the reference
+  than with Exact (9.5e-06 on average, 5.5e-05 with Exact): Exact widened the filter along that
+  axis, and Supersampling takes one unwidened sample there. Likely, though not measured apart,
+  the reference doesn't widen it either, since its filter runs along the output rows, which an X
+  skew doesn't shrink. Natron's Downscale Filtering = Rows samples the filter as the reference
+  does and matches it to about 1e-08.
 
 ## Licence and attribution
 
