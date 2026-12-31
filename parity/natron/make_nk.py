@@ -281,13 +281,14 @@ class Ctx:
         return ONE_CHANNEL_NOTE % plane
 
 
-# A one-channel plane (Depth.Z, IndexMA.X) read as RGBA. Natron up to 2026-12-04 copied the channel
-# into R, G, B and A, which the BayMax project relies on (its depth fog); since commit 65ebb1bb2b
-# ("an alpha-only image converted to RGB or RGBA has black colour channels") R, G and B are 0. The
-# reference keeps the copy, which is what the project means.
+# A one-channel plane (Depth.Z, IndexMA.X) read as RGBA: Natron copies the channel into R, G, B
+# and A, which the BayMax project relies on (its depth fog), as the reference does. From commit
+# 65ebb1bb2b (2026-12-04), Natron gave R = G = B = 0: until commit 4ae71c05ed (2026-12-07) in a
+# project saved by Natron 2.5 or earlier, which since loads with "Natron 2.5 Alpha to Color" on
+# (BayMax's projects, the 2.6 one included, have it on), and until commit 2bbd618602 (2026-12-09)
+# in the other projects.
 ONE_CHANNEL_NOTE = ('the one-channel plane %s read as RGBA: its channel copied into R, G, B and '
-                    'A, as Natron did until commit 65ebb1bb2b and as the project expects (since '
-                    'that commit Natron gives R = G = B = 0)')
+                    'A, in both hosts')
 
 
 def conv_read(ctx, node):
