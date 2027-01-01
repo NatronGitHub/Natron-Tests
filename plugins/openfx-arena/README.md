@@ -42,6 +42,18 @@ The tests of a contract are in `functional/`; the tests of one past bug are in `
   skipped there, which Natron's package runs count as a failure of the suite; COMMERCIAL packages
   are never built in CI.
 
+- `functional/headless_arena_readsvg_transform_page.py`: ReadSVG 4's Transform tab in the Read
+  node. Natron creates the params and pages of a reader on its Read node, and keeps the pages when
+  another file changes the reader. The test reads an SVG, a PNG and the SVG again, and checks that
+  the transform's params are on a page "Transform" for the SVG, and that no param is left on it for
+  the PNG, so that it has no tab. Then it saves and loads the project. It needs openfx-io's ReadPNG.
+
+- `functional/headless_arena_text_pages.py`: the tabs of Text 7. The test checks that its pages are
+  Controls, Font and Transform, in this order, and that some params are on each, for a new node and
+  in a project that is saved and loaded. It also checks that Text 6, for old projects, has no
+  Transform page. Neither this test nor the previous one shows the tabs or the handles in the
+  Viewer, which need the GUI.
+
 - `regression/headless_arena_text_load_unmodified.py`: Text and Natron's project load. Text
   rebuilt its Font name menu each time an instance was created, and Natron takes a menu that a
   plug-in rebuilds then as a change of the saved value: every project with a Text node loaded
