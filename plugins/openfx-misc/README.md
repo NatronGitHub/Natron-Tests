@@ -4,19 +4,21 @@
 ([openfx-misc](https://github.com/NatronGitHub/openfx-misc)) do that a minimal OpenFX host can't
 show: a clip connected after the params of a project are restored, parametric params (curves),
 layers other than the color layer, an input whose box is not the project format (offset inside
-it, smaller than it, or reaching past it), and overlays driven in Natron's viewer. Run them with
-`plugins/openfx-misc/run_tests.sh`, given a Natron and the plug-ins under test, e.g. those bundled
-with it.
+it, smaller than it, or reaching past it), several renders of a node at once, and overlays driven in
+Natron's viewer. Run them with `plugins/openfx-misc/run_tests.sh`, given a Natron and the plug-ins
+under test, e.g. those bundled with it.
 
 openfx-misc tests its plug-ins with openfx's small host (hostDemo), which renders and describes them
 but restores no projects, has parametric params only on request, has only hard-coded layers, and
 gives inputs that start at the origin, with the project as their format (a file input, its own box).
 The tests here drive a real Natron, headless (`NatronRenderer -t`), one process per case, and read
 the pixel values with ImageStatistics (Analyze Frame), so that they need no writer plug-in and no
-OpenColorIO configuration. The GUI tests (`test_*.py`) run in Natron's GUI (`Natron --test`), one
-process per test, and drive an overlay with the mouse events of Natron's GUI test module, with the
-helpers of Natron's `Tests/gui/natrontest.py`. They run on the plug-ins that a Natron package
-bundles: they need no openfx-misc build.
+OpenColorIO configuration. Only the `shadertoy_feedback` cases, which render ranges of frames to
+disk, need a writer: openfx-io's WritePFM, with Natron's own OpenColorIO configuration or that of
+`OCIO` (it writes linear values, unchanged). The GUI tests (`test_*.py`) run in Natron's GUI
+(`Natron --test`), one process per test, and drive an overlay with the mouse events of Natron's GUI
+test module, with the helpers of Natron's `Tests/gui/natrontest.py`. They run on the plug-ins that a
+Natron package bundles: they need no openfx-misc build.
 
 This document lists the tests, then says how to run them and what they need, and when a plug-in
 change should run them. Issue numbers (#NNN) in the code are those of
@@ -94,7 +96,15 @@ past bug or contract each.
   - PIKColor 3: the clean plate has the screen colour (mixed with a little of the subject's) up to
     the black centre of a disc's hole, also at its diagonal edge, where the blurred matte falls
     to a few 1e-8 before it reaches 0 (its Unpremult 3 divides there; Unpremult 2 left the colour
-    undivided where the matte is at most FLT_EPSILON, 1.19e-7, a nearly black ring).
+    undivided where the matte is at most FLT_EPSILON, 1.19e-7, a nearly black ring);
+  - Shadertoy, a buffer that reads its image of the previous frame, rendered on the CPU: a counter
+    over 20 frames, where each frame must have counted each frame before it once
+    (`shadertoy_feedback`). `in_order`: one writer, for which Natron renders the frames in order.
+    `writers_at_once`: four writers of the same node, each with a quarter of the frames, in one
+    `App.render()`. `frames_at_once`: the buffer also reads an input, and Natron renders several
+    frames of one writer at once. openfx-misc's own tests render one frame at a time. How many
+    frames Natron renders at once depends on the computer, and the cases don't check it (up to 4
+    and 10 on a Mac with many cores).
 
 A case that a known Natron bug breaks is a strict expected failure on a Natron that has the bug,
 found by a probe of the behaviour, and a plain test otherwise: `functional/channels_fresh` before
@@ -130,7 +140,10 @@ NATRON_BIN_DIR=/path/to/natron OFX_PLUGIN_PATH=/path/to/natron/Plugins/OFX/Natro
   gets only these directories: it runs with its default settings (not yours), with its "Enable
   default OpenFX plugins location" and "Use bundled plug-ins" preferences off
   (`--setting useStdOFXPluginsLocation=False --setting useBundledPlugins=False`), so that no other
-  copy of the plug-ins is loaded.
+  copy of the plug-ins is loaded. The `shadertoy_feedback` cases also need openfx-io's
+  `IO.ofx.bundle` in one of these directories, and a `Shadertoy.ofx.bundle` built with OSMesa:
+  Natron's packages have both; for an openfx-misc build, configure it with `-DUSE_OSMESA=ON`, and
+  add a directory that holds only an `IO.ofx.bundle`.
 - `NATRON_TEST_WRAPPER`: a command to run NatronRenderer and Natron with, e.g. a debugger script
   that prints a backtrace on a crash: an absolute or relative path, or a name on `PATH`.
 - `OUT` (default `./natron-tests`): pytest's temporary directories, Natron's caches, the log
@@ -149,7 +162,10 @@ NATRON_BIN_DIR=/path/to/natron OFX_PLUGIN_PATH=/path/to/natron/Plugins/OFX/Natro
   Natron's package workflows) the skip is a failure.
 - `NATRON_COMMIT` (default `RB-2.6`): the Natron commit whose `Tests/gui` helpers the GUI tests use.
 
-A case whose plug-in Natron does not load fails: `run_tests.sh` passes `--no-skip`. Without
+A case whose plug-in Natron does not load fails, because `run_tests.sh` passes `--no-skip`. The
+`shadertoy_feedback` cases also fail on a Shadertoy built without OSMesa, or older than
+https://github.com/NatronGitHub/openfx-misc/pull/900. When pytest runs without `--no-skip`, all of
+these are skipped. Without
 `NatronRenderer`, the script exits with status 77 (skipped). Test ids are the case names, e.g.
 `regression/premult_restored/net.sf.openfx.Quantize`.
 
