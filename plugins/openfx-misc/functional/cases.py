@@ -42,9 +42,18 @@
   pull request 677 (the PyPlug kept its version), its erodes are ErodeBlur 5 and
   FilterErodeCImg and Erode keeps the matte at the image's corners; Patch Black
   fills the hole of a subject.
+- Shadertoy, a buffer that reads its image of the previous frame, rendered on
+  the CPU by several threads at once: hostDemo and openfx's Python host render
+  one frame at a time. These cases write files, with openfx-io's WritePFM.
 
 Issue numbers (#NNN) are those of https://github.com/NatronGitHub/openfx-misc/issues.
 """
+
+import array
+import math
+import os
+import sys
+import tempfile
 
 from natronlib import (CHANNEL_PLUGINS, CONSTANT, DIRBLUR, DIRBLUR_MAJOR, DIRBLUR_MAJOR_PARAM,
                        FILL, LAYER_RENAME, PREMULT_A_UNCHECKED_PLUGINS, PREMULT_MANUAL_PLUGINS,
@@ -52,7 +61,7 @@ from natronlib import (CHANNEL_PLUGINS, CONSTANT, DIRBLUR, DIRBLUR_MAJOR, DIRBLU
                        STATISTICS, TOLERANCE, check, check_rgba, connect, constant, create,
                        create_reference_rule, ExpectedFailure, layer_source,
                        natron_bug_2286, param, per_plugin, pixel_rgba, process_param, region_rgba,
-                       require_plugins, rgba_mean, set_curve, set_option, UnexpectedPass)
+                       require_plugins, rgba_mean, set_curve, set_option, Skipped, UnexpectedPass)
 
 # the saturation curve (dimension) of HueCorrect's "hue" param (x from 0 to 6)
 HUE_CORRECT_SAT = 1
@@ -1315,3 +1324,106 @@ def pikcolor_unpremult_ring(app):
 
 
 CASES["pikcolor_unpremult_ring"] = (pikcolor_unpremult_ring, ())
+
+
+SHADERTOY = "net.sf.openfx.Shadertoy"
+WRITE_PFM = "fr.inria.openfx.WritePFM"
+SHADERTOY_FRAMES = 20
+SHADERTOY_SIZE = (256, 128)
+# Buffer A adds to its image of the previous frame, in red 1, in green iFrame, which is 0 at Start
+# Frame, and in blue a term of the case
+SHADERTOY_COUNTER = """void mainImage(out vec4 color, in vec2 coord)
+{
+    color = texelFetch(iChannel1, ivec2(coord), 0) + vec4(1., float(iFrame), %s, 0.);
+}
+"""
+SHADERTOY_IMAGE = """void mainImage(out vec4 color, in vec2 coord)
+{
+    color = texelFetch(iChannel1, ivec2(coord), 0);
+}
+"""
+
+
+def _pfm_range(path):
+    """The smallest and the largest (R, G, B) of the colour PFM image path."""
+    with open(path, "rb") as f:
+        check(f.readline().strip() == b"PF", "%s is not a colour PFM file" % path)
+        size = tuple(int(v) for v in f.readline().split())
+        little_endian = float(f.readline()) < 0
+        values = array.array("f", f.read())
+    check(size == SHADERTOY_SIZE, "%s is %s, expected %s" % (path, size, SHADERTOY_SIZE))
+    check(len(values) == 3 * size[0] * size[1], "%s is not complete" % path)
+    if little_endian != (sys.byteorder == "little"):
+        values.byteswap()
+    # (min() and max() may skip a NaN)
+    check(all(map(math.isfinite, values)), "%s has a value that isn't finite" % path)
+    return tuple(min(values[c::3]) for c in range(3)), tuple(max(values[c::3]) for c in range(3))
+
+
+def shadertoy_feedback(app, writers, reads_input):
+    """Each frame of a Shadertoy counter, on the CPU, has counted each frame before it once.
+
+    At frame f, from Start Frame 1, red is f and green is 0 + 1 + ... + (f - 1). With reads_input,
+    blue is 1 + 2 + ... + f: Buffer A also adds a Constant whose red is the frame number.
+
+    The plug-in asks Natron to render the frames in order, unless a buffer reads an input. So:
+    - one writer renders the 20 frames in order, from the buffers that the plug-in keeps;
+    - several writers, each with its share of the frames, all in one App.render(): each renders in
+      order, but they render the one Shadertoy node at once, and ask it for frames out of order;
+    - with reads_input, one writer renders several frames at once, each from Start Frame.
+    The case doesn't check how the frames were rendered: how many at once depends on Natron and the
+    computer (up to 4 and 10 on a Mac with many cores, 1 with a single thread), and the values are
+    right in any order.
+
+    Args:
+        app: Natron's App.
+        writers: the number of WritePFM nodes.
+        reads_input: whether Buffer A reads the input of the node.
+    """
+    require_plugins(SHADERTOY, CONSTANT, WRITE_PFM)
+    app.addFormat("Shadertoy %dx%d 1" % SHADERTOY_SIZE)
+    app.getProjectParam("outputFormat").set("Shadertoy")
+    node = create(app, SHADERTOY, 1)
+    if node.getParam("startFrame") is None:
+        raise Skipped("this Shadertoy has no Start Frame: it is older than the buffers that read"
+                      " the previous frame (https://github.com/NatronGitHub/openfx-misc/pull/900)")
+    if node.getParam("enableGPU") is None:  # the plug-in's own param, not that of Natron below
+        raise Skipped("this Shadertoy can't render on the CPU: it was built without OSMesa")
+    set_option(node, "enableGPURendering", "Disabled")
+    if reads_input:
+        source = constant(app, (0., 0., 0., 1.))
+        for frame in range(1, SHADERTOY_FRAMES + 1):
+            param(source, "color").setValueAtTime(float(frame), frame, 0)
+        connect(node, source)
+    set_option(node, "shaderLanguage", "webgl2")
+    param(node, "imageShaderSource").set(SHADERTOY_IMAGE)
+    param(node, "bufferASource").set(
+        SHADERTOY_COUNTER % ("texelFetch(iChannel0, ivec2(coord), 0).r" if reads_input else "0."))
+    set_option(node, "bufferAInput1", "bufferA")
+    set_option(node, "inputSource1", "bufferA")
+    param(node, "startFrame").set(1)
+    param(node, "imageShaderCompile").trigger()
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        tasks = []
+        for first in range(1, writers + 1):
+            writer = create(app, WRITE_PFM, 1)
+            connect(writer, node)
+            pattern = os.path.join(folder, "frame####.pfm").replace(os.sep, "/")
+            param(writer, "filename").set(pattern)
+            tasks.append((writer, first, SHADERTOY_FRAMES, writers))
+        app.render(tasks)
+        for frame in range(1, SHADERTOY_FRAMES + 1):
+            path = os.path.join(folder, "frame%04d.pfm" % frame)
+            check(os.path.isfile(path), "frame %d was not rendered" % frame)
+            expected = (frame, frame * (frame - 1) // 2,
+                        frame * (frame + 1) // 2 if reads_input else 0)
+            low, high = _pfm_range(path)
+            check_rgba(low, expected, "Shadertoy frame %d, the smallest R, G, B" % frame)
+            check_rgba(high, expected, "Shadertoy frame %d, the largest R, G, B" % frame)
+
+
+CASES.update({
+    "shadertoy_feedback/in_order": (shadertoy_feedback, (1, False)),
+    "shadertoy_feedback/writers_at_once": (shadertoy_feedback, (4, False)),
+    "shadertoy_feedback/frames_at_once": (shadertoy_feedback, (1, True)),
+})
