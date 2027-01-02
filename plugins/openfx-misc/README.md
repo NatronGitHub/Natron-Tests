@@ -112,6 +112,25 @@ The driver:
   `natronheadless.py` from Natron's `Tests/gui` at `NATRON_COMMIT` (default `RB-2.6`), as
   openfx-gmic's suite does.
 
+## For testers: `gpu-report/`
+
+`gpu-report/natron-gpu-report.py` is not a test of this suite, and `run_tests.sh` doesn't run it: it
+is a script for users with an NVIDIA card, above all on Windows, where the CUDA renders can't be
+tested otherwise. One file, which the `natron-python` of an installed Natron runs. It renders about
+30 settings of the plug-ins that use the GPU, with CUDA and on the CPU, reads in Natron's log which
+API rendered, compares the images, and writes a report, from which it removes the user's name, the
+PC's name and the folders. Its first lines say how to run it; `--api Metal` tests a Mac, and
+`--plugins DIR` tests a build of openfx-misc (with a directory that also holds openfx-io's bundle,
+for the writer) instead of the bundled plug-ins.
+
+The settings in its `CPU_CASES` must render on the CPU. When a plug-in learns to render one of them
+on the GPU, take it out of that list, or every tester gets a false alarm.
+
+`python3 plugins/openfx-misc/gpu-report/offline_test.py` tests the script without Natron or a GPU,
+in half a minute, with a stand-in for NatronRenderer that has each fault that the script must report.
+It is written for Linux, macOS and Windows, but hasn't run on Windows yet. No CI runs it: run it
+after a change to the script.
+
 ## Running
 
 ```sh
